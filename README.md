@@ -1,3 +1,5 @@
+![app_icon_256](src/main/resources/app_icon_256.png)
+
 # CodegenIDE
 
 A lightweight desktop IDE for the [Codegen](https://glowingcat.com) programming language. Codegen is a language-agnostic source language that generates equivalent programs in C++, Java, JavaScript, Perl, Python, Rust and Swift.
