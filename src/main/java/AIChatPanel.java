@@ -213,7 +213,7 @@ public class AIChatPanel extends JPanel {
 
         JTextArea msg = new JTextArea(text);
         msg.setFont(new Font(settings.aiFontName, Font.PLAIN, settings.aiFontSize));
-        msg.setForeground(textColorForBackground(uColor));
+        msg.setForeground(settings.userTextColor);
         msg.setOpaque(false);
         msg.setEditable(false);
         msg.setLineWrap(true);
@@ -254,7 +254,7 @@ public class AIChatPanel extends JPanel {
         msg.setOpaque(false);
         msg.setEditable(false);
         msg.setFont(new Font(settings.aiFontName, Font.PLAIN, settings.aiFontSize));
-        msg.setForeground(textColorForBackground(aiColor));
+        msg.setForeground(settings.aiTextColor);
         renderStyledMessage(msg, text, settings.aiFontName, settings.aiFontSize, settings.fontName);
         bubble.add(msg, BorderLayout.CENTER);
 
@@ -436,7 +436,7 @@ public class AIChatPanel extends JPanel {
             case "Alibaba" -> "https://dashscope-us.aliyuncs.com/compatible-mode/v1";
             case "Anthropic" -> "https://api.anthropic.com/v1";
             case "DeepSeek" -> "https://api.deepseek.com/v1";
-            case "Generic" -> settings.llmEndpoint != null && !settings.llmEndpoint.isEmpty()
+            case "Generic OpenAI API" -> settings.llmEndpoint != null && !settings.llmEndpoint.isEmpty()
                 ? (settings.llmEndpoint.endsWith("/") ? settings.llmEndpoint.substring(0, settings.llmEndpoint.length() - 1) : settings.llmEndpoint)
                 : "https://api.openai.com/v1";
             case "Google" -> "https://generativelanguage.googleapis.com/v1beta/openai";

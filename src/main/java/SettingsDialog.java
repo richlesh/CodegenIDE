@@ -85,7 +85,7 @@ public class SettingsDialog {
             {"Alibaba", "https://www.alibabacloud.com/help/en/model-studio/get-api-key", "https://dashscope-us.aliyuncs.com/compatible-mode/v1"},
             {"Anthropic", "https://console.anthropic.com/settings/keys", "https://api.anthropic.com/v1"},
             {"DeepSeek", "https://platform.deepseek.com/api_keys", "https://api.deepseek.com/v1"},
-            {"Generic", "", ""},
+            {"Generic OpenAI API", "", ""},
             {"Google", "https://aistudio.google.com/apikey", "https://generativelanguage.googleapis.com/v1beta/openai"},
             {"Moonshot", "https://platform.moonshot.ai", "https://api.moonshot.ai/v1"},
             {"Ollama", "https://ollama.com", "http://localhost:11434/v1"},
@@ -129,7 +129,7 @@ public class SettingsDialog {
 
         // Show/hide endpoint field based on vendor
         Runnable updateEndpointVisibility = () -> {
-            boolean isGeneric = "Generic".equals(vendorCombo.getSelectedItem());
+            boolean isGeneric = "Generic OpenAI API".equals(vendorCombo.getSelectedItem());
             endpointLabel.setVisible(isGeneric);
             endpointField.setVisible(isGeneric);
             apiKeyLink.setVisible(!isGeneric);
@@ -142,7 +142,7 @@ public class SettingsDialog {
             String apiKey = new String(apiKeyField.getPassword()).trim();
             String resolvedUrl = vendorData[vi][2];
             // For Generic vendor, use the endpoint field
-            if ("Generic".equals(vendorData[vi][0])) {
+            if ("Generic OpenAI API".equals(vendorData[vi][0])) {
                 resolvedUrl = endpointField.getText().trim();
                 if (resolvedUrl.endsWith("/")) resolvedUrl = resolvedUrl.substring(0, resolvedUrl.length() - 1);
             }
@@ -151,7 +151,7 @@ public class SettingsDialog {
             if (baseUrl.isEmpty()) {
                 return;
             }
-            if (apiKey.isEmpty() && !"Ollama".equals(vendorData[vi][0]) && !"Generic".equals(vendorData[vi][0])) {
+            if (apiKey.isEmpty() && !"Ollama".equals(vendorData[vi][0]) && !"Generic OpenAI API".equals(vendorData[vi][0])) {
                 return;
             }
             new Thread(() -> {
@@ -359,10 +359,13 @@ public class SettingsDialog {
         ccgbc.anchor = GridBagConstraints.WEST;
 
         Color[] userColor = {settings.userPromptColor};
+        Color[] userTextColor = {settings.userTextColor};
         Color[] aiColor = {settings.aiResponseColor};
+        Color[] aiTextColor = {settings.aiTextColor};
 
+        // User Color row
         ccgbc.gridx = 0; ccgbc.gridy = 0;
-        chatColorsPanel.add(new JLabel("User Prompt:"), ccgbc);
+        chatColorsPanel.add(new JLabel("User Color:"), ccgbc);
         JPanel userSwatch = new JPanel();
         userSwatch.setBackground(userColor[0]);
         userSwatch.setPreferredSize(new Dimension(60, 24));
@@ -378,7 +381,24 @@ public class SettingsDialog {
         chatColorsPanel.add(userSwatch, ccgbc);
 
         ccgbc.gridx = 2;
-        chatColorsPanel.add(new JLabel("  AI Response:"), ccgbc);
+        chatColorsPanel.add(new JLabel("  Text:"), ccgbc);
+        JPanel userTextSwatch = new JPanel();
+        userTextSwatch.setBackground(userTextColor[0]);
+        userTextSwatch.setPreferredSize(new Dimension(60, 24));
+        userTextSwatch.setBorder(BorderFactory.createLineBorder(Color.DARK_GRAY));
+        userTextSwatch.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        userTextSwatch.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                Color c = JColorChooser.showDialog(dialog, "User Text Color", userTextColor[0]);
+                if (c != null) { userTextColor[0] = c; userTextSwatch.setBackground(c); }
+            }
+        });
+        ccgbc.gridx = 3;
+        chatColorsPanel.add(userTextSwatch, ccgbc);
+
+        // AI Color row
+        ccgbc.gridx = 0; ccgbc.gridy = 1;
+        chatColorsPanel.add(new JLabel("AI Color:"), ccgbc);
         JPanel aiSwatch = new JPanel();
         aiSwatch.setBackground(aiColor[0]);
         aiSwatch.setPreferredSize(new Dimension(60, 24));
@@ -390,8 +410,24 @@ public class SettingsDialog {
                 if (c != null) { aiColor[0] = c; aiSwatch.setBackground(c); }
             }
         });
-        ccgbc.gridx = 3;
+        ccgbc.gridx = 1;
         chatColorsPanel.add(aiSwatch, ccgbc);
+
+        ccgbc.gridx = 2;
+        chatColorsPanel.add(new JLabel("  Text:"), ccgbc);
+        JPanel aiTextSwatch = new JPanel();
+        aiTextSwatch.setBackground(aiTextColor[0]);
+        aiTextSwatch.setPreferredSize(new Dimension(60, 24));
+        aiTextSwatch.setBorder(BorderFactory.createLineBorder(Color.DARK_GRAY));
+        aiTextSwatch.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        aiTextSwatch.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                Color c = JColorChooser.showDialog(dialog, "AI Text Color", aiTextColor[0]);
+                if (c != null) { aiTextColor[0] = c; aiTextSwatch.setBackground(c); }
+            }
+        });
+        ccgbc.gridx = 3;
+        chatColorsPanel.add(aiTextSwatch, ccgbc);
 
         chatColorsPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
         rightColumn.add(chatColorsPanel);
@@ -495,7 +531,9 @@ public class SettingsDialog {
             settings.llmApiKey = key.isEmpty() ? null : key;
             settings.llmEndpoint = endpointField.getText().trim();
             settings.userPromptColor = userColor[0];
+            settings.userTextColor = userTextColor[0];
             settings.aiResponseColor = aiColor[0];
+            settings.aiTextColor = aiTextColor[0];
             settings.consoleFg = conFg[0];
             settings.consoleBg = conBg[0];
             // Developer tool paths

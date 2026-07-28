@@ -34,7 +34,9 @@ public class AppSettings {
     public String llmApiKey = null;
     public String llmEndpoint = "";
     public Color userPromptColor = new Color(0x99, 0xCC, 0xFF);
+    public Color userTextColor = new Color(0x00, 0x00, 0x00);
     public Color aiResponseColor = new Color(0x00, 0x33, 0x99);
+    public Color aiTextColor = new Color(0xFF, 0xFF, 0xFF);
     public Color consoleFg = new Color(0xBB, 0xBB, 0xBB);
     public Color consoleBg = new Color(0, 0, 0);
     public boolean aiVisible = false;
@@ -78,7 +80,9 @@ public class AppSettings {
             if (llmApiKey != null) sb.append("  \"llmApiKey\": \"").append(escape(llmApiKey)).append("\",\n");
             if (!llmEndpoint.isEmpty()) sb.append("  \"llmEndpoint\": \"").append(escape(llmEndpoint)).append("\",\n");
             sb.append("  \"userPromptColor\": \"").append(colorToHex(userPromptColor)).append("\",\n");
+            sb.append("  \"userTextColor\": \"").append(colorToHex(userTextColor)).append("\",\n");
             sb.append("  \"aiResponseColor\": \"").append(colorToHex(aiResponseColor)).append("\",\n");
+            sb.append("  \"aiTextColor\": \"").append(colorToHex(aiTextColor)).append("\",\n");
             sb.append("  \"consoleFg\": \"").append(colorToHex(consoleFg)).append("\",\n");
             sb.append("  \"consoleBg\": \"").append(colorToHex(consoleBg)).append("\",\n");
             sb.append("  \"aiVisible\": ").append(aiVisible).append(",\n");
@@ -139,8 +143,12 @@ public class AppSettings {
 
             String upc = extractString(json, "userPromptColor");
             if (upc != null) s.userPromptColor = hexToColor(upc);
+            String utc = extractString(json, "userTextColor");
+            if (utc != null) s.userTextColor = hexToColor(utc);
             String arc = extractString(json, "aiResponseColor");
             if (arc != null) s.aiResponseColor = hexToColor(arc);
+            String atc = extractString(json, "aiTextColor");
+            if (atc != null) s.aiTextColor = hexToColor(atc);
 
             String cfg = extractString(json, "consoleFg");
             if (cfg != null) s.consoleFg = hexToColor(cfg);
