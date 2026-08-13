@@ -35,5 +35,5 @@ Thumbs.db
 !utils/
 
 # License key (private)
-src/main/java/License.java
+app/src/main/java/com/glowingcat/License.java
 generate_license_key.py
