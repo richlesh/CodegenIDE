@@ -1,0 +1,3 @@
+# Documents indexed for retrieval (RAG) in the AI Chat.
+# Markdown files are split into sections at each ## and ### heading.
+programmer_guide.md

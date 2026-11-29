@@ -61,6 +61,7 @@ public class AIChatPanel extends JPanel {
     // Status bar for showing document/system prompt sizes
     private JLabel statusBar;
     private Runnable statusUpdater;
+    private int lastRagBytes = 0; // bytes of RAG chunks attached to the most recent request
 
     // Fallback rendering
     private JPanel fallbackChatPanel;
@@ -281,12 +282,16 @@ public class AIChatPanel extends JPanel {
         statusBar.setBorder(BorderFactory.createEmptyBorder(2, 4, 2, 4));
 
         statusUpdater = () -> {
-            int sp = systemPrompt.length();
-            int doc = editor.getText().length();
-            String docInfo = doc > 20_000
-                ? String.format(AIChatMessages.get("aichat.status.docTruncated"), doc)
-                : String.format(AIChatMessages.get("aichat.status.doc"), doc);
-            statusBar.setText(String.format(AIChatMessages.get("aichat.status.system"), sp, docInfo));
+            // System: system prompt plus the whole reference documents added to it
+            int sp = utf8Length(systemPrompt);
+            // Document: editor text plus every attached context (e.g. console output)
+            int doc = utf8Length(editor.getContextText());
+            for (ContextProvider cp : contextProviders) {
+                doc += utf8Length(cp.supplier().get());
+            }
+            statusBar.setText(String.format(AIChatMessages.get("aichat.status.system"), sp)
+                + "    " + String.format(AIChatMessages.get("aichat.status.rag"), lastRagBytes)
+                + "    " + String.format(AIChatMessages.get("aichat.status.doc"), doc));
         };
         statusUpdater.run();
 
@@ -804,6 +809,7 @@ public class AIChatPanel extends JPanel {
 
         // Add RAG-retrieved relevant documentation chunks
         ensureRetrieverInitialized();
+        lastRagBytes = 0;
         if (retriever != null && retriever.isInitialized()) {
             // Combine user prompt with document sample for better retrieval relevance
             String retrievalQuery = text;
@@ -817,9 +823,11 @@ public class AIChatPanel extends JPanel {
                 context += "\n\nRelevant documentation:\n";
                 for (String doc : relevantDocs) {
                     context += "\n---\n" + doc;
+                    lastRagBytes += utf8Length(doc);
                 }
             }
         }
+        statusUpdater.run();
 
         if (messages.isEmpty()) {
             messages.add(Map.of("role", "system", "content", systemPrompt));
@@ -1407,6 +1415,10 @@ public class AIChatPanel extends JPanel {
                    .replace(">", "&gt;")
                    .replace("\"", "&quot;")
                    .replace("\n", "<br>");
+    }
+
+    private static int utf8Length(String s) {
+        return s == null ? 0 : s.getBytes(StandardCharsets.UTF_8).length;
     }
 
     private String buildSystemPrompt(String override, List<String> docIndexPaths) {

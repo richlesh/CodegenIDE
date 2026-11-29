@@ -326,12 +326,6 @@ public class CodegenApp {
         fileMenu.addSeparator();
         fileMenu.add(saveItem);
         fileMenu.add(saveAsItem);
-        if (IS_MAC) {
-            fileMenu.addSeparator();
-            JMenuItem licenseItem = new JMenuItem("License Key...");
-            licenseItem.addActionListener(e -> LicenseDialog.show(frame, settings));
-            fileMenu.add(licenseItem);
-        }
 
         // Edit menu
         JMenu editMenu = new JMenu("Edit");
@@ -485,6 +479,18 @@ public class CodegenApp {
             catch (Exception ex) { ex.printStackTrace(); }
         });
         helpMenu.add(langSpecItem);
+        helpMenu.addSeparator();
+        helpMenu.add(browseItem("Contact Support...", "https://form.jotform.com/261267663007053"));
+        helpMenu.add(browseItem("Submit a Bug Report...", "https://github.com/richlesh/CodegenIDE/issues"));
+        helpMenu.add(browseItem("Submit Feature Request...", "https://github.com/richlesh/CodegenIDE/issues"));
+        helpMenu.addSeparator();
+        helpMenu.add(browseItem("Purchase License Key...", "https://glowingcatsoftware.onfastspring.com/"));
+        JMenuItem licenseKeyItem = new JMenuItem("License Key...");
+        licenseKeyItem.addActionListener(e -> LicenseDialog.show(frame, settings));
+        helpMenu.add(licenseKeyItem);
+        JMenuItem checkUpdatesItem = new JMenuItem("Check for Updates...");
+        checkUpdatesItem.addActionListener(e -> checkForUpdates());
+        helpMenu.add(checkUpdatesItem);
         helpMenu.addSeparator();
         JMenuItem aiSettingsItem = new JMenuItem("AI Settings...");
         aiSettingsItem.addActionListener(e -> aiSettingsAction.run());
@@ -660,6 +666,11 @@ public class CodegenApp {
 
         // AI Chat panel (right side)
         aiPreferences = AIChatPreferences.load();
+        var retriever = new com.glowingcat.aichat.DocumentRetriever(
+            java.nio.file.Path.of(System.getProperty("user.home"), ".codegenide"),
+            java.util.List.of("/documentation/rag-index.txt"),
+            6
+        );
         aiChatPanel = AIChatPanel.builder()
             .editor(new com.glowingcat.aichat.DocumentEditor() {
                 @Override public String getText() { return codeEditor.getText(); }
@@ -669,6 +680,8 @@ public class CodegenApp {
             .contentType("codegen")
             // Codegen language reference, function reference, programmer guide and grammar
             .systemPromptDocs("/documentation/doc-index.txt")
+            // Programmer guide: retrieved per question, one chunk per ##/### section
+            .documentRetriever(retriever)
             .contextProvider("Generated code", () -> {
                 String pv = previewPanel.getTextArea().getText();
                 return (pv != null && !pv.isEmpty() && !pv.startsWith("// No generated"))
@@ -1551,6 +1564,86 @@ public class CodegenApp {
             aiSplit.setDividerSize(0);
         }
         aiSplit.revalidate();
+    }
+
+    /** Creates a menu item that opens the given URL in the default browser. */
+    private static JMenuItem browseItem(String label, String url) {
+        JMenuItem item = new JMenuItem(label);
+        item.addActionListener(e -> {
+            try { Desktop.getDesktop().browse(new java.net.URI(url)); }
+            catch (Exception ex) { ex.printStackTrace(); }
+        });
+        return item;
+    }
+
+    /** Checks the latest GitHub release; opens the releases page if a newer version exists. */
+    private void checkForUpdates() {
+        new Thread(() -> {
+            try {
+                java.net.http.HttpClient client = java.net.http.HttpClient.newBuilder()
+                    .followRedirects(java.net.http.HttpClient.Redirect.NORMAL)
+                    .build();
+                java.net.http.HttpRequest request = java.net.http.HttpRequest.newBuilder()
+                    .uri(java.net.URI.create("https://api.github.com/repos/richlesh/CodegenIDE/releases/latest"))
+                    .header("Accept", "application/vnd.github+json")
+                    .GET()
+                    .build();
+                java.net.http.HttpResponse<String> response = client.send(request,
+                    java.net.http.HttpResponse.BodyHandlers.ofString());
+                String tagName = response.statusCode() == 200 ? extractJsonString(response.body(), "tag_name") : null;
+                if (tagName == null) {
+                    showUpdateError();
+                    return;
+                }
+                String remote = tagName.startsWith("v") ? tagName.substring(1) : tagName;
+                if (isNewerVersion(remote, AppVersion.get())) {
+                    SwingUtilities.invokeLater(() -> {
+                        try { Desktop.getDesktop().browse(java.net.URI.create("https://github.com/richlesh/CodegenIDE/releases")); }
+                        catch (Exception ex) { /* ignore */ }
+                    });
+                } else {
+                    SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(frame,
+                        "You have the latest version.", "Check for Updates", JOptionPane.INFORMATION_MESSAGE));
+                }
+            } catch (Exception ex) {
+                showUpdateError();
+            }
+        }, "UpdateCheck").start();
+    }
+
+    private void showUpdateError() {
+        SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(frame,
+            "Could not check for updates. Please try again later.", "Check for Updates", JOptionPane.WARNING_MESSAGE));
+    }
+
+    /** Returns true if the remote version (e.g. "1.3.0") is newer than the current one. */
+    private static boolean isNewerVersion(String remote, String current) {
+        String[] r = remote.split("\\.");
+        String[] c = current.split("\\.");
+        for (int i = 0; i < Math.max(r.length, c.length); i++) {
+            int rv = i < r.length ? parseVersionPart(r[i]) : 0;
+            int cv = i < c.length ? parseVersionPart(c[i]) : 0;
+            if (rv != cv) return rv > cv;
+        }
+        return false;
+    }
+
+    private static int parseVersionPart(String part) {
+        try { return Integer.parseInt(part.replaceAll("[^0-9]", "")); }
+        catch (NumberFormatException e) { return 0; }
+    }
+
+    /** Simple JSON string extraction: finds "key":"value" and returns value. */
+    private static String extractJsonString(String json, String key) {
+        String search = "\"" + key + "\"";
+        int idx = json.indexOf(search);
+        if (idx < 0) return null;
+        idx = json.indexOf(':', idx + search.length());
+        if (idx < 0) return null;
+        idx = json.indexOf('"', idx + 1);
+        if (idx < 0) return null;
+        int end = json.indexOf('"', idx + 1);
+        return end < 0 ? null : json.substring(idx + 1, end);
     }
 
     private void appendConsole(String text) {
