@@ -33,15 +33,16 @@ public class AppSettings {
     public String swiftPath = "";
 
     public Color[] colors = {
-        Color.BLACK,              // normal
-        new Color(0, 80, 255),    // keyword
-        new Color(255, 0, 255),   // directive
-        new Color(128, 128, 128), // comment
-        new Color(255, 0 , 0),    // string
-        new Color(255, 148, 0),   // number
-        new Color(0,229, 190 ),   // built-in
-        new Color(75, 229, 0),    // type
-        new Color(127, 0, 255)    // type keyword
+            Color.BLACK,              // normal
+            new Color(0, 0, 255),     // keyword
+            new Color(255, 0, 255),   // directive
+            new Color(128, 128, 128),   // comment
+            new Color(255, 0, 0),   // string
+            new Color(0xff, 0x94, 0),   // number
+            new Color(0, 0xe5, 0xbe),   // built-in
+            new Color(0, 255, 0),   // type
+            new Color(128, 0, 255),   // type keyword
+            new Color(0xA5, 0x2A, 0x2A)   // punctuation/operators (brown)
     };
 
     public void save() {

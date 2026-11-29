@@ -1,0 +1,6 @@
+# Documents added to the AI Chat system prompt, in this order.
+# Copies of the files in the Codegen repository (docs/ and src/main/grammar/).
+# Refresh them when the Codegen documentation changes.
+codegen.md
+function_ref.md
+Codegen.g4

@@ -219,12 +219,28 @@ public class CodegenApp {
         scheme.getStyle(Token.VARIABLE).foreground = settings.colors[7];
         scheme.getStyle(Token.VARIABLE).font = font.deriveFont(Font.BOLD);
         scheme.getStyle(Token.DATA_TYPE).foreground = settings.colors[8];
+        scheme.getStyle(Token.OPERATOR).foreground = settings.colors[9];
+        scheme.getStyle(Token.LITERAL_NUMBER_FLOAT).foreground = settings.colors[5];
+        scheme.getStyle(Token.LITERAL_BACKQUOTE).foreground = settings.colors[4];
+        scheme.getStyle(Token.REGEX).foreground = settings.colors[4];
+        scheme.getStyle(Token.PREPROCESSOR).foreground = settings.colors[2];
+        scheme.getStyle(Token.SEPARATOR).foreground = settings.colors[9];
+        scheme.getStyle(Token.COMMENT_KEYWORD).foreground = settings.colors[3];
+        scheme.getStyle(Token.COMMENT_MARKUP).foreground = settings.colors[3];
+        Color errorColor = new Color(0xB8, 0x9B, 0x00); // slightly dark yellow
+        scheme.getStyle(Token.ERROR_IDENTIFIER).foreground = errorColor;
+        scheme.getStyle(Token.ERROR_NUMBER_FORMAT).foreground = errorColor;
+        scheme.getStyle(Token.ERROR_STRING_DOUBLE).foreground = errorColor;
+        scheme.getStyle(Token.ERROR_CHAR).foreground = errorColor;
         codeEditor.setSyntaxScheme(scheme);
         codeEditor.setForeground(settings.colors[0]);
         codeEditor.revalidate();
         codeEditor.repaint();
         if (aiChatPanel != null) aiChatPanel.updateFont();
-        if (previewPanel != null) previewPanel.setEditorFont(font);
+        if (previewPanel != null) {
+            previewPanel.setEditorFont(font);
+            previewPanel.setSyntaxScheme(scheme, settings.colors[0]);
+        }
     }
 
     private JMenuBar createMenuBar() {
@@ -271,9 +287,6 @@ public class CodegenApp {
             JMenuItem settingsItem = new JMenuItem("Settings");
             settingsItem.addActionListener(e -> settingsAction.run());
             appMenu.add(settingsItem);
-            JMenuItem aiSettingsItem = new JMenuItem("AI Settings...");
-            aiSettingsItem.addActionListener(e -> aiSettingsAction.run());
-            appMenu.add(aiSettingsItem);
             appMenu.addSeparator();
             JMenuItem licenseItem = new JMenuItem("License Key...");
             licenseItem.addActionListener(e -> LicenseDialog.show(frame, settings));
@@ -315,9 +328,6 @@ public class CodegenApp {
             JMenuItem licenseItem = new JMenuItem("License Key...");
             licenseItem.addActionListener(e -> LicenseDialog.show(frame, settings));
             fileMenu.add(licenseItem);
-            JMenuItem aiSettingsItem = new JMenuItem("AI Settings...");
-            aiSettingsItem.addActionListener(e -> aiSettingsAction.run());
-            fileMenu.add(aiSettingsItem);
         }
 
         // Edit menu
@@ -473,6 +483,9 @@ public class CodegenApp {
         });
         helpMenu.add(langSpecItem);
         helpMenu.addSeparator();
+        JMenuItem aiSettingsItem = new JMenuItem("AI Settings...");
+        aiSettingsItem.addActionListener(e -> aiSettingsAction.run());
+        helpMenu.add(aiSettingsItem);
         JCheckBoxMenuItem aiToggleItem = new JCheckBoxMenuItem("AI Assistant");
         aiToggleItem.setSelected(settings.aiVisible);
         aiToggleItem.addActionListener(e -> toggleAIPanel(aiToggleItem.isSelected()));
@@ -650,6 +663,9 @@ public class CodegenApp {
                 @Override public void setText(String text) { codeEditor.setText(text); }
             })
             .preferences(aiPreferences)
+            .contentType("codegen")
+            // Codegen language reference, function reference, programmer guide and grammar
+            .systemPromptDocs("/documentation/doc-index.txt")
             .contextProvider("Generated code", () -> {
                 String pv = previewPanel.getTextArea().getText();
                 return (pv != null && !pv.isEmpty() && !pv.startsWith("// No generated"))

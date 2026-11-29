@@ -88,6 +88,12 @@ public class PreviewPanel extends JPanel {
         scrollPane.getGutter().setLineNumberFont(font);
     }
 
+    /** Uses a copy of the given scheme so the preview matches the editor's colors. */
+    public void setSyntaxScheme(SyntaxScheme scheme, Color foreground) {
+        textArea.setSyntaxScheme((SyntaxScheme) scheme.clone());
+        textArea.setForeground(foreground);
+    }
+
     /**
      * Set up synchronized scrolling between source editor and this preview pane.
      * Moving either scrollbar will move the other to the same relative position.

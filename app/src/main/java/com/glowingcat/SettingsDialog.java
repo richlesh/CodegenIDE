@@ -10,7 +10,7 @@ public class SettingsDialog {
 
     public static final String[] CATEGORY_NAMES = {
         "Normal", "Keywords", "Directives", "Comments",
-        "Strings", "Numbers", "Built-ins", "Types", "Type Keywords"
+        "Strings", "Numbers", "Built-ins", "Types", "Type Keywords", "Punctuation"
     };
 
     public static void show(JFrame parent, RSyntaxTextArea editor, TerminalPanel console,
@@ -56,8 +56,7 @@ public class SettingsDialog {
         fontsPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
         leftColumn.add(fontsPanel);
         leftColumn.add(Box.createVerticalStrut(10));
-
-        leftColumn.add(Box.createVerticalGlue());
+        // The Console Colors group is added to the left column below, under Fonts
 
         // === RIGHT COLUMN ===
         JPanel rightColumn = new JPanel();
@@ -126,9 +125,9 @@ public class SettingsDialog {
 
         colorsPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
         rightColumn.add(colorsPanel);
-        rightColumn.add(Box.createVerticalStrut(10));
+        rightColumn.add(Box.createVerticalGlue());
 
-        // --- Console Colors group ---
+        // --- Console Colors group (left column, under Fonts) ---
         JPanel consoleColorsPanel = new JPanel(new GridBagLayout());
         consoleColorsPanel.setBorder(BorderFactory.createTitledBorder("Console Colors"));
         GridBagConstraints cngbc = new GridBagConstraints();
@@ -171,8 +170,8 @@ public class SettingsDialog {
         consoleColorsPanel.add(conBgSwatch, cngbc);
 
         consoleColorsPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        rightColumn.add(consoleColorsPanel);
-        rightColumn.add(Box.createVerticalGlue());
+        leftColumn.add(consoleColorsPanel);
+        leftColumn.add(Box.createVerticalGlue());
 
         // === MAIN LAYOUT: two columns side by side + developer tools below ===
         JPanel columnsPanel = new JPanel(new GridBagLayout());
