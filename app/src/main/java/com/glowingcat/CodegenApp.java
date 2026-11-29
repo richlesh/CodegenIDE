@@ -17,6 +17,9 @@ import com.glowingcat.aichat.AIChatPreferences;
 import com.glowingcat.aichat.AIChatPreferencesDialog;
 
 public class CodegenApp {
+    /** File name of the Codegen compiler jar in lib/ (or next to the app jar when packaged). */
+    static final String CODEGEN_JAR_NAME = "Codegen-1.1.0.jar";
+
     private static final boolean IS_MAC = System.getProperty("os.name").toLowerCase().contains("mac");
     private static final boolean IS_WINDOWS = System.getProperty("os.name").toLowerCase().contains("win");
     private static boolean splashShown = false;
@@ -46,7 +49,7 @@ public class CodegenApp {
                 java.io.File libDir = new java.io.File(baseDir, "lib");
                 if (libDir.isDirectory()) return libDir.getAbsolutePath() + "/*";
                 // jpackage layout: all jars are siblings in the same directory (app/)
-                java.io.File codegenJar = new java.io.File(baseDir, "Codegen-1.0.jar");
+                java.io.File codegenJar = new java.io.File(baseDir, CODEGEN_JAR_NAME);
                 if (codegenJar.exists()) return baseDir.getAbsolutePath() + "/*";
             }
         } catch (Exception ignored) {}
@@ -987,7 +990,7 @@ public class CodegenApp {
             try {
                 String cp = CODEGEN_CLASSPATH;
                 String libDir = cp.endsWith("/*") ? cp.substring(0, cp.length() - 2) : cp;
-                Path codegenJar = Path.of(libDir, "Codegen-1.0.jar");
+                Path codegenJar = Path.of(libDir, CODEGEN_JAR_NAME);
                 if (Files.exists(codegenJar)) {
                     needsRegen = Files.getLastModifiedTime(codegenJar).compareTo(
                         Files.getLastModifiedTime(langSource)) > 0;
