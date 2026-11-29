@@ -118,7 +118,7 @@ jobs:
         run: |
           mvn clean package -DskipTests=true
           mkdir -p staging
-          cp target/CodegenIDE-*.jar staging/
+          cp app/target/CodegenIDE-*.jar staging/
           # Include the lib/ jars needed at runtime
           cp lib/Codegen-1.1.0.jar staging/
           cp lib/Utils.jar staging/
@@ -408,7 +408,7 @@ jobs:
           mkdir -p "$DIST_DIR/lib"
 
           # Copy application jar
-          cp target/CodegenIDE-*.jar "$DIST_DIR/"
+          cp app/target/CodegenIDE-*.jar "$DIST_DIR/"
 
           # Copy runtime library jars
           cp lib/Codegen-1.1.0.jar "$DIST_DIR/lib/"
