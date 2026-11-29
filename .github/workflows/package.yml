@@ -116,7 +116,23 @@ jobs:
       - name: Build fat JAR
         shell: bash
         run: |
-          mvn clean package -DskipTests=true
+          # JavaFX native libraries are per OS *and* architecture. The classifier must
+          # match the runner, otherwise e.g. ARM64 packages ship x86-64 .so/.dll files.
+          PROFILE_ARGS=""
+          case "${{ runner.os }}-${{ matrix.arch }}" in
+            Linux-x64)     PLATFORM=linux ;;
+            Linux-arm64)   PLATFORM=linux-aarch64 ;;
+            macOS-arm64)   PLATFORM=mac-aarch64 ;;
+            Windows-x64)   PLATFORM=win ;;
+            Windows-arm64)
+              # OpenJFX publishes no win-aarch64 build, so don't bundle JavaFX here
+              # (-P release => JavaFX "provided"); the AI chat uses its Swing renderer.
+              PLATFORM=win
+              PROFILE_ARGS="-P release" ;;
+            *) echo "Unsupported platform ${{ runner.os }}-${{ matrix.arch }}"; exit 1 ;;
+          esac
+          echo "JavaFX platform: $PLATFORM ${PROFILE_ARGS}"
+          mvn clean package $PROFILE_ARGS -DskipTests=true "-Djavafx.platform=$PLATFORM"
           mkdir -p staging
           cp app/target/CodegenIDE-*.jar staging/
           # Include the lib/ jars needed at runtime
@@ -399,7 +415,9 @@ jobs:
 
       - name: Build JAR
         shell: bash
-        run: mvn clean package -DskipTests=true
+        # Cross-platform zip: don't bundle OS-specific JavaFX natives (-P release => JavaFX
+        # "provided"). The AI chat uses its Swing renderer (no WebView).
+        run: mvn clean package -P release -DskipTests=true
 
       - name: Create Java distribution zip
         shell: bash

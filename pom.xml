@@ -18,7 +18,9 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <commonmark.version>0.24.0</commonmark.version>
         <javafx.version>21.0.13</javafx.version>
-        <javafx.scope>provided</javafx.scope>
+        <!-- Default: JavaFX on the compile classpath and bundled in the shaded jar.
+             The 'release' profile overrides this to 'provided'. -->
+        <javafx.scope>compile</javafx.scope>
     </properties>
 
     <profiles>
@@ -61,7 +63,9 @@
                 </os>
             </activation>
             <properties>
-                <javafx.platform>win-aarch64</javafx.platform>
+                <!-- OpenJFX publishes no win-aarch64 jars; use win (compile-time only, see
+                     release profile / package.yml for Windows ARM64) -->
+                <javafx.platform>win</javafx.platform>
             </properties>
         </profile>
         <profile>
@@ -102,26 +106,12 @@
                 <javafx.platform>linux</javafx.platform>
             </properties>
         </profile>
-        <!-- Active for local development — makes JavaFX available at runtime.
-             Activated by an absent property instead of activeByDefault, because
-             activeByDefault switches off whenever an OS profile above activates. -->
-        <profile>
-            <id>dev</id>
-            <activation>
-                <property>
-                    <name>!release.build</name>
-                </property>
-            </activation>
-            <properties>
-                <javafx.scope>compile</javafx.scope>
-            </properties>
-        </profile>
-        <!-- Use for release/packaging builds: mvn -P release -->
+        <!-- Use where no JavaFX build exists (Windows ARM64): mvn -P release.
+             JavaFX is 'provided' (not bundled) and the AI chat uses its Swing renderer. -->
         <profile>
             <id>release</id>
             <properties>
                 <javafx.scope>provided</javafx.scope>
-                <javafx.platform>linux</javafx.platform>
             </properties>
         </profile>
     </profiles>
