@@ -7,8 +7,10 @@ import java.util.*;
 import java.util.regex.*;
 
 public class AppSettings {
-    private static final Path SETTINGS_FILE =
-        Path.of(System.getProperty("user.home"), ".codegenide-settings.json");
+    /** {@code ~/.config/glowingcat/codegenide-settings.json}; a legacy {@code ~/.codegenide-settings.json} is moved there. */
+    private static Path settingsFile() {
+        return com.glowingcat.aichat.ConfigPaths.file("codegenide-settings.json", ".codegenide-settings.json");
+    }
 
     public String fontName = "Monospaced";
     public int fontSize = 14;
@@ -74,7 +76,7 @@ public class AppSettings {
             }
             sb.append("]\n");
             sb.append("}");
-            Files.writeString(SETTINGS_FILE, sb.toString());
+            com.glowingcat.aichat.ConfigPaths.writeString(settingsFile(), sb.toString());
         } catch (IOException e) {
             // silently ignore save errors
         }
@@ -83,8 +85,9 @@ public class AppSettings {
     public static AppSettings load() {
         AppSettings s = new AppSettings();
         try {
-            if (!Files.exists(SETTINGS_FILE)) return s;
-            String json = Files.readString(SETTINGS_FILE);
+            Path settingsFile = settingsFile();
+            if (!Files.exists(settingsFile)) return s;
+            String json = Files.readString(settingsFile);
 
             String font = extractString(json, "fontName");
             if (font != null) s.fontName = font;

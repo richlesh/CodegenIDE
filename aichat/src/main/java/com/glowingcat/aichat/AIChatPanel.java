@@ -61,7 +61,12 @@ public class AIChatPanel extends JPanel {
     // Status bar for showing document/system prompt sizes
     private JLabel statusBar;
     private Runnable statusUpdater;
-    private int lastRagBytes = 0; // bytes of RAG chunks attached to the most recent request
+    /** Bytes of RAG-retrieved chunks attached to the most recent request. */
+    private int lastRagBytes;
+
+    private static int utf8Bytes(String s) {
+        return s == null ? 0 : s.getBytes(StandardCharsets.UTF_8).length;
+    }
 
     // Fallback rendering
     private JPanel fallbackChatPanel;
@@ -282,16 +287,13 @@ public class AIChatPanel extends JPanel {
         statusBar.setBorder(BorderFactory.createEmptyBorder(2, 4, 2, 4));
 
         statusUpdater = () -> {
-            // System: system prompt plus the whole reference documents added to it
-            int sp = utf8Length(systemPrompt);
-            // Document: editor text plus every attached context (e.g. console output)
-            int doc = utf8Length(editor.getContextText());
-            for (ContextProvider cp : contextProviders) {
-                doc += utf8Length(cp.supplier().get());
-            }
-            statusBar.setText(String.format(AIChatMessages.get("aichat.status.system"), sp)
-                + "    " + String.format(AIChatMessages.get("aichat.status.rag"), lastRagBytes)
-                + "    " + String.format(AIChatMessages.get("aichat.status.doc"), doc));
+            int sp = utf8Bytes(systemPrompt);
+            int doc = utf8Bytes(editor.getContextText());
+            for (ContextProvider cp : contextProviders) doc += utf8Bytes(cp.supplier().get());
+            String docInfo = editor.getText().length() > 20_000
+                ? String.format(AIChatMessages.get("aichat.status.docTruncated"), doc)
+                : String.format(AIChatMessages.get("aichat.status.doc"), doc);
+            statusBar.setText(String.format(AIChatMessages.get("aichat.status.system"), sp, lastRagBytes, docInfo));
         };
         statusUpdater.run();
 
@@ -785,7 +787,8 @@ public class AIChatPanel extends JPanel {
         if (text.isEmpty()) return;
         inputArea.setText("");
 
-        // Update status bar with current document size
+        // Update status bar with current document size (RAG is counted after retrieval below)
+        lastRagBytes = 0;
         statusUpdater.run();
 
         // Add user bubble
@@ -809,7 +812,6 @@ public class AIChatPanel extends JPanel {
 
         // Add RAG-retrieved relevant documentation chunks
         ensureRetrieverInitialized();
-        lastRagBytes = 0;
         if (retriever != null && retriever.isInitialized()) {
             // Combine user prompt with document sample for better retrieval relevance
             String retrievalQuery = text;
@@ -821,13 +823,15 @@ public class AIChatPanel extends JPanel {
             List<String> relevantDocs = retriever.retrieve(retrievalQuery);
             if (!relevantDocs.isEmpty()) {
                 context += "\n\nRelevant documentation:\n";
+                int ragBytes = 0;
                 for (String doc : relevantDocs) {
                     context += "\n---\n" + doc;
-                    lastRagBytes += utf8Length(doc);
+                    ragBytes += utf8Bytes(doc);
                 }
+                lastRagBytes = ragBytes;
+                statusUpdater.run();
             }
         }
-        statusUpdater.run();
 
         if (messages.isEmpty()) {
             messages.add(Map.of("role", "system", "content", systemPrompt));
@@ -835,7 +839,7 @@ public class AIChatPanel extends JPanel {
 
         // In developer mode, write the composed system prompt to a file for inspection
         if (isDeveloperMode()) {
-            writeDevFile(".glowingcat-ai-system-prompt.md", systemPrompt);
+            writeDevFile("glowingcat-ai-system-prompt.md", systemPrompt);
         }
 
         // Store only the bare user text in durable history. The ephemeral per-turn
@@ -854,7 +858,7 @@ public class AIChatPanel extends JPanel {
 
         // In developer mode, write the composed prompt to a file for inspection
         if (isDeveloperMode()) {
-            writeDevFile(".glowingcat-ai-prompt.md", fullUserMessage);
+            writeDevFile("glowingcat-ai-prompt.md", fullUserMessage);
         }
 
         // Ensure we have an LLM client
@@ -877,7 +881,7 @@ public class AIChatPanel extends JPanel {
                 messages.add(Map.of("role", "assistant", "content", historyText));
                 // In developer mode, write the AI response to a file for inspection
                 if (isDeveloperMode()) {
-                    writeDevFile(".glowingcat-ai-response.md", response);
+                    writeDevFile("glowingcat-ai-response.md", response);
                 }
                 SwingUtilities.invokeLater(() -> {
                     pulsing = false;
@@ -1417,10 +1421,6 @@ public class AIChatPanel extends JPanel {
                    .replace("\n", "<br>");
     }
 
-    private static int utf8Length(String s) {
-        return s == null ? 0 : s.getBytes(StandardCharsets.UTF_8).length;
-    }
-
     private String buildSystemPrompt(String override, List<String> docIndexPaths) {
         String base;
         if (override != null && !override.isBlank()) {
@@ -1492,12 +1492,13 @@ public class AIChatPanel extends JPanel {
     }
 
     /**
-     * Write content to a file in the user's home directory (developer mode only).
+     * Write content to an owner-only (600) file in ~/.config/glowingcat (developer mode only).
+     * A copy left in the home directory by older versions is moved there first.
      */
     private static void writeDevFile(String filename, String content) {
         try {
-            java.nio.file.Path path = java.nio.file.Path.of(System.getProperty("user.home"), filename);
-            java.nio.file.Files.writeString(path, content, StandardCharsets.UTF_8);
+            java.nio.file.Path path = ConfigPaths.file(filename, "." + filename);
+            ConfigPaths.writeString(path, content);
         } catch (Exception e) {
             // Non-fatal — developer convenience only
         }

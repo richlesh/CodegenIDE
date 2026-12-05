@@ -667,7 +667,7 @@ public class CodegenApp {
         // AI Chat panel (right side)
         aiPreferences = AIChatPreferences.load();
         var retriever = new com.glowingcat.aichat.DocumentRetriever(
-            java.nio.file.Path.of(System.getProperty("user.home"), ".codegenide"),
+            com.glowingcat.aichat.ConfigPaths.dir("codegenide", ".codegenide"),
             java.util.List.of("/documentation/rag-index.txt"),
             6
         );
