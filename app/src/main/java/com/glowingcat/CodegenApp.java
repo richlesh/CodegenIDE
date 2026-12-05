@@ -675,6 +675,7 @@ public class CodegenApp {
             .editor(new com.glowingcat.aichat.DocumentEditor() {
                 @Override public String getText() { return codeEditor.getText(); }
                 @Override public void setText(String text) { codeEditor.setText(text); }
+                @Override public String getFilepath() { return currentFile != null ? currentFile.toString() : null; }
             })
             .preferences(aiPreferences)
             .contentType("codegen")
@@ -847,6 +848,8 @@ public class CodegenApp {
             }
             saveFile();
             frame.setTitle("CodegenIDE - " + currentFile.getFileName());
+            // The preview shows gen/<name>.<ext> next to the saved file
+            previewPanel.setSourceFile(currentFile);
         }
     }
 
