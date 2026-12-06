@@ -120,7 +120,7 @@ Arguments:
 Throws: io_exception when the file cannot be opened (or closed)
 EndComment
 BeginFunction: async void convertBinaryFile(<string> filespec) throws <io_exception>
-BeginEval: language =~ m/cpp|java|js|py|swift/
+BeginEval: language =~ m/cpp|java|js|py|rs|swift/
 	ScalarDecl: Const <ifilehandleBinary>? ifh = openBinaryFileRead(filespec)
 BeginEval: language =~ m/cpp|js|swift/
 	BeginIf: isBad(ifh)

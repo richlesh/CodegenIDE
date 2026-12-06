@@ -209,7 +209,7 @@ Returns: the four 32-bit words of the final MD5 state, which together form
 Throws: io_exception when the file cannot be opened (or closed)
 EndComment
 BeginFunction: async static [<int>] computeMD5(<string> filespec) throws <io_exception>
-BeginEval: language =~ m/cpp|java|js|py|swift/
+BeginEval: language =~ m/cpp|java|js|py|rs|swift/
 	ScalarDecl: Const <ifilehandleBinary>? ifh = openBinaryFileRead(filespec)
 BeginEval: language =~ m/cpp|js|swift/
 	BeginIf: isBad(ifh)

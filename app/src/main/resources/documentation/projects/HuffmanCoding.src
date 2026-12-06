@@ -424,7 +424,7 @@ Arguments:
 Throws: io_exception when the file cannot be opened or closed.
 EndComment
 BeginFunction: async void computeFrequencies(<string> fromFilespec) throws <io_exception>
-BeginEval: language =~ m/cpp|java|js|py|swift/
+BeginEval: language =~ m/cpp|java|js|py|rs|swift/
 	ScalarDecl: Const <ifilehandleBinary>? ifh = openBinaryFileRead(fromFilespec)
 BeginEval: language =~ m/cpp|js|swift/
 	BeginIf: isBad(ifh)
@@ -473,7 +473,7 @@ EndComment
 BeginFunction: async void compressFile(<string> fromFilespec, <string> toFilespec) throws <io_exception>
 	Statement: global(tree)
 	Statement: global(symbolCount)
-BeginEval: language =~ m/cpp|java|js|py|swift/
+BeginEval: language =~ m/cpp|java|js|py|rs|swift/
 	Statement: createFile(toFilespec)
 	ScalarDecl: Const <ofilehandleBinary>? ofh = openBinaryFileWrite(toFilespec)
 BeginEval: language =~ m/cpp|js|swift/
@@ -496,7 +496,7 @@ EndEval
 	EndIf
 #    PrintLine: treeToString(tree[0])
 
-BeginEval: language =~ m/cpp|java|js|py|swift/
+BeginEval: language =~ m/cpp|java|js|py|rs|swift/
 	ScalarDecl: Const <ifilehandleBinary>? ifh = openBinaryFileRead(fromFilespec)
 BeginEval: language =~ m/cpp|js|swift/
 	BeginIf: isBad(ifh)
@@ -547,7 +547,7 @@ EndComment
 BeginFunction: async void decompressFile(<string> fromFilespec, <string> toFilespec) throws <io_exception>
 	Statement: global(tree)
 	Statement: global(symbolCount)
-BeginEval: language =~ m/cpp|java|js|py|swift/
+BeginEval: language =~ m/cpp|java|js|py|rs|swift/
 	ScalarDecl: Const <ifilehandleBinary>? ifh = openBinaryFileRead(fromFilespec)
 BeginEval: language =~ m/cpp|js|swift/
 	BeginIf: isBad(ifh)
@@ -563,7 +563,7 @@ ElseIfEval: language =~ m/pl/
 EndEval
 	Statement: binmode(ifh)
 
-BeginEval: language =~ m/cpp|java|js|py|swift/
+BeginEval: language =~ m/cpp|java|js|py|rs|swift/
 	Statement: createFile(toFilespec)
 	ScalarDecl: Const <ofilehandleBinary>? ofh = openBinaryFileWrite(toFilespec)
 BeginEval: language =~ m/cpp|js|swift/

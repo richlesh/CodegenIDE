@@ -70,7 +70,7 @@ Arguments:
 Throws: io_exception when either file cannot be opened or closed.
 EndComment
 BeginFunction: async void convertFromBase64(<string> fromFilespec, <string> toFilespec) throws <io_exception>
-BeginEval: language =~ m/cpp|java|js|py|swift/
+BeginEval: language =~ m/cpp|java|js|py|rs|swift/
 	ScalarDecl: Const <ifilehandle>? ifh = openFileRead(fromFilespec)
 	Statement: createFile(toFilespec)
 	ScalarDecl: Const <ofilehandleBinary>? ofh = openBinaryFileWrite(toFilespec)

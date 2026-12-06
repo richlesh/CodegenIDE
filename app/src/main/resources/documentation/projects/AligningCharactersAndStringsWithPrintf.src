@@ -13,8 +13,7 @@ field 10 wide, right-aligned (%10.4s) and left-aligned (%-10.4s). The vertical
 bars show the edges of the field. Because the languages represent
 characters and strings differently, the program uses language-specific
 code: C++ uses the wide conversions %lc and %ls and Swift uses %@ for
-strings, and the Swift version prints the string only once. The example demonstrates constants, formatted output and
-conditional (language-specific) code.
+strings, and the Swift version prints the string only once. The example demonstrates constants, formatted output and conditional (language-specific) code.
 
 Input: None
 Output: Five lines of characters followed by lines showing the string

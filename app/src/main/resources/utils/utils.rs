@@ -406,7 +406,7 @@ pub fn file_size(fh: &mut File) -> i64 {
     file_size as i64
 }
 
-pub fn get_byte<R: Read>(fh: &mut BufReader<R>) -> Option<u8> {
+pub fn get_byte<R: Read>(fh: &mut R) -> Option<u8> {
     let mut buffer = [0u8; 1];     // Allocate a buffer for a single byte
 
     match fh.read(&mut buffer) {
@@ -825,6 +825,116 @@ pub fn format_runtime(fmt: &str, args: &[&dyn FormatArg]) -> String {
             result.push('}');
         } else {
             result.push(c);
+        }
+    }
+    result
+}
+
+/// Converts a double to text the way Python, Java and Swift print it: 3.0, 0.1, 1e+308, 4.4e-05.
+/// Rust's {} would print 3 and write out very large or small numbers in full.
+pub fn double_to_string(value: f64) -> String {
+    let s = format!("{:?}", value);
+    match s.find('e') {
+        Some(i) => {
+            let (mantissa, exp) = s.split_at(i);
+            let exp = &exp[1..];
+            let (sign, digits) = match exp.strip_prefix('-') { Some(d) => ('-', d), None => ('+', exp) };
+            format!("{}e{}{:0>2}", mantissa, sign, digits)
+        }
+        None => s,
+    }
+}
+
+/// Reads one line, without its line ending, from standard input or a file.
+/// Returns None at the end of the input, like getline() in the other languages.
+pub fn get_line<R: std::io::BufRead>(reader: &mut R) -> Option<String> {
+    let mut line = String::new();
+    match reader.read_line(&mut line) {
+        Ok(0) | Err(_) => None,
+        Ok(_) => {
+            if line.ends_with('\n') { line.pop(); }
+            if line.ends_with('\r') { line.pop(); }
+            Some(line)
+        }
+    }
+}
+
+/// Closes a file opened for reading. Returns a Result so it can be used with ?.
+pub fn close_reader<R>(reader: R) -> std::io::Result<()> {
+    drop(reader);
+    Ok(())
+}
+
+/// Writes any buffered output and closes a file opened for writing.
+pub fn close_writer<W: Write>(mut writer: W) -> std::io::Result<()> {
+    writer.flush()
+}
+
+/// Milliseconds since 1970-01-01, for timing parts of a program.
+pub fn clock_millis() -> isize {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as isize).unwrap_or(0)
+}
+
+/// Converts text in the given base (2-16) to a number, or 0 if it isn't a number in that base.
+#[allow(non_snake_case)]
+pub fn fromBase(s: &str, base: isize) -> i64 {
+    i64::from_str_radix(s.trim(), base as u32).unwrap_or(0)
+}
+
+/// Upper case of a code point, or the code point itself when it has no single upper case form.
+pub fn to_upper_cp(cp: u32) -> u32 {
+    char::from_u32(cp).and_then(|c| c.to_uppercase().next()).map_or(cp, |c| c as u32)
+}
+
+/// Lower case of a code point, or the code point itself when it has no single lower case form.
+pub fn to_lower_cp(cp: u32) -> u32 {
+    char::from_u32(cp).and_then(|c| c.to_lowercase().next()).map_or(cp, |c| c as u32)
+}
+
+/// Tests a code point with a char test such as |c| c.is_alphabetic(); false if it isn't a valid char.
+pub fn cp_is<F: Fn(char) -> bool>(cp: u32, test: F) -> bool {
+    char::from_u32(cp).map_or(false, test)
+}
+
+/// Formats values with a C printf-style format string such as "%5.2f", "%-10s" or "%g",
+/// so sprintf() and printf() give the same output as in C, Java and Python.
+pub fn c_format(fmt: &str, args: &[&dyn FormatArg]) -> String {
+    let chars: Vec<char> = fmt.chars().collect();
+    let mut result = String::new();
+    let mut i = 0;
+    let mut next = 0;
+    while i < chars.len() {
+        if chars[i] != '%' {
+            result.push(chars[i]);
+            i += 1;
+            continue;
+        }
+        i += 1;
+        if i < chars.len() && chars[i] == '%' {
+            result.push('%');
+            i += 1;
+            continue;
+        }
+        let (mut left, mut plus, mut zero) = (false, false, false);
+        while i < chars.len() && "-+ 0#".contains(chars[i]) {
+            match chars[i] { '-' => left = true, '+' => plus = true, '0' => zero = true, _ => {} }
+            i += 1;
+        }
+        // printf right-aligns everything, strings too, unless the - flag is given
+        let mut spec = String::new();
+        if left { spec.push('<'); } else if !zero { spec.push('>'); }
+        if plus { spec.push('+'); }
+        if zero && !left { spec.push('0'); }
+        while i < chars.len() && (chars[i].is_ascii_digit() || chars[i] == '.') {
+            spec.push(chars[i]);
+            i += 1;
+        }
+        while i < chars.len() && "hlLqjzt".contains(chars[i]) { i += 1; }   // length modifiers
+        if i < chars.len() {
+            spec.push(match chars[i] { 'i' | 'u' => 'd', c => c });
+            i += 1;
+            if let Some(arg) = args.get(next) { result.push_str(&arg.format_with(&spec)); }
+            next += 1;
         }
     }
     result

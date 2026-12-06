@@ -1,29 +1,43 @@
 BeginComment:
 Roman Numeral Converter
 
-Converts the integers from 0 to 2500 to Roman numerals and prints them.
+Converts the integers from 0 to 4000000 to Roman numerals and prints them.
 
-Two parallel lists hold the Roman symbols (I, IV, V, IX, X, XL, ... M) and
-their values (1, 4, 5, 9, 10, 40, ... 1000). The symbols for 4, 9, 40, 90,
+Two parallel lists hold the Roman symbols (I, IV, V, IX, X, XL, ...) and
+their values (1, 4, 5, 9, 10, 40, ...). The symbols for 4, 9, 40, 90,
 400 and 900 are included so subtractive forms such as IV and CM need no
 special case. The conversion is a greedy algorithm: starting with the largest
 value, it appends the symbol and subtracts its value from the number for as
 long as the number is at least that value, then moves to the next smaller
 value, until the number reaches 0. The example demonstrates parallel lists,
-a while loop, string concatenation and functions that return a string.
+a while loop, string concatenation and functions that return a string.  The
+overbar forms are 1000 times the base form value, i.e. X̅ = 10,000 and M̅ = 1,000,000.
 
-Output: Lines of the form "14 = XIV" for every integer from 0 to 2500.
+Output: Lines of the form "14 = XIV" for every integer from 0 to 4000000.
 The line for 0 has an empty Roman numeral because Roman numerals have no zero.
 
-Copyright © 2017 Richard Lesh.  All rights reserved.
+Copyright © 2017,2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode
 
 BeginProgram: RomanNumerals
 
-ListDecl: [<string>] romanSymbol := "I","IV","V","IX","X","XL","L","XC","C","CD","D","CM","M"
-ListDecl: [<int>] values := 1, 4, 5, 9, 10, 40, 50, 90, 100, 400, 500, 900, 1000
+ListDecl: [<string>] romanSymbol := "I",
+"IV","V","IX","X",
+"XL","L","XC","C",
+"CD","D","CM","M",
+"I\u{305}V\u{305}","V\u{305}","I\u{305}X\u{305}","X\u{305}",
+"X\u{305}L\u{305}","L\u{305}","X\u{305}C\u{305}","C\u{305}",
+"C\u{305}D\u{305}","D\u{305}","C\u{305}M\u{305}","M\u{305}"
+
+ListDecl: [<int>] values := 1,
+4, 5, 9, 10, 
+40, 50, 90, 100, 
+400, 500, 900, 1000, 
+4000, 5000, 9000, 10000, 
+40000, 50000, 90000, 100000, 
+400000, 500000, 900000, 1000000
 
 BeginComment:
 Converts a positive integer to its Roman numeral.
@@ -33,7 +47,7 @@ that value's symbol is appended to the result.
 
 Arguments:
   i - the integer to convert; 1 or more gives a numeral, 0 gives an empty
-      string. Values above 3999 work but use many M symbols. A negative
+      string. Values above 3999999 work but use many M̅ symbols. A negative
       value gives an empty string.
 Returns: the Roman numeral as a string
 EndComment
@@ -54,7 +68,7 @@ BeginFunction: <string> convertToRomanNumerals(<int> i)
 EndFunction
 
 BeginMain:
-	BeginFor: <int> i in IRANGE(0, 2500)
+	BeginFor: <int> i in IRANGE(0, 4000000)
 		PrintLine: i, " = ", convertToRomanNumerals(i)
 	EndFor
 EndMain

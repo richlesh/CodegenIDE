@@ -64,7 +64,7 @@ Arguments:
 Throws: io_exception when the input file cannot be opened
 EndComment
 BeginFunction: async void searchTextFile(<string> filespec) throws <io_exception>
-BeginEval: language =~ m/cpp|java|js|py|swift/
+BeginEval: language =~ m/cpp|java|js|py|rs|swift/
     ScalarDecl: Const <ifilehandle>? ifh = openFileRead(filespec)
 BeginEval: language =~ m/cpp|js|swift/
     BeginIf: isBad(ifh)

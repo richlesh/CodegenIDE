@@ -41,7 +41,7 @@ Throws: io_exception when the file cannot be opened
 EndComment
 BeginFunction: async void readPrimes(<string> filename) throws <io_exception>
 	PrintLine: "Reading prime file ", filename, "..."
-BeginEval: language =~ m/cpp|java|js|py|swift/
+BeginEval: language =~ m/cpp|java|js|py|rs|swift/
 	ScalarDecl: Const <ifilehandle>? ifh = openFileRead(filename)
 BeginEval: language =~ m/cpp|js|swift/
 	BeginIf: isBad(ifh)

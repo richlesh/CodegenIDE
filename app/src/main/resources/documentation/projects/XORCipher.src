@@ -42,7 +42,7 @@ Arguments:
 Throws: io_exception when either file cannot be opened or closed
 EndComment
 BeginFunction: async void processFile(<string> fromFilespec, <string> toFilespec, <string> password) throws <io_exception>
-BeginEval: language =~ m/cpp|java|js|py|swift/
+BeginEval: language =~ m/cpp|java|js|py|rs|swift/
 	Statement: createFile(toFilespec)
 	ScalarDecl: Const <ofilehandleBinary>? ofh = openBinaryFileWrite(toFilespec)
 BeginEval: language =~ m/cpp|js|swift/
@@ -59,7 +59,7 @@ ElseIfEval: language =~ m/pl/
 EndEval
 	Statement: binmode(ofh)
 
-BeginEval: language =~ m/cpp|java|js|py|swift/
+BeginEval: language =~ m/cpp|java|js|py|rs|swift/
 	ScalarDecl: Const <ifilehandleBinary>? ifh = openBinaryFileRead(fromFilespec)
 BeginEval: language =~ m/cpp|js|swift/
 	BeginIf: isBad(ifh)
