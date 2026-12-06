@@ -14,7 +14,7 @@ logarithms, rounding, type conversion, and loops with an inclusive range.
 
 Output: Eight lines of the form "π(100) = 28".
 
-Copyright © 2021 Richard Lesh.  All rights reserved.
+Copyright © 2021, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

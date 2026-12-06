@@ -13,7 +13,7 @@ The main program prints the name and value of each constant.
 Input: None
 Output: Four lines of the form "name: value".
 
-Copyright © 2016 Richard Lesh.  All rights reserved.
+Copyright © 2016, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

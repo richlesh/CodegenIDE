@@ -19,7 +19,7 @@ Output: One labeled line for each operation, for example "a + b: " followed by t
 The phase is shown as "φ(a)" and square root, exponential and logarithm as
 "sqrt", "exp" and "ln".
 
-Copyright © 2021 Richard Lesh.  All rights reserved.
+Copyright © 2021, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

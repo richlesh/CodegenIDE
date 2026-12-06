@@ -15,7 +15,7 @@ Usage: LightYearDistance
 Output: A line "Light-Year: " followed by the distance and " m". The
 number format depends on the language.
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 BeginProgram: LightYearDistance

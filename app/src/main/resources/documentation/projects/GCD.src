@@ -16,7 +16,7 @@ Output: Lines of the form GCD(a, b) = g for the pairs (6, 9), (36, 24),
   (326, 128), (49, 121), (88200, 20790), (0, 5), (7, 0), (0, 0), (-12, 18)
   and (-12, -18).
 
-Copyright © 2021 Richard Lesh.  All rights reserved.
+Copyright © 2021, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 BeginProgram: GCD

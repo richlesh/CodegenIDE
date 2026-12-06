@@ -15,7 +15,7 @@ Output: A tab-delimited table with columns Dec (byte value), Hex (two
   digit hexadecimal), Count and Freq (count divided by total bytes, with
   four decimal places).
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

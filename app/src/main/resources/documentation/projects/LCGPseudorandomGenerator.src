@@ -20,7 +20,7 @@ Output: The four parameters in decimal, then count lines of the form
   fraction with 6 decimal places. Prints a syntax message and exits with
   status 1 if the argument count is not four.
 
-Copyright © 2021 Richard Lesh.  All rights reserved.
+Copyright © 2021, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUtils

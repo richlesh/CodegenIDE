@@ -17,7 +17,7 @@ Usage: SieveOfEratosthenes
 Output: The primes below 1000 one per line, a blank line, and the line
 "168 primes found.".
 
-Copyright © 2017 Richard Lesh.  All rights reserved.
+Copyright © 2017, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 BeginProgram: SieveOfEratosthenes

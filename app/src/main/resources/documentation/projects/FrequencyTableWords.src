@@ -20,7 +20,7 @@ Output: A header line "Word", "Count", "Freq" separated by tabs, then one
   tab-separated line per distinct word in sorted order with the word, its
   count and its frequency with six decimal places.
 
-Copyright © 2021 Richard Lesh.  All rights reserved.
+Copyright © 2021, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

@@ -21,7 +21,7 @@ Output: The output file. If a file cannot be opened an error message is
   program exits with status 1. If the password is empty an error message is
   printed and the program exits with status 1.
 
-Copyright © 2021 Richard Lesh.  All rights reserved.
+Copyright © 2021, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseCmdArgs

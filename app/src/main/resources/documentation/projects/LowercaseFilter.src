@@ -9,7 +9,7 @@ Usage: LowercaseFilter
 Input: Text on standard input.
 Output: The same text with letters in lower case.
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

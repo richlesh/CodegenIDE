@@ -29,7 +29,7 @@ Output: A tab-delimited table with columns Month, Payment, Principal,
   is wrong. Unparsable arguments default to a loan amount of 0, a rate
   of 0.05 and a term of 30 years.
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUtils

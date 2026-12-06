@@ -17,7 +17,7 @@ Input: Lines on standard input, each normally containing one number.
 Output: A line "Can't parse input: " and the text for each bad line, and
   finally the total of the valid numbers.
 
-Copyright © 2016 Richard Lesh.  All rights reserved.
+Copyright © 2016, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUtils

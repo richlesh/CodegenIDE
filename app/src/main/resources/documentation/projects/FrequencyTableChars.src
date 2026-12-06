@@ -17,7 +17,7 @@ Output: A tab-delimited table with columns Hex (code point in
   hexadecimal), Char (the character, or its code for control characters),
   Count and Freq (count divided by total characters, four decimal places).
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

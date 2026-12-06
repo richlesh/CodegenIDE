@@ -16,7 +16,7 @@ loops that count down, and nested if statements.
 Input: None
 Output: Twelve verses, each followed by a blank line.
 
-Copyright © 2016 Richard Lesh.  All rights reserved.
+Copyright © 2016, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 BeginProgram: TwelveDaysOfChristmasLyrics

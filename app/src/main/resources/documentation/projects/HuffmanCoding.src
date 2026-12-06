@@ -41,7 +41,7 @@ Output: The compressed or decompressed file named by the second argument.
   for a mode other than C or D. The program exits with status 1 if the
   argument count is wrong.
 
-Copyright © 2021 Richard Lesh.  All rights reserved.
+Copyright © 2021, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseCmdArgs

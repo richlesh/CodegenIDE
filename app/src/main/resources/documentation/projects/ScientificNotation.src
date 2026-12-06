@@ -15,7 +15,7 @@ Usage: ScientificNotation
 Output: Seven lines with the values 0, 3.1415, 15, 326, 0.123, -3.1415
   and -0.001.
 
-Copyright © 2016 Richard Lesh.  All rights reserved.
+Copyright © 2016, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

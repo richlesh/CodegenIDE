@@ -10,7 +10,7 @@ function, the return statement, and the conditional operator.
 
 Output: Three lines showing the result of sign for each test value.
 
-Copyright © 2017 Richard Lesh.  All rights reserved.
+Copyright © 2017, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 BeginProgram: SignFunction

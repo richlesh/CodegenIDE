@@ -17,7 +17,7 @@ Output: Code points as 6 digit hexadecimal numbers, 10 per line. If the
 number of characters is not a multiple of 10 the last line is not ended with
 a newline.
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

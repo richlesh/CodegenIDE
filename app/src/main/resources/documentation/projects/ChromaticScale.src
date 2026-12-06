@@ -20,7 +20,7 @@ Usage: ChromaticScale [octave]
            440 Hz). A value that is not an integer is treated as 0.
 Output: 13 lines like "A4 = 440.0000 Hz" with the frequency to 4 decimals.
 
-Copyright © 2017 Richard Lesh.  All rights reserved.
+Copyright © 2017, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUtils

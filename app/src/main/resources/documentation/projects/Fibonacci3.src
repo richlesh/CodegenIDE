@@ -22,7 +22,7 @@ Usage: Fibonacci3
 Output: The line "Fibonacci Sequence" followed by lines such as "5: 8",
   one for each n from 1 to 69.
 
-Copyright © 2023 Richard Lesh.  All rights reserved.
+Copyright © 2023, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUtils

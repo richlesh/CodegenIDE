@@ -15,7 +15,7 @@ are shown for each value depends on the target language.
 Usage: Expressions
 Output: Five lines, each with a label and the computed value.
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

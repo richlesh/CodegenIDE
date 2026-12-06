@@ -17,7 +17,7 @@ Input: None
 Output: Lines of the form "number:label" for the columns 1 to 18278 (A to ZZZ),
 followed by one more line for column 32767.
 
-Copyright © 2021 Richard Lesh.  All rights reserved.
+Copyright © 2021, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUtils

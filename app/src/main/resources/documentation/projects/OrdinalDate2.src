@@ -19,7 +19,7 @@ Usage: OrdinalDate2 <month> <day> <year>
 Output: One line such as "3/1/2024 = 61 Ordinal Date". If the argument count
   is not 3 a syntax message is printed and the program exits with status 1.
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 BeginProgram: OrdinalDate2

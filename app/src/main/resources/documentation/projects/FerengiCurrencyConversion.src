@@ -12,7 +12,7 @@ constants and arithmetic.
 Input: None
 Output: One line of the form "500 bars = N slips".
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

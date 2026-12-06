@@ -20,7 +20,7 @@ Input: Three numbers entered at prompts: the hypotenuse, leg 1 and leg 2.
 Output: "Triangle is a right triangle!" or "Triangle is NOT a right
   triangle!"
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

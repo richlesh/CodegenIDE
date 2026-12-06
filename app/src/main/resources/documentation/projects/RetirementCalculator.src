@@ -16,7 +16,7 @@ Output: "You may retire!" or "You can't retire yet!". If the number of
 arguments is not exactly two, a "Syntax:" line is printed and the program
 exits with status 1.
 
-Copyright © 2017 Richard Lesh.  All rights reserved.
+Copyright © 2017, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

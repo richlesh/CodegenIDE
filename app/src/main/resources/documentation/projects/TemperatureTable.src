@@ -16,7 +16,7 @@ floating-point number and formatted output.
 Usage: TemperatureTable
 Output: A header line "C F K R" and then one line for each temperature.
 
-Copyright © 2016 Richard Lesh.  All rights reserved.
+Copyright © 2016, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

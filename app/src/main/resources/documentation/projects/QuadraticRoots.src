@@ -8,7 +8,7 @@ The discriminant B^2 - 4AC is computed and its square root is taken. The roots a
 Usage: QuadraticRoots
 Output: Two lines, "root #1: " and "root #2: ", each followed by a root (about -0.2929 and -1.7071).
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

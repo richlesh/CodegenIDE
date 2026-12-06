@@ -16,7 +16,7 @@ Usage: CreditCardMask
 Output: One masked line for each of the three built-in test numbers, for
   example XXXX XXXX XXXX 3456.
 
-Copyright © 2021 Richard Lesh.  All rights reserved.
+Copyright © 2021, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUtils

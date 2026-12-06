@@ -13,7 +13,7 @@ Input: Any bytes from standard input.
 Output: The hexadecimal digits of the input bytes, 32 bytes (64 digits)
   per line.
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUtils

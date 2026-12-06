@@ -15,7 +15,7 @@ Usage: RandomIntegers <min> <max> <count>
 Output: count integers, one per line. If the argument count is not 3 a
   syntax message is printed and the program exits with status 1.
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

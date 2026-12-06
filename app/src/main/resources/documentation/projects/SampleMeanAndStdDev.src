@@ -20,7 +20,7 @@ Output: Two lines, "Sample mean: x" and "Sample std. dev.: x", each with 6
 decimal places. If the number of arguments is not 1 the program prints a syntax
 message and exits with status 1.
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 BeginProgram: SampleMeanAndStdDev

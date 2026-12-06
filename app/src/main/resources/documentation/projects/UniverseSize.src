@@ -14,7 +14,7 @@ parsecs. The result is about 4.4e26 meters.
 Input: None
 Output: One line of the form "The Universe is xm across", with the value printed as a double.
 
-Copyright © 2016 Richard Lesh.  All rights reserved.
+Copyright © 2016, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

@@ -19,7 +19,7 @@ Usage: CubicRootsCmdLine <A> <B> <C> <D>
                missing or unreadable argument is treated as 0.
 Output: Three lines "root #1:", "root #2:" and "root #3:" with the roots.
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

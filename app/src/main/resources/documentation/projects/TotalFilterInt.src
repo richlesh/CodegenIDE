@@ -9,7 +9,7 @@ Usage: TotalFilterInt
 Input: Integers on standard input, one per line.
 Output: A message for each line that is not an integer, then one line with the total.
 
-Copyright © 2016 Richard Lesh.  All rights reserved.
+Copyright © 2016, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUtils

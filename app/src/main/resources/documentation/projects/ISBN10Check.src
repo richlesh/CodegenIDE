@@ -17,7 +17,7 @@ find, Continue, the remainder operator and the conditional operator.
 Output: One line saying whether the ISBN is valid or not valid, for example
 "0-7475-3269-9 is valid".
 
-Copyright © 2021 Richard Lesh.  All rights reserved.
+Copyright © 2021, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUtils

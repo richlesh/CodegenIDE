@@ -15,7 +15,7 @@ constants and formatted output.
 Output: Eight lines. For each of pi1 to pi4, one line with the computed
   value and one line with its absolute error.
 
-Copyright © 2017 Richard Lesh.  All rights reserved.
+Copyright © 2017, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

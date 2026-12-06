@@ -8,7 +8,7 @@ characters by Unicode code point using escape sequences.
 Output: Four lines, one each for Spades, Hearts, Clubs and Diamonds, each
   followed by the solid and outline symbols for that suit.
 
-Copyright © 2017 Richard Lesh.  All rights reserved.
+Copyright © 2017, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

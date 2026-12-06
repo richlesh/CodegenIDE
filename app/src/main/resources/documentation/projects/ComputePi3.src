@@ -8,7 +8,7 @@ Since the cosine of pi/2 is 0, the arc cosine of 0 is pi/2, and so twice acos(0.
 Usage: ComputePi3
 Output: The line "PI: " followed by the computed value, and the line "abs(PI - π): " followed by the (very small) difference.
 
-Copyright © 2017 Richard Lesh.  All rights reserved.
+Copyright © 2017, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

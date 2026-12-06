@@ -19,7 +19,7 @@ Usage: Starter <series>
 Output: The line "Hello, world!", or a syntax message if the number of
   arguments is not one.
 
-Copyright © 2021 Richard Lesh.  All rights reserved.
+Copyright © 2021, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseCmdArgs

@@ -17,7 +17,7 @@ Usage: AlphabeticOnlyFilter < input_file
 Input: Text from standard input.
 Output: Only the alphabetic characters of the input, with no line breaks added.
 
-Copyright © 2017 Richard Lesh.  All rights reserved.
+Copyright © 2017, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

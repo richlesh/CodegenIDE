@@ -33,7 +33,7 @@ is printed if a file cannot be opened. Prints a syntax message and exits
 with status 1 if the argument count is not three. Prints an error message and
 exits with status 1 if the password is empty.
 
-Copyright © 2021 Richard Lesh.  All rights reserved.
+Copyright © 2021, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseCmdArgs

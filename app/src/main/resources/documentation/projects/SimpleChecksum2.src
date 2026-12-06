@@ -18,7 +18,7 @@ Usage: SimpleChecksum2
 Input: Any data on standard input, read as bytes until end of input.
 Output: The checksum in hexadecimal on one line.
 
-Copyright © 2017 Richard Lesh.  All rights reserved.
+Copyright © 2017, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUtils

@@ -11,7 +11,7 @@ numbers and formatted output with two decimal places.
 Output: Three lines giving the sales amount, the sales tax and the total
   amount in dollars.
 
-Copyright © 2016 Richard Lesh.  All rights reserved.
+Copyright © 2016, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 BeginProgram: SalesTax

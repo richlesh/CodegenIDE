@@ -22,7 +22,7 @@ Output: One line per data row with the label right-aligned in 18
   characters (longer labels are cut off), the percentage with four decimal
   places, and a bar of "=" characters.
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

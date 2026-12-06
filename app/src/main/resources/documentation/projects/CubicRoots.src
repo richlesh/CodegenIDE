@@ -8,7 +8,7 @@ The general cubic is first converted to a depressed cubic t^3 + p t + q = 0 (no 
 Usage: CubicRoots
 Output: Three lines, "root #1: ", "root #2: " and "root #3: ", each followed by a root.
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

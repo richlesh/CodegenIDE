@@ -14,7 +14,7 @@ to display UTF-8 and have fonts for these scripts.
 Input: None
 Output: 25 lines, one country name per line.
 
-Copyright © 2016 Richard Lesh.  All rights reserved.
+Copyright © 2016, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

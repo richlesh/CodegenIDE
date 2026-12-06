@@ -15,7 +15,7 @@ candidate to replace with a loop or a function.
 Input: None
 Output: Four lines of the form "f(x) = y".
 
-Copyright © 2016 Richard Lesh.  All rights reserved.
+Copyright © 2016, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

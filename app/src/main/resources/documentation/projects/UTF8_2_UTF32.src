@@ -26,7 +26,7 @@ Output: The output file. If a file cannot be opened, "Error: " and the
 message are printed. If the number of arguments is not two, a "Syntax:" line
 is printed and the program exits with status 1.
 
-Copyright © 2024 Richard Lesh.  All rights reserved.
+Copyright © 2024, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

@@ -14,3 +14,7 @@ rand_distr = "0.4"
 regex = "1.9.4"
 sprintf = "0.4"
 utf8-decode = "1.0.1"
+
+# Integer arithmetic wraps on overflow, as in C, C++ and Java, rather than stopping the program
+[profile.dev]
+overflow-checks = false

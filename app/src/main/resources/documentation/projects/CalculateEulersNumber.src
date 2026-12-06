@@ -16,7 +16,7 @@ variable and floating point arithmetic.
 Input: None
 Output: Five lines of the form "e(n) = approximation".
 
-Copyright © 2021 Richard Lesh.  All rights reserved.
+Copyright © 2021, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

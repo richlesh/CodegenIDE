@@ -11,7 +11,7 @@ Usage: CaesarCipher1 <shift> <e|d>
 Input: Text on standard input.
 Output: The encrypted or decrypted text on standard output. If the number of arguments is wrong a syntax message is printed and the program exits with status 1.
 
-Copyright © 2017 Richard Lesh.  All rights reserved.
+Copyright © 2017, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUtils

@@ -9,7 +9,7 @@ Usage: XMLEncodingFilter
 Input: Text on standard input.
 Output: The text with special and non-ASCII characters encoded.
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

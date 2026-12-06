@@ -16,7 +16,7 @@ Input: Lines of text.
 Output: Each input line preceded by its number, starting at 1, in the form
 "    1: text".
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

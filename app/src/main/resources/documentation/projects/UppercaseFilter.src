@@ -9,7 +9,7 @@ Usage: UppercaseFilter
 Input: Text on standard input.
 Output: The same text with letters in upper case.
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

@@ -19,7 +19,7 @@ Input: Bytes from standard input.
 Output: Lines such as "000000: 48 65 6c ..." with 16 bytes per line. If the
 input length is not a multiple of 16 the last line is not ended with a newline.
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUtils

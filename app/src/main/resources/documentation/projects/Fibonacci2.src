@@ -8,7 +8,7 @@ The function fibonacci is recursive: each number is the sum of the two before it
 Usage: Fibonacci2
 Output: The line "Fibonacci Sequence" followed by lines such as "5: 8", one for each n from 1 to 80.
 
-Copyright © 2021 Richard Lesh.  All rights reserved.
+Copyright © 2021, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUtils

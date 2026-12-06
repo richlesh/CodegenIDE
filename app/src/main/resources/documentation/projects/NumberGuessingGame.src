@@ -9,7 +9,7 @@ Usage: NumberGuessingGame
 Input: The maximum value, then guesses, one per prompt, from standard input.
 Output: Prompts and hints. If the DEBUG pragma is enabled, the secret number is also printed.
 
-Copyright © 2021 Richard Lesh.  All rights reserved.
+Copyright © 2021, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUtils

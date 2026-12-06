@@ -24,7 +24,7 @@ Input: The Base64 text file named by the first argument.
 Output: The decoded binary file named by the second argument. If a file
   cannot be opened, an error message is printed.
 
-Copyright © 2021 Richard Lesh.  All rights reserved.
+Copyright © 2021, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseCmdArgs

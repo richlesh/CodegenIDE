@@ -14,7 +14,7 @@ year; LeapYear2 turns the test into a function.
 Input: None
 Output: One line such as "1900 is NOT a leap year."
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

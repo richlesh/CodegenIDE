@@ -14,7 +14,7 @@ with a negative loop step.
 Output: 99 verses of five lines each: the first four lines are the verse and
 the fifth is a blank line.
 
-Copyright © 2017 Richard Lesh.  All rights reserved.
+Copyright © 2017, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

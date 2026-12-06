@@ -18,7 +18,7 @@ Output: A message "Can't parse input: " and the line for each bad line,
 then the median with up to 16 significant digits. Nothing is
 printed for the median if there were no valid numbers.
 
-Copyright © 2021 Richard Lesh.  All rights reserved.
+Copyright © 2021, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUtils

@@ -17,7 +17,7 @@ Usage: PhysicalConstants
 Output: Six lines, each with the symbol c, h, G, e, L or k, a colon and
   the value of the constant.
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

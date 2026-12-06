@@ -23,7 +23,7 @@ Usage: RenardNumbers2 <series> <precision>
 Output: A label line such as "R5: " and then one line with the series
   numbers separated by commas, ending with 1000.
 
-Copyright © 2017 Richard Lesh.  All rights reserved.
+Copyright © 2017, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

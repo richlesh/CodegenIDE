@@ -17,7 +17,7 @@ Output: The heading "Good Test Cases" with three numbers followed by
 "is true", then "Bad Test Cases" with three numbers followed by
 "is false".
 
-Copyright © 2021 Richard Lesh.  All rights reserved.
+Copyright © 2021, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseCmdArgs

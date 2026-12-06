@@ -12,7 +12,7 @@ formatted output. Compare SampleMeanAndStdDev, which uses a loop and a list.
 Input: None
 Output: One line of the form "Sample mean: 0.xxxx". The value varies from run to run.
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 BeginProgram: SampleMean

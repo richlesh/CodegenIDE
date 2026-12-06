@@ -18,7 +18,7 @@ Usage: AligningFloatingPointWithPrintf
 Output: Three groups of four lines (General, Fixed and Scientific), one line
   per constant, each showing the value in the three formats described above.
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

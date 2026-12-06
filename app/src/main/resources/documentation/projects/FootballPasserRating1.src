@@ -22,7 +22,7 @@ Input: Five whole numbers entered at prompts: attempts, completions,
 Output: The passer rating with one decimal place. If a value is not a
   whole number, "Bad input!" and a description of the problem is printed.
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

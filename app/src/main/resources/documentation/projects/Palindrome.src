@@ -19,7 +19,7 @@ functions, regular expressions, lists and a for-each loop.
 Output: For each test phrase, the phrase and then "Yes" or "No" from
 palindromeRecursive and from palindromeIterative.
 
-Copyright © 2021 Richard Lesh.  All rights reserved.
+Copyright © 2021, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

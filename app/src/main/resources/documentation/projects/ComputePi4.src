@@ -17,7 +17,7 @@ Input: None
 Output: One line per trial ("PI0:", "PI1:", ...), then the average and
 its absolute error. The values vary from run to run.
 
-Copyright © 2017 Richard Lesh.  All rights reserved.
+Copyright © 2017, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

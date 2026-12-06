@@ -19,7 +19,7 @@ Output: A message that the file is being read, then 30 lines of the
 form pi(x) = count. If the file cannot be read, prints
 "Error reading input file!".
 
-Copyright © 2021 Richard Lesh.  All rights reserved.
+Copyright © 2021, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

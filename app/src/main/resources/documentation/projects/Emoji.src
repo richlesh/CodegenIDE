@@ -14,7 +14,7 @@ Usage: Emoji
 Output: Sixteen lines, each with a label such as "Smiling Face: " followed
   by the emoji.
 
-Copyright © 2017 Richard Lesh.  All rights reserved.
+Copyright © 2017, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

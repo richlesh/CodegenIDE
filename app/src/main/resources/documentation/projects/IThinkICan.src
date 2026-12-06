@@ -10,7 +10,7 @@ another. Compare it to Blackboard1, which uses a loop to repeat a message.
 Input: None
 Output: Five lines containing "I think I can!".
 
-Copyright © 2016 Richard Lesh.  All rights reserved.
+Copyright © 2016, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 BeginProgram: IThinkICan

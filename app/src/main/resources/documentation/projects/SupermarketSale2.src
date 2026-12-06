@@ -8,7 +8,7 @@ For each count of bottles, the total is the count times the price. The number of
 Usage: SupermarketSale2
 Output: Twelve lines such as "3 bottle(s) is $2.58".
 
-Copyright © 2021 Richard Lesh.  All rights reserved.
+Copyright © 2021, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 BeginProgram: SupermarketSale2

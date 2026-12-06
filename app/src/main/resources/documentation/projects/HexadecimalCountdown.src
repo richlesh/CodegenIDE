@@ -13,7 +13,7 @@ difference between a number and the way it is written or displayed.
 
 Output: The numbers 16 down to 1 in decimal, one per line, then "Blastoff!".
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 BeginProgram: HexadecimalCountdown

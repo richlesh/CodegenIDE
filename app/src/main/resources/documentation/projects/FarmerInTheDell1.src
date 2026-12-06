@@ -8,7 +8,7 @@ A map (dictionary) stores which character is taken by each character: farmer tak
 Usage: FarmerInTheDell1
 Output: The verses of the song, separated by blank lines.
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

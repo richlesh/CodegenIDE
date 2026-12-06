@@ -25,7 +25,7 @@ Output: The starting position, several intermediate positions, and the
   argument count is wrong, a syntax message is printed and the program
   exits with status 1.
 
-Copyright © 2021 Richard Lesh.  All rights reserved.
+Copyright © 2021, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseCmdArgs

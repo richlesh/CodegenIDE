@@ -8,7 +8,7 @@ The price of one bottle is 2.99 divided by 3. The loop multiplies the number of 
 Usage: SupermarketSale1
 Output: Twelve lines such as "3 bottle(s) is $2.99".
 
-Copyright © 2021 Richard Lesh.  All rights reserved.
+Copyright © 2021, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 BeginProgram: SupermarketSale1

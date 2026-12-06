@@ -20,7 +20,7 @@ Output: The estimate of π with 15 decimal places, and the absolute
   difference between the estimate and the library value of π in
   scientific notation.
 
-Copyright © 2017 Richard Lesh.  All rights reserved.
+Copyright © 2017, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

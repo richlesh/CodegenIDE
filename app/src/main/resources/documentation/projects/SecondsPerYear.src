@@ -15,7 +15,7 @@ a double before the multiplication to keep the fractional day count.
 Usage: SecondsPerYear
 Output: The line "Seconds per year: 31556952".
 
-Copyright © 2016 Richard Lesh.  All rights reserved.
+Copyright © 2016, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 BeginProgram: SecondsPerYear

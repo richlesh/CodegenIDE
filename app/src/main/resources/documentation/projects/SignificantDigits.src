@@ -20,7 +20,7 @@ Usage: SignificantDigits
 Output: Sixty-four lines such as "π to 3 significant digits: 3.1400000000000001",
   sixteen for each test value.
 
-Copyright © 2017 Richard Lesh.  All rights reserved.
+Copyright © 2017, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

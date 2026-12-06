@@ -12,7 +12,7 @@ width and repeating a character.
 Usage: MultiplicationTable4
 Output: A table of 13 rows and 13 columns with row and column headings.
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

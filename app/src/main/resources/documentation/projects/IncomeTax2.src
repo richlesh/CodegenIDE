@@ -10,7 +10,7 @@ Usage: IncomeTax2 <income> <status>
   status - S for single, M for married filing jointly, H for head of household; any other value is treated as single
 Output: One line, "Federal Income Tax: $" followed by the tax with two decimal places. If the number of arguments is wrong a syntax message is printed and the program exits with status 1.
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseCmdArgs

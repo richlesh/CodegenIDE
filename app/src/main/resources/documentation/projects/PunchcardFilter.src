@@ -21,7 +21,7 @@ Input: Text.
 Output: For each card, a divider line and 8 rows of bit patterns between
 vertical bars, then a closing divider.
 
-Copyright © 2016 Richard Lesh.  All rights reserved.
+Copyright © 2016, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

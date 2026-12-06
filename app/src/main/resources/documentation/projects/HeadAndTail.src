@@ -23,7 +23,7 @@ Input: Lines of text on standard input.
 Output: The selected lines, with "..." between the head and the tail when
   lines were omitted.
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

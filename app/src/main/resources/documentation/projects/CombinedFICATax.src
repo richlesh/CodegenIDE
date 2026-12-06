@@ -12,7 +12,7 @@ Output: Three lines giving the gross pay, the FICA tax and the net pay.
   The gross pay is fixed at 1000 in the program.
   The values are printed unformatted, so they may show extra digits.
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

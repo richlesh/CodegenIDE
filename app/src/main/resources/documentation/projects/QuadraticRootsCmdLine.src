@@ -11,7 +11,7 @@ Usage: QuadraticRootsCmdLine <a> <b> <c>
   c - constant term (a value that is not a number counts as 0)
 Output: Two lines, "root #1: " and "root #2: ", each followed by a root. If the number of arguments is wrong a syntax message is printed and the program exits with status 1.
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

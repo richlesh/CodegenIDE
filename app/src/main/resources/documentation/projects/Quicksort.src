@@ -24,7 +24,7 @@ Output: The line "Random List" and the unsorted list, then "Sorted List" and
 the sorted list. If the number of arguments is not two, a "Syntax:" line is
 printed and the program exits with status 1. The numbers differ on each run.
 
-Copyright © 2021 Richard Lesh.  All rights reserved.
+Copyright © 2021, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 BeginProgram: Quicksort

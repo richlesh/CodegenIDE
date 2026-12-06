@@ -14,7 +14,7 @@ numbers, compound assignment operators, and a final constant.
 Output: The value after each step, and a closing line stating that the
 answer should be 5.
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 BeginProgram: MagicOrMath

@@ -13,7 +13,7 @@ comments.
 Output: One greeting per line, in alphabetical order by language name from
 Arabic to Spanish.
 
-Copyright © 2016 Richard Lesh.  All rights reserved.
+Copyright © 2016, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

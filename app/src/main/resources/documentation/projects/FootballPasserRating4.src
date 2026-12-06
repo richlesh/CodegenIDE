@@ -23,7 +23,7 @@ Input: Six lines from the user, each an integer (see the prompts).
 Output: The rating with one decimal, or an error message if an entry is
 not an integer.
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

@@ -23,7 +23,7 @@ between stars in light-years, both in scientific notation. If the number of
 arguments is not one, a "Syntax:" line is printed and the program exits with
 status 1.
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

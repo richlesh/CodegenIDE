@@ -21,7 +21,7 @@ Output: The lines that are palindromes. An error message is printed if
 the file cannot be opened. Prints a syntax message and exits with status 1
 if the argument count is not one.
 
-Copyright © 2021 Richard Lesh.  All rights reserved.
+Copyright © 2021, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

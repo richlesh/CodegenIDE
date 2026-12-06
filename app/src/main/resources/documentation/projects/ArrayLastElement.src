@@ -8,7 +8,7 @@ The array is a constant list of five odd integers. List indexes start at 0, so t
 Usage: ArrayLastElement
 Output: The line "Array size is: 5" and the line "Last element is: 9".
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

@@ -8,7 +8,7 @@ Constants hold the town names and two emoji written as Unicode escapes: heart is
 Usage: ILoveMyTown2
 Output: "I <purple heart> Saint Louis!" and "I <broken heart> East Saint Louis!", one line each.
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

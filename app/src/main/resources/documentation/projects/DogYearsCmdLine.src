@@ -13,7 +13,7 @@ Usage: DogYearsCmdLine <dog_years>
     is treated as 0
 Output: One line such as "3 dog years = 21 human years".
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

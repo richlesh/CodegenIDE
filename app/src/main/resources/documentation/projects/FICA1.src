@@ -12,7 +12,7 @@ floating point arithmetic and formatted output with two decimal places.
 Output: Four lines giving the gross pay, Social Security tax, Medicare tax
   and net pay in dollars.
 
-Copyright © 2017, 2020 Richard Lesh.  All rights reserved.
+Copyright © 2017, 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 BeginProgram: FICA1

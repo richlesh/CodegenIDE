@@ -17,7 +17,7 @@ Usage: LicensePlates1
 Output: 12,167,000 lines such as AAA-000 in order, then the line
   "Total: 12167000".
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 BeginProgram: LicensePlates1

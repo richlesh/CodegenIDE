@@ -23,7 +23,7 @@ Output: First the line "Today's currency rates set." Then for 1.0 USD, and
   the form "USD to <code>: <amount in USD> = <amount in that currency>". If an
   error occurs an error message is printed.
 
-Copyright © 2021 Richard Lesh.  All rights reserved.
+Copyright © 2021, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

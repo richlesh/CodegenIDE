@@ -9,7 +9,7 @@ Usage: StandardDeviation
 Input: Numbers on standard input, one per line.
 Output: One line with the standard deviation.
 
-Copyright © 2017 Richard Lesh.  All rights reserved.
+Copyright © 2017, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

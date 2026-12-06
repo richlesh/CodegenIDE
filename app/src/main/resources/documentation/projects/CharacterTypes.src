@@ -19,7 +19,7 @@ Input: None
 Output: One line per character of the test string, such as
 "Processing: H isalpha Hh isalnum".
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

@@ -15,7 +15,7 @@ base cases, for loops and formatted output.
 Output: A title line, then 20 lines of the form "n: value" for n from 1
   to 20.
 
-Copyright © 2021 Richard Lesh.  All rights reserved.
+Copyright © 2021, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUtils

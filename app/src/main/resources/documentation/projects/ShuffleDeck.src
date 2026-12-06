@@ -17,7 +17,7 @@ Usage: ShuffleDeck
 Output: 52 lines, each with a card such as 10♥ or K♤, in random order. The
 order is different on each run.
 
-Copyright © 2021 Richard Lesh.  All rights reserved.
+Copyright © 2021, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

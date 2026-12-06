@@ -18,7 +18,7 @@ Output: Five lines showing the characters C, -, 3, P and O, then
 the string "Boba Fett" in full, cut to "Boba", and cut to "Boba" in a
 10-character field aligned left, right and centered.
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

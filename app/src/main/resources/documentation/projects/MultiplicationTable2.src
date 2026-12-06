@@ -8,7 +8,7 @@ Every number in the program is written as a hexadecimal literal (0x10 is 16, 0xa
 Usage: MultiplicationTable2
 Output: Seventeen lines such as "3 × 16 = 48".
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

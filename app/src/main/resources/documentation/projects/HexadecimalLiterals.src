@@ -13,7 +13,7 @@ Usage: HexadecimalLiterals
 Output: The values 0, 8, 15, 326, 43981, 439041101 and -326 on separate
 lines.
 
-Copyright © 2016 Richard Lesh.  All rights reserved.
+Copyright © 2016, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 BeginProgram: HexadecimalLiterals

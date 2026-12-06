@@ -26,7 +26,7 @@ Output: Three header lines (datatype, count and numbit) followed by either
   written as 4 bytes, least significant byte first). Floating-point
   numbers are printed with 10 decimal places.
 
-Copyright © 2021 Richard Lesh.  All rights reserved.
+Copyright © 2021, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseCmdArgs

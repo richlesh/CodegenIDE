@@ -10,7 +10,7 @@ Usage: MergeSort <list_size> <max_int>
   max_int   - random values are 0 up to but not including max_int (default 100 if not a number)
 Output: "Random List", the unsorted list, "Sorted List", then the sorted list. If the number of arguments is wrong a syntax message is printed and the program exits with status 1.
 
-Copyright © 2021 Richard Lesh.  All rights reserved.
+Copyright © 2021, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 BeginProgram: MergeSort

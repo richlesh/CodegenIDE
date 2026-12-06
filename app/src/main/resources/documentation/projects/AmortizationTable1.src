@@ -24,7 +24,7 @@ Output: A header line, a line showing the starting balance, and then one
   interest and remaining balance. If the argument count is wrong, a syntax
   message is printed and the program exits with status 1.
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUtils

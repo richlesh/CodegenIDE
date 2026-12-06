@@ -22,7 +22,7 @@ Input: The binary contents of the named file.
 Output: The Base64 text on standard output. If the file cannot be opened
   an error message is printed.
 
-Copyright © 2021 Richard Lesh.  All rights reserved.
+Copyright © 2021, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseCmdArgs

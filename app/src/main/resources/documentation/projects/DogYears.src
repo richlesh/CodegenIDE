@@ -12,7 +12,7 @@ example demonstrates constants, variables, assignment and arithmetic.
 Input: None
 Output: Four lines of the form "N dog years = M human years".
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode

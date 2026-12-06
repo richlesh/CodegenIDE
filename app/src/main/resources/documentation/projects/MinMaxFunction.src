@@ -15,7 +15,7 @@ Usage: MinMaxFunction
 Output: Nine lines of the form imin(x, y) = result followed by nine lines
   of the form imax(x, y) = result.
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 BeginProgram: MinMaxFunction

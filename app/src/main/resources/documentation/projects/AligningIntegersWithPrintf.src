@@ -10,7 +10,7 @@ The program uses BeginEval blocks to choose language-specific code: Java and Jav
 Usage: AligningIntegersWithPrintf
 Output: Nine lines for the 32-bit values and nine lines for the 64-bit values (except JavaScript), each showing a decimal field and a hexadecimal field between vertical bars.
 
-Copyright © 2020 Richard Lesh.  All rights reserved.
+Copyright © 2020, 2026 Richard Lesh.  All rights reserved.
 EndComment
 
 Pragma: UseUnicode
