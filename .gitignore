@@ -37,3 +37,4 @@ Thumbs.db
 # License key (private)
 app/src/main/java/com/glowingcat/License.java
 generate_license_key.py
+dependency-reduced-pom.xml
