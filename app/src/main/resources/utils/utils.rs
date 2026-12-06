@@ -643,3 +643,189 @@ pub fn padAlign(s: &str, width: usize, align: PadAlignType, pad_with: &str, pref
         None => result,
     }
 }
+/// A parsed format specification such as ">10.2f" or "06x":
+/// [[fill]align][sign][0][width][.precision][type]
+struct FormatSpec {
+    fill: char,
+    align: Option<char>,
+    plus: bool,
+    zero: bool,
+    width: usize,
+    precision: Option<usize>,
+    kind: char,
+}
+
+fn parse_format_spec(spec: &str) -> FormatSpec {
+    let chars: Vec<char> = spec.chars().collect();
+    let mut i = 0;
+    let mut result = FormatSpec { fill: ' ', align: None, plus: false, zero: false, width: 0, precision: None, kind: ' ' };
+    let is_align = |c: char| c == '<' || c == '>' || c == '^';
+    if chars.len() >= 2 && is_align(chars[1]) {
+        result.fill = chars[0];
+        result.align = Some(chars[1]);
+        i = 2;
+    } else if !chars.is_empty() && is_align(chars[0]) {
+        result.align = Some(chars[0]);
+        i = 1;
+    }
+    if i < chars.len() && chars[i] == '+' { result.plus = true; i += 1; }
+    if i < chars.len() && chars[i] == '0' { result.zero = true; i += 1; }
+    let start = i;
+    while i < chars.len() && chars[i].is_ascii_digit() { i += 1; }
+    result.width = chars[start..i].iter().collect::<String>().parse().unwrap_or(0);
+    if i < chars.len() && chars[i] == '.' {
+        i += 1;
+        let start = i;
+        while i < chars.len() && chars[i].is_ascii_digit() { i += 1; }
+        result.precision = chars[start..i].iter().collect::<String>().parse().ok();
+    }
+    if i < chars.len() { result.kind = chars[i]; }
+    result
+}
+
+/// Pads a formatted value to the spec's width. Numbers align right by default, other values left.
+fn pad_formatted(s: String, spec: &FormatSpec, numeric: bool) -> String {
+    let len = s.chars().count();
+    if len >= spec.width { return s; }
+    let n = spec.width - len;
+    if spec.zero && spec.align.is_none() && numeric {
+        let (sign, digits) = if s.starts_with('-') || s.starts_with('+') { s.split_at(1) } else { ("", s.as_str()) };
+        return format!("{}{}{}", sign, "0".repeat(n), digits);
+    }
+    let fill = spec.fill.to_string();
+    match spec.align.unwrap_or(if numeric { '>' } else { '<' }) {
+        '<' => format!("{}{}", s, fill.repeat(n)),
+        '^' => format!("{}{}{}", fill.repeat(n / 2), s, fill.repeat(n - n / 2)),
+        _ => format!("{}{}", fill.repeat(n), s),
+    }
+}
+
+/// Formats a float in exponent form like C and Python: 1.50e+02
+fn format_exponent(value: f64, precision: usize, upper: bool) -> String {
+    let s = format!("{:.*e}", precision, value);
+    let (mantissa, exp) = s.split_once('e').unwrap_or((&s, "0"));
+    let exp: i32 = exp.parse().unwrap_or(0);
+    let result = format!("{}e{}{:02}", mantissa, if exp < 0 { '-' } else { '+' }, exp.abs());
+    if upper { result.to_uppercase() } else { result }
+}
+
+/// Formats a float with the general (g) format: precision significant digits, exponent form
+/// for very large or small values, trailing zeros removed.
+fn format_general(value: f64, precision: usize, upper: bool) -> String {
+    let p = if precision == 0 { 1 } else { precision };
+    if value == 0.0 { return "0".to_string(); }
+    if !value.is_finite() { return value.to_string(); }
+    let exp = value.abs().log10().floor() as i32;
+    let strip = |s: String| if s.contains('.') { s.trim_end_matches('0').trim_end_matches('.').to_string() } else { s };
+    if exp < -4 || exp >= p as i32 {
+        let s = format_exponent(value, p - 1, upper);
+        let (mantissa, rest) = s.split_at(s.find(if upper { 'E' } else { 'e' }).unwrap_or(s.len()));
+        format!("{}{}", strip(mantissa.to_string()), rest)
+    } else {
+        strip(format!("{:.*}", (p as i32 - 1 - exp).max(0) as usize, value))
+    }
+}
+
+fn format_float(value: f64, spec: &FormatSpec) -> String {
+    let mut s = match spec.kind {
+        'f' | 'F' => format!("{:.*}", spec.precision.unwrap_or(6), value),
+        'e' | 'E' => format_exponent(value, spec.precision.unwrap_or(6), spec.kind == 'E'),
+        'g' | 'G' => format_general(value, spec.precision.unwrap_or(6), spec.kind == 'G'),
+        _ => match spec.precision { Some(p) => format!("{:.*}", p, value), None => value.to_string() },
+    };
+    if spec.plus && value >= 0.0 { s.insert(0, '+'); }
+    pad_formatted(s, spec, true)
+}
+
+/// A value that format_runtime() can format with a Codegen format specification.
+pub trait FormatArg {
+    fn format_with(&self, spec: &str) -> String;
+}
+
+macro_rules! impl_format_arg_int {
+    ($($t:ty),*) => {$(
+        impl FormatArg for $t {
+            fn format_with(&self, spec: &str) -> String {
+                let spec = parse_format_spec(spec);
+                let mut s = match spec.kind {
+                    'x' => format!("{:x}", self),
+                    'X' => format!("{:X}", self),
+                    'o' => format!("{:o}", self),
+                    'b' => format!("{:b}", self),
+                    'c' => return pad_formatted(char::from_u32(*self as u32).unwrap_or('?').to_string(), &spec, false),
+                    'f' | 'F' | 'e' | 'E' | 'g' | 'G' => return format_float(*self as f64, &spec),
+                    _ => self.to_string(),
+                };
+                if spec.plus && !s.starts_with('-') { s.insert(0, '+'); }
+                pad_formatted(s, &spec, true)
+            }
+        }
+    )*};
+}
+impl_format_arg_int!(i8, i16, i32, i64, isize, u8, u16, u32, u64, usize);
+
+impl FormatArg for f64 {
+    fn format_with(&self, spec: &str) -> String { format_float(*self, &parse_format_spec(spec)) }
+}
+
+impl FormatArg for f32 {
+    fn format_with(&self, spec: &str) -> String { format_float(*self as f64, &parse_format_spec(spec)) }
+}
+
+impl FormatArg for str {
+    fn format_with(&self, spec: &str) -> String {
+        let spec = parse_format_spec(spec);
+        let s: String = match spec.precision { Some(p) => self.chars().take(p).collect(), None => self.to_string() };
+        pad_formatted(s, &spec, false)
+    }
+}
+
+impl FormatArg for String {
+    fn format_with(&self, spec: &str) -> String { self.as_str().format_with(spec) }
+}
+
+impl FormatArg for &str {
+    fn format_with(&self, spec: &str) -> String { (*self).format_with(spec) }
+}
+
+impl FormatArg for char {
+    fn format_with(&self, spec: &str) -> String { self.to_string().format_with(spec) }
+}
+
+impl FormatArg for bool {
+    fn format_with(&self, spec: &str) -> String { self.to_string().format_with(spec) }
+}
+
+/// Formats values with a format string known only at run time, for example one chosen by the
+/// program or read from a file. Rust's format! needs the format string when it compiles.
+/// The format uses the same placeholders as Codegen's format(): {0}, {1:5d}, {2:.2f}, {0:<10s},
+/// with {{ and }} for literal braces.
+pub fn format_runtime(fmt: &str, args: &[&dyn FormatArg]) -> String {
+    let mut result = String::new();
+    let mut chars = fmt.chars().peekable();
+    let mut next_index = 0;
+    while let Some(c) = chars.next() {
+        if c == '{' {
+            if chars.peek() == Some(&'{') { chars.next(); result.push('{'); continue; }
+            let mut field = String::new();
+            while let Some(&d) = chars.peek() {
+                chars.next();
+                if d == '}' { break; }
+                field.push(d);
+            }
+            let (index, spec) = field.split_once(':').unwrap_or((&field, ""));
+            let index = if index.is_empty() { next_index } else { index.parse().unwrap_or(next_index) };
+            next_index = index + 1;
+            match args.get(index) {
+                Some(arg) => result.push_str(&arg.format_with(spec)),
+                None => { result.push('{'); result.push_str(&field); result.push('}'); }
+            }
+        } else if c == '}' {
+            if chars.peek() == Some(&'}') { chars.next(); }
+            result.push('}');
+        } else {
+            result.push(c);
+        }
+    }
+    result
+}
