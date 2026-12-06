@@ -1,0 +1,46 @@
+BeginComment:
+Estimating the Number of Primes
+
+Estimates pi(x), the number of prime numbers less than or equal to x, using
+a simple formula and prints the estimates for powers of ten.
+
+The prime number theorem says pi(x) is approximately x / ln(x). A slightly
+better approximation is x / (ln(x) - 1), which this program uses, rounding
+the result to the nearest integer. The function named π (the Greek letter
+pi) implements it. The main program starts with x = 10, multiplies it by 10
+eight times, and prints the estimate for 100, 1000, and so on up to
+1,000,000,000. The example demonstrates a function with a Unicode name,
+logarithms, rounding, type conversion, and loops with an inclusive range.
+
+Output: Eight lines of the form "π(100) = 28".
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+Pragma: UseUtils
+
+BeginProgram: NumberOfPrimesEstimate
+
+BeginComment:
+Estimates the number of primes less than or equal to x.
+
+The result is x / (ln(x) - 1), rounded to the nearest integer.
+
+Arguments:
+  x - the limit; must be at least 100 (checked only when Pragma: DEBUG is on)
+Returns: the estimated count of primes up to x
+EndComment
+BeginFunction: <long> π(<int> x)
+	Precondition: x >= 100
+	Return: Long(round(x / (log(Double(x)) - 1.0)))
+EndFunction
+
+BeginMain:
+	ScalarDecl: <int> x = 10
+	BeginFor: <int> i_ in IRANGE(2, 9)
+		Assign: x *= 10
+		PrintLine: format("π({0:d}) = {1:d}", x, π(x))
+	EndFor
+EndMain
+EndProgram

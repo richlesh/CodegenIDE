@@ -1,0 +1,33 @@
+BeginComment:
+Size of the Universe
+
+This program computes the size of the observable universe in meters from
+its size in gigaparsecs.
+
+The size, 14.26 gigaparsecs, is converted to parsecs, then to light years
+(1 parsec is about 3.2616 light years) and then to meters (a light year is
+9,460,730,472,580,800 meters). The conversion is a product of the size and these
+constants. The example demonstrates named constants, unit conversion and
+floating point output. The constant gigaParsec is 1e9, or 1,000,000,000
+parsecs. The result is about 4.4e26 meters.
+
+Input: None
+Output: One line of the form "The Universe is xm across", with the value printed as a double.
+
+Copyright © 2016 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: UniverseSize
+	ScalarDecl: const <double> universeSizeInGParsecs = 14.26
+	ScalarDecl: const <double> gigaParsec = 1e9
+	ScalarDecl: const <double> parsecInLightYears = 3.261563777167433562
+	ScalarDecl: const <double> lightYearInMeters = 9460730472580800.
+
+BeginMain:
+	ScalarDecl: <double> universeSizeInMeters
+	Assign: universeSizeInMeters = universeSizeInGParsecs * gigaParsec * parsecInLightYears * lightYearInMeters
+	PrintLine: "The Universe is ", universeSizeInMeters, "m across"
+EndMain
+EndProgram

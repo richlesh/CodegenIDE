@@ -1,0 +1,79 @@
+BeginComment:
+Ordinal Date Calculator (Month-Table Method)
+
+Converts a calendar date to its ordinal date: the day number within the
+year, where January 1 is day 1 and December 31 is day 365 or 366.
+
+The function adds up the lengths of all the months that come before the
+given month, then adds the day of the month. It avoids if statements: for
+each month the expression max(0, min(1, M - k)) is 1 when M is greater than
+k and 0 otherwise, so it switches that month's length on or off. February
+is counted as 28 days, and an extra day is added for dates after February
+in a leap year. The leap year term is the count of leap years up to Y minus
+the count up to Y - 1, using the Gregorian rule (divisible by 4, except
+centuries not divisible by 400). Demonstrates integer arithmetic,
+preconditions and postconditions, and command line arguments.
+
+Usage: OrdinalDate1 <month> <day> <year>
+  month - month number, 1 to 12
+  day - day of the month, 1 to 31 (not checked against the month length)
+  year - the year, 0 or more
+Output: One line such as "3/1/2024 = 61 Ordinal Date". If the argument count
+  is not 3 a syntax message is printed and the program exits with status 1.
+  Values that are not integers become 0 and fail a precondition.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+BeginProgram: OrdinalDate1
+
+BeginComment:
+Computes the ordinal date (day of the year) of a date in the proleptic
+Gregorian calendar, which applies the Gregorian leap year rules to all years.
+Source: https://en.wikipedia.org/wiki/Ordinal_date#Modulo_7
+
+Arguments:
+  M - the month, 1 to 12
+  D - the day of the month, 1 to 31
+  Y - the year, 0 or more
+Returns: the day number within the year, from 1 to 366
+EndComment
+BeginFunction: <int> ordinalDate(<int> M, <int> D, <int> Y)
+	Precondition: M >= 1 && M <= 12
+	Precondition: D >= 1 && D <= 31
+	Precondition: Y >= 0
+
+	ScalarDecl: final <int> jan = max(0, min(1,M - 1))*31
+	ScalarDecl: final <int> feb = max(0, min(1,M - 2))*28
+	ScalarDecl: final <int> mar = max(0, min(1,M - 3))*31
+	ScalarDecl: final <int> apr = max(0, min(1,M - 4))*30
+	ScalarDecl: final <int> may = max(0, min(1,M - 5))*31
+	ScalarDecl: final <int> jun = max(0, min(1,M - 6))*30
+	ScalarDecl: final <int> jul = max(0, min(1,M - 7))*31
+	ScalarDecl: final <int> aug = max(0, min(1,M - 8))*31
+	ScalarDecl: final <int> sep = max(0, min(1,M - 9))*30
+	ScalarDecl: final <int> oct = max(0, min(1,M - 10))*31
+	ScalarDecl: final <int> nov = max(0, min(1,M - 11))*30
+	ScalarDecl: final <int> leapYear = (Y//4 - Y//100 + Y//400 - ((Y - 1)//4 - (Y - 1)//100 + (Y - 1)//400)) * max(0, min(1, M - 2))
+	ScalarDecl: final <int> od = jan + feb + mar + apr + may + jun + jul + aug + sep + oct + nov + D + leapYear
+	Postcondition: od >= 1 && od <= 366
+	Return: od
+EndFunction
+
+BeginMain:
+	ScalarDecl: <int> month = 0
+	ScalarDecl: <int> day = 0
+	ScalarDecl: <int> year = 0
+	BeginIf: program_args_equal(3)
+		Assign: month = stoi_w_default(program_arg(1), 0)
+		Assign: day = stoi_w_default(program_arg(2), 0)
+		Assign: year = stoi_w_default(program_arg(3), 0)
+	Else:
+		PrintLine: format("Syntax: {0:s} month day year", PROGRAM_NAME)
+		Statement: exit(1)
+	EndIf
+	
+	ScalarDecl: <int> od = ordinalDate(month, day, year)
+	PrintLine: format("{0:d}/{1:d}/{2:d} = {3:d} Ordinal Date", month, day, year, od)
+EndMain
+EndProgram

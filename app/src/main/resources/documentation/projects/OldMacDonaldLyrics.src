@@ -1,0 +1,72 @@
+BeginComment:
+Old MacDonald Had a Farm
+
+Prints the lyrics to the song "Old MacDonald Had a Farm", one verse for
+each of nine animals.
+
+See: https://en.wikipedia.org/wiki/Old_MacDonald_Had_a_Farm
+
+Two parallel lists hold the animal names and the sounds they make. Every
+verse has the same structure, so a single function printVerse prints a verse
+for the animal at a given list position, and a loop in the main program calls
+it once for each animal. This shows how to remove repetition using lists,
+loops and functions.
+
+Output: Nine verses separated by blank lines, starting with the dog and
+  ending with the duck.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: OldMacDonaldLyrics
+
+ListDecl: final [<string>] animals :=
+	"dog",
+	"cat",
+	"pig",
+	"cow",
+	"lamb",
+	"horse",
+	"chick",
+	"turkey",
+	"duck"
+EndListDecl
+
+ListDecl: final [<string>] sounds :=
+	"woof",
+	"meow",
+	"oink",
+	"moo",
+	"baa",
+	"neigh",
+	"peep",
+	"gobble",
+	"quack"
+EndListDecl
+
+BeginComment:
+Prints one verse of the song, followed by a blank line, for the animal
+at the given position in the animals and sounds lists.
+
+Arguments:
+  num - index of the animal and its sound in the lists (0 to 8)
+EndComment
+BeginFunction: void printVerse(<int> num)
+	PrintLine: "Old MacDonald had a farm, E-I-E-I-O,"
+	PrintLine: "and on that farm he had a ", animals[num], ", E-I-E-I-O,"
+	Print: "with a ", sounds[num], " ", sounds[num]
+	PrintLine: " here and a ", sounds[num], " ", sounds[num], " there,"
+	PrintLine: "here a ", sounds[num], ", there a ", sounds[num], ","
+	PrintLine: "everywhere a ", sounds[num], " ", sounds[num]
+	PrintLine: "Old MacDonald had a farm, E-I-E-I-O,"
+	PrintLine:
+EndFunction
+
+BeginMain:
+	BeginFor: auto i in XRANGE(0, listsize(animals))
+		Statement: printVerse(i)
+	EndFor
+EndMain
+EndProgram

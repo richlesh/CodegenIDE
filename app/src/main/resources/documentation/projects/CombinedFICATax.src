@@ -1,0 +1,32 @@
+BeginComment:
+Combined FICA Tax Calculator
+
+Computes the combined FICA (Social Security and Medicare) tax withheld
+from one paycheck and the resulting net pay, for a fixed gross pay.
+
+The tax is the gross pay multiplied by the combined rate of 7.65%
+(0.0765), and the net pay is the gross pay minus the tax. Demonstrates
+constants, arithmetic with floating point values and simple output.
+
+Output: Three lines giving the gross pay, the FICA tax and the net pay.
+  The gross pay is fixed at 1000 in the program.
+  The values are printed unformatted, so they may show extra digits.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: CombinedFICATax
+
+ScalarDecl: final <double> FICA_RATE = 0.0765
+ScalarDecl: final <double> GROSS_PAY = 1000
+
+BeginMain:
+	ScalarDecl: <double> ficaTax = GROSS_PAY * FICA_RATE
+	ScalarDecl: <double> netPay = GROSS_PAY - ficaTax
+	PrintLine: "Gross Pay: ", GROSS_PAY
+	PrintLine: "FICA Tax: ", ficaTax
+	PrintLine: "Net Pay: ", netPay
+EndMain
+EndProgram

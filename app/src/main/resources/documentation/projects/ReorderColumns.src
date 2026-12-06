@@ -1,0 +1,83 @@
+BeginComment:
+Reorder Columns
+
+Reads lines of tab-delimited text from standard input and writes them with
+the columns selected and arranged in the order given on the command line.
+
+Each command-line argument is a column number, counting from 1. The program
+saves them in a list. For every input line it splits the line at the tab
+characters into fields, then prints the field for each requested column,
+separated by tabs. A column may be given more than once or in any order. If
+a column number is zero, negative, not an integer, or larger than the number
+of fields on that line, an empty field is printed in its place. The input
+loop is written differently for Python and Swift (which cannot assign inside
+a loop condition) and Perl needs to remove the newline from each line. The
+example demonstrates command-line arguments, lists, reading input until end
+of file, splitting strings and functions with list parameters.
+
+Usage: ReorderColumns <column> [<column> ...] < input_file
+  column - column number to output, starting at 1
+Input: Lines of text with fields separated by tab characters.
+Output: One line per input line containing the requested fields separated by
+tabs. If no arguments are given, a "Syntax:" line is printed and the program
+exits with status 1.
+
+Copyright © 2017 Richard Lesh.  All rights reserved.
+EndComment
+
+BeginProgram: ReorderColumns
+
+BeginComment:
+Prints one line made of selected fields of an input line, separated by tabs.
+
+The line is split at tab characters. For each number in columns, the field
+with that number (counting from 1) is printed; if the number is out of range
+nothing is printed for that position, but the tab separator still is. A
+newline ends the output line.
+
+Arguments:
+  line    - one line of input with fields separated by tabs
+  columns - the 1-based column numbers to print, in output order
+EndComment
+BeginFunction: void printColumns(<string> line, [<int>] columns)
+	ListDecl: final [<string>] fields = split(line, qr/\t/)
+	BeginFor: <int> i in XRANGE(0, listsize(columns))
+		BeginIf: i > 0
+			Print: "\t"
+		EndIf
+		BeginIf: columns[i] > 0 && columns[i] <= listsize(fields)
+			Print: fields[columns[i] - 1]
+		EndIf
+	EndFor
+	PrintLine:
+EndFunction
+
+BeginMain:
+	BeginIf: program_args_less_than(1)
+		PrintLine: "Syntax: ", PROGRAM_NAME, " columNum..."
+		Statement: exit(1)
+	EndIf
+	ListDecl: [<int>] colNums
+	BeginFor: <int> i in IRANGE(1, ARGC)
+		Statement: push(colNums, stoi_w_default(program_arg(i), 0))
+	EndFor
+
+	ScalarDecl: <string>? line
+###############################################################################
+# Python and Swift don't have assignment operators usually
+# used in this type of input loop so we have to assign separately.
+###############################################################################
+BeginEval: language =~ m/py|swift/
+	BeginFor: getline(line); line != EOF; getline(line)
+		Statement: printColumns(line!, colNums)
+	EndFor
+ElseEval
+	BeginWhile: getline(line)
+BeginEval: language eq "pl"
+		Statement: chomp(line)
+EndEval
+		Statement: printColumns(line, colNums)
+	EndWhile
+EndEval
+EndMain
+EndProgram

@@ -1,0 +1,30 @@
+BeginComment:
+Jackpot Winner
+
+Computes the profit each player makes when a group wins a lottery jackpot
+that they share equally.
+
+Three players each buy a ticket for $10 and win a jackpot of $20,000. Each
+player's share is the jackpot divided by the number of players, and the
+profit is that share minus the player's $10 buy-in. The values are stored in
+named variables rather than typed into the formula, so they are easy to
+change. The example demonstrates variables, arithmetic with int and double,
+and formatted output with two decimal places.
+
+Output: One line giving the profit per player (about $6656.67).
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: JackpotWinner
+
+ScalarDecl: <int> PLAYERS = 3
+ScalarDecl: <double> PLAYER_BUYIN = 10.
+ScalarDecl: <double> JACKPOT = 20,000.
+BeginMain:
+	ScalarDecl: <double> profitPerPlayer = JACKPOT / PLAYERS - PLAYER_BUYIN
+	PrintLine: format("Jackpot Profit per Player: ${0:.2f}", profitPerPlayer)
+EndMain
+EndProgram

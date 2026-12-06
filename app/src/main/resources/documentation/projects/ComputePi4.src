@@ -1,0 +1,63 @@
+BeginComment:
+Monte Carlo Estimate of Pi
+
+This program estimates the value of π using the Monte Carlo method and
+shows that averaging many independent trials gives a better estimate
+(the Central Limit Theorem).
+
+Each trial picks 100,000 random points (x, y) in the unit square, where x
+and y are between 0 and 1. A point is inside the quarter circle of radius 1 if
+x*x + y*y <= 1. The fraction of points inside approximates the area of the
+quarter circle, π/4, so four times the fraction approximates π. The program runs
+20 trials, prints each estimate, then prints the average of the trials and
+its absolute difference from the true value of π. The example demonstrates
+constants, functions, loops, random numbers and formatted output.
+
+Input: None
+Output: One line per trial ("PI0:", "PI1:", ...), then the average and
+its absolute error. The values vary from run to run.
+
+Copyright © 2017 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: ComputePi4
+
+ScalarDecl: const <int> MAX_TRIALS = 20
+ScalarDecl: const <int> SAMPLES_PER_TRIAL = 100000
+BeginComment:
+Estimates π by sampling random points in the unit square.
+
+Arguments:
+  samples - number of random points to generate (should be greater than 0)
+Returns: Four times the fraction of points that fell inside the quarter
+circle of radius 1, an estimate of π.
+EndComment
+BeginFunction: <double> calcpi(<int> samples)
+	ScalarDecl: <int> insideCount = 0
+	BeginFor: <int> i_ in XRANGE(0, samples)
+		ScalarDecl: const <double> x = random()
+		ScalarDecl: const <double> y = random()
+		BeginIf: x * x + y * y <= 1.0
+			Assign: insideCount += 1
+		EndIf
+	EndFor
+	Return: (double(insideCount) / double(samples)) * 4
+EndFunction
+
+BeginMain:
+BeginEval: language =~ m/cpp/
+	Statement: srand(time(0))
+EndEval
+	ScalarDecl: <double> sum = 0.0
+	BeginFor: <int> i in XRANGE(0, MAX_TRIALS)
+		ScalarDecl: const <double> p = calcpi(SAMPLES_PER_TRIAL)
+		PrintLine: format("PI{0:d}: {1:.15f}", i, p)
+		Assign: sum += p
+	EndFor
+	ScalarDecl: const <double> PI = sum / Double(MAX_TRIALS)
+	PrintLine: format("PI: {0:.15f}", PI)
+	PrintLine: format("abs(PI - π): {0:.10e}", fabs(PI - pi()))
+EndMain
+EndProgram

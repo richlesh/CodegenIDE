@@ -1,0 +1,156 @@
+BeginComment:
+ACORN Pseudo-Random Number Generator
+
+This program implements the ACORN (Additive Congruential Random Number)
+generator in a class and writes its output in a form suitable for feeding
+to a random number test program such as dieharder.
+
+An AcornPrng object of order k holds k + 1 integers (the seeds), all chosen at
+random and odd. Each call to nextInt() updates the list from front to
+back, leaving seeds[0] unchanged: seeds[m] becomes
+(seeds[m - 1] + seeds[m]) masked to 32 bits, for m = 1 to k. The last
+element, seeds[k], is the next random integer. nextFloat() divides that
+integer by 2^32 to give a value in the range [0, 1). This example
+demonstrates classes with private data, constructors, bit masking,
+shifting, command line arguments and binary output.
+
+Usage: ACORN_PRNG_Test [num_random] [int|float]
+  num_random - how many numbers to write (default: unlimited)
+  int|float  - "int" (default) writes 32-bit integers; any other value
+               writes floating-point numbers
+  -h         - as the only argument, prints a syntax message and exits
+               with status 1
+Output: Three header lines (datatype, count and numbit) followed by either
+  num_random numbers, one per line, or, when no positive count is given
+  and the type is int, an endless stream of raw bytes (each integer
+  written as 4 bytes, least significant byte first). Floating-point
+  numbers are printed with 10 decimal places.
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseCmdArgs
+Pragma: UseUtils
+Pragma: MainReturnsResult
+
+BeginProgram: ACORN_PRNG_Test
+
+BeginClass: AcornPrng
+Private:
+    ScalarDecl: <long> modulus
+    ScalarDecl: <uint> order
+    ListDecl: [<long>] seeds
+
+Public:
+    BeginComment:
+Constructs an ACORN generator of the given order. Sets the modulus
+mask to 4,294,967,295 (2^32 - 1), remembers the order and fills the seed
+list with order + 1 random values. Each seed is chosen using random()
+and is forced to be odd by adding 1 if it is even. Because the seeds are
+random, each run produces a different sequence.
+
+Arguments:
+  order - the order of the generator, which is the number of additive
+          stages (a larger order gives a longer-period, better generator)
+    EndComment
+    BeginFunction: void __INIT(<uint> order)
+        Assign: this.modulus = 4,294,967,295
+        Assign: this.order = order
+        BeginEval: language =~ m/pl|py|rs/
+        Assign: this.seeds = list()
+        EndEval
+        BeginFor: <uint> m_ in IRANGE(0, order)
+            ScalarDecl: <long> s = long(Double(modulus) * random())
+            BeginIf: s % 2 == 0
+                Assign: s += 1
+            EndIf
+            Statement: push(seeds, s)
+        EndFor
+    EndFunction
+
+    BeginComment:
+Advances the generator one step and returns the next random integer.
+Updates the seed list in place: for each position m from 1 to order,
+seeds[m] is replaced by seeds[m - 1] + seeds[m] masked to 32 bits.
+Extra steps for JavaScript, Perl and Python restore a value that went
+negative after masking.
+
+Returns: the last seed, a 32-bit value from 0 to 4,294,967,295
+    EndComment
+    BeginFunction: <long> nextInt()
+        BeginFor: <uint> m in IRANGE(1, order)
+            Assign: seeds[m] = (m == 1 ? seeds[0] : seeds[m - 1]) + seeds[m]
+            Assign: seeds[m] = seeds[m] & modulus
+            BeginEval: language =~ m/js|pl|py/
+                BeginIf: seeds[m] < 0
+                    Assign: seeds[m] = seeds[m] + this.modulus + 1
+                EndIf
+            EndEval
+        EndFor
+        Return: seeds[order]
+    EndFunction
+    
+    BeginComment:
+Returns the next random number as a floating-point value by dividing
+the result of nextInt() by 2^32.
+
+Returns: a value greater than or equal to 0 and less than 1
+    EndComment
+    BeginFunction: <double> nextFloat()
+        Return: nextInt() / (Double(modulus) + 1.0)
+    EndFunction
+EndClass
+
+BeginMain:
+    BeginIf: program_args_equal(1) && program_arg(1) eq "-h"
+        PrintLine: "Syntax: ", PROGRAM_NAME, " [num_random] [int|float]"
+        PrintLine: "If no arguments are provided a random stream of bytes"
+        PrintLine: "are output."
+        Statement: exit(1)
+    EndIf
+    ScalarDecl: const <int32> num = program_args_equal_or_more(1) ? stoi_w_default(program_arg(1), 10) : -1
+    ScalarDecl: const <string> datatype = program_args_equal(2) ? toOwned(program_arg(2)) : o"int"
+
+#    PrintLine: "#=================================================================="
+#    PrintLine: "# generator I did it myself"
+#    PrintLine: "#=================================================================="
+    PrintLine: "datatype: ", (datatype eq o"int" ? "d" : "f")
+    PrintLine: "count: ", num
+    PrintLine: "numbit: 32"
+    UserTypeDecl: Const ≤AcornPrng≥ generator = new AcornPrng(10)
+    BeginIf: datatype eq "int"
+        BeginIf: num < 1
+            BeginWhile: TRUE
+#               PrintLine: tohex(generator.nextInt())
+                ScalarDecl: <int> randint = int(generator.nextInt())
+                ScalarDecl: <byte> b = byte(randint & 0xff)
+                Statement: putbyte(b)
+                Assign: randint >>= 8
+                Assign: b = byte(randint & 0xff)
+                Statement: putbyte(b)
+                Assign: randint >>= 8
+                Assign: b = byte(randint & 0xff)
+                Statement: putbyte(b)
+                Assign: randint >>= 8
+                Assign: b = byte(randint & 0xff)
+                Statement: putbyte(b)
+            EndWhile
+        Else
+            BeginFor: <int32> i_ in XRANGE(0, num)
+#               PrintLine: tohex(generator.nextInt())
+                PrintLine: generator.nextInt()
+            EndFor
+        EndIf
+    Else
+        BeginIf: num < 1
+            BeginWhile: TRUE
+                PrintLine: format("{0:.10f}", generator.nextFloat())
+            EndWhile
+        Else
+            BeginFor: <int32> i_ in XRANGE(0, num)
+                PrintLine: format("{0:.10f}", generator.nextFloat())
+            EndFor
+        EndIf
+    EndIf
+EndMain
+EndProgram

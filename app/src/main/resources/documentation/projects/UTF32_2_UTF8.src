@@ -1,0 +1,137 @@
+BeginComment:
+UTF-32 to UTF-8 Converter
+
+Converts a Unicode text file from UTF-32 (big-endian, with no byte order mark)
+to UTF-8. UTF-32 uses 4 bytes for every character, while UTF-8 uses 1 to 4,
+so UTF-8 files are usually much smaller for Latin text.
+
+The input file is read 4 bytes at a time. The 4 bytes are combined into one
+code point (the most significant byte first). The code point is then written
+as UTF-8 using shifts and masks: code points below 0x80 are written as one
+byte, below 0x800 as two bytes, below 0x10000 as three and the rest as four.
+The first byte holds a marker (0, 110, 1110 or 11110) giving the length, and
+each later byte starts with the bits 10 and carries 6 bits of the code point.
+The code that writes the byte order mark (EF BB BF) is commented out, so none
+is written. Demonstrates binary file input and output, bitwise operators,
+selection with if/else and exceptions.
+
+Usage: UTF32_2_UTF8 <fromFilespec> <toFilespec>
+  fromFilespec - path of the UTF-32BE input file
+  toFilespec - path of the UTF-8 output file (created or replaced)
+Output: The output file. If a file cannot be opened an error message is
+  printed. If the argument count is not 2 a syntax message is printed and the
+  program exits with status 1.
+
+Copyright © 2024 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+Pragma: UseUtils
+Pragma: UseCmdArgs
+
+BeginProgram: UTF32_2_UTF8
+
+BeginComment:
+Converts a UTF-32 big-endian file to a UTF-8 file. It reads the input in
+4-byte groups until the number of bytes given by the file size has been
+consumed, converts each code point to 1 to 4 UTF-8 bytes and writes them to
+the output file. Both files are closed afterwards. The code point is not
+checked for validity, and no byte order mark is written.
+
+Arguments:
+  input_file_V - path of the UTF-32BE file to read
+  output_file_V - path of the UTF-8 file to write
+Throws: io_exception when the input or output file cannot be opened or closed
+EndComment
+BeginFunction: async void UTF32_To_UTF8_F(<string> input_file_V, <string> output_file_V) throws <io_exception>
+BeginEval: language !~ m/pl/
+	ScalarDecl: <ifilehandleBinary>? ifh = openBinaryFileRead(input_file_V)
+BeginEval: language =~ m/cpp|js|swift/
+	BeginIf: isBad(ifh)
+		Throw: <io_exception> : "Problem opening input file!"
+	EndIf
+EndEval
+ElseEval
+	ScalarDecl: <ifilehandle>? ifh
+	ScalarDecl: <bool> is_good_v  = openBinaryFileRead(ifh, input_file_V)
+	BeginIf: !is_good_v 
+		Throw: <io_exception> : "Problem opening input file!"
+	EndIf
+EndEval
+	Statement: binmode(ifh)
+
+BeginEval: language !~ m/pl/
+	Statement: createFile(output_file_V)
+	ScalarDecl: <ofilehandleBinary>? ofh = openBinaryFileWrite(output_file_V)
+BeginEval: language =~ m/cpp|js|swift/
+	BeginIf: isBad(ofh)
+		Throw: <io_exception> : "Problem opening output file!"
+	EndIf
+EndEval
+ElseEval
+	ScalarDecl: <ofilehandle>? ofh
+	Assign: is_good_v = openBinaryFileWrite(ofh, output_file_V)
+	BeginIf: !is_good_v 
+		Throw: <io_exception> : "Problem opening output file!"
+	EndIf
+EndEval
+	Statement: binmode(ofh)
+
+	ScalarDecl: <byte_buffer> buffer_v = new byte_buffer(4)
+	ScalarDecl: <int32> code_point_v = 0
+
+    ScalarDecl: <long> file_size_v = filesize(input_file_V)
+    ScalarDecl: <uint> count_v
+#	Comment: Output BOM (Not recommended)
+#	Statement: putbyte(0xEF, ofh)
+#	Statement: putbyte(0xBB, ofh)
+#	Statement: putbyte(0xBF, ofh)
+	BeginWhile: file_size_v > 0
+		Assign: count_v = fread(buffer_v, 4, ifh)
+		Assign: file_size_v -= Int64(count_v)
+		Assign: code_point_v = buffer_get(buffer_v, 0)
+		Assign: code_point_v = (code_point_v << 8) | buffer_get(buffer_v, 1)
+		Assign: code_point_v = (code_point_v << 8) | buffer_get(buffer_v, 2)
+		Assign: code_point_v = (code_point_v << 8) | buffer_get(buffer_v, 3)
+#PrintLine: "Code Unit: ", tohex(code_point_v)
+		BeginIf: code_point_v < 0x80
+			Statement: putbyte(buffer_get(buffer_v, 3), ofh)
+#PrintLine: "1 byte"
+		ElseIf: code_point_v < 0x800
+#PrintLine: "2 byte"
+			Statement: putbyte(0xC0 | (buffer_get(buffer_v, 2) << 2) | (buffer_get(buffer_v, 3) >> 6), ofh)
+			Statement: putbyte(0x80 | (buffer_get(buffer_v, 3) & 0x3F), ofh)
+		ElseIf: code_point_v < 0x10000
+#PrintLine: "3 byte"
+			Statement: putbyte(0xE0 | (buffer_get(buffer_v, 2) >> 4), ofh)
+			Statement: putbyte(0x80 | ((buffer_get(buffer_v, 2) & 0xF) << 2) | (buffer_get(buffer_v, 3) >> 6), ofh)
+			Statement: putbyte(0x80 | (buffer_get(buffer_v, 3) & 0x3F), ofh)
+		Else:
+#PrintLine: "4 byte"
+			Statement: putbyte(0xF0 | ((buffer_get(buffer_v, 1) >> 2) & 0x7), ofh)
+			Statement: putbyte(0x80 | ((buffer_get(buffer_v, 1) & 0x3) << 4) | (buffer_get(buffer_v, 2) >> 4), ofh)
+			Statement: putbyte(0x80 | ((buffer_get(buffer_v, 2) & 0xF) << 2) | (buffer_get(buffer_v, 3) >> 6), ofh)
+			Statement: putbyte(0x80 | (buffer_get(buffer_v, 3) & 0x3F), ofh)
+		EndIf
+	EndWhile
+	CanThrow: close(ofh!)
+	CanThrow: close(ifh!)
+EndFunction
+
+BeginMain:
+	BeginIf: program_args_not_equal(2)
+		PrintLine: "Syntax: ", PROGRAM_NAME, " {fromFilespec} {toFilespec}"
+		Statement: exit(1)
+	EndIf
+	ScalarDecl: <string> from_filespec_v = ref(program_arg(1))
+	ScalarDecl: <string> to_filespec_v = ref(program_arg(2))
+	
+	BeginTry:
+		CanThrow: await UTF32_To_UTF8_F(from_filespec_v, to_filespec_v)
+	Catch: <io_exception> ex
+		PrintLine: "Error: ", exception_msg(ex)
+	Catch: ...
+		PrintLine: "Unknown Exception"
+	EndTry
+EndMain
+EndProgram

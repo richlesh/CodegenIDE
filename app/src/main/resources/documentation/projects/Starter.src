@@ -1,0 +1,43 @@
+BeginComment:
+Starter Program Template
+
+This is a template for starting a new Codegen program. It has not been
+filled in: the program reads one command line argument and then prints
+"Hello, world!".
+
+The program checks that exactly one argument was given and prints a syntax
+message and exits with status 1 if not. It converts the argument to an
+integer (using 5 if it is not a number) and stores it in the variable
+series, which is not used afterward. The syntax text "5|10|20|40" and the
+variable name series look like leftovers from another program. Replace them
+and the final print statement with the code for a new program.
+The example demonstrates the structure of a program, pragmas, command line
+arguments and conversion of a string to an integer with a default.
+
+Usage: Starter <series>
+  series - an integer (not used)
+Output: The line "Hello, world!", or a syntax message if the number of
+  arguments is not one.
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseCmdArgs
+Pragma: UseUnicode
+Pragma: UseUtils
+
+BeginProgram: Starter
+
+BeginEval: language =~ m/py|swift/
+EndEval
+
+BeginMain:
+	BeginIf: program_args_not_equal(1)
+		PrintLine: "Syntax: ", PROGRAM_NAME, " 5|10|20|40"
+		Statement: exit(1)
+	EndIf
+	ScalarDecl: <int> series = stoi_w_default(program_arg(1), 5)
+
+	PrintLine: "Hello, world!"
+EndMain
+EndProgram

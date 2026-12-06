@@ -1,0 +1,52 @@
+BeginComment:
+Hexadecimal Filter
+
+Reads bytes from standard input and writes each one as two hexadecimal
+digits, which makes the contents of any file visible as text.
+
+Each byte is formatted as two lowercase hexadecimal digits with a leading
+zero if needed. A newline is written after every 32 bytes, so each output
+line shows 32 bytes. Demonstrates binary input, loops, a counter with the
+remainder operator and formatted output.
+
+Input: Any bytes from standard input.
+Output: The hexadecimal digits of the input bytes, 32 bytes (64 digits)
+  per line.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUtils
+
+BeginProgram: HexadecimalFilter
+
+BeginMain:
+	Statement: binmode(STDIN)
+	ScalarDecl: <getbyte_t>? c
+	ScalarDecl: <string> hex
+	ScalarDecl: <int> count = 0
+###############################################################################
+# Python and Swift don't have assignment operators usually
+# used in this type of input loop so we have to assign separately.
+###############################################################################
+BeginEval: language =~ m/py|swift/
+	BeginFor: getbyte(c); c != EOF; getbyte(c)
+		Assign: count += 1
+		Assign: hex = format("{0:02x}", c!)
+		Print: hex
+		BeginIf: count % 32 == 0
+			PrintLine:
+		EndIf
+	EndFor
+ElseEval:
+	BeginWhile: getbyte(c)
+		Assign: count += 1
+		Assign: hex = format("{0:02x}", c!)
+		Print: hex
+		BeginIf: count % 32 == 0
+			PrintLine:
+		EndIf
+	EndWhile
+EndEval
+EndMain
+EndProgram

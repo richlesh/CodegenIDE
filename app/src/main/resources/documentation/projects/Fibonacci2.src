@@ -1,0 +1,47 @@
+BeginComment:
+Fibonacci Numbers with Memoization
+
+Prints Fibonacci numbers for n = 1 through 80.
+
+The function fibonacci is recursive: each number is the sum of the two before it. A plain recursive version recomputes the same values exponentially many times. This version uses memoization: results are stored in a list (cachedFibonacci) that persists between calls, and a stored value is returned instead of being recomputed. Because the values are requested in increasing order, each new result is appended to the cache. The sequence here starts with fibonacci(0) = 1 and fibonacci(1) = 1, so it is shifted by one from the usual numbering (fibonacci(n) is the usual F(n+1)). Results are 64-bit integers; 80 is the largest n that fits. The program demonstrates recursion, memoization, preconditions and static lists.
+
+Usage: Fibonacci2
+Output: The line "Fibonacci Sequence" followed by lines such as "5: 8", one for each n from 1 to 80.
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUtils
+
+BeginProgram: Fibonacci2
+
+ListDecl: static [<long>] cachedFibonacci := 1, 1
+
+BeginComment:
+Returns the nth Fibonacci number, where fibonacci(0) and fibonacci(1) are both 1. Uses the cached list when the value is already known; otherwise computes it recursively and appends it to the cache.
+
+Arguments:
+  n - which number in the sequence to compute, 0 to 80
+Returns: the nth Fibonacci number as a 64-bit integer
+Throws: a precondition failure if n is less than 0 or greater than 80.
+EndComment
+BeginFunction: <long> fibonacci(<int> n)
+	Precondition: n >= 0 && n <= 80
+	BeginIf: n < 2
+		Return: 1
+	EndIf
+	BeginIf: n < listsize(cachedFibonacci)
+		Return: cachedFibonacci[n]
+	EndIf
+	ScalarDecl: final <long> result = fibonacci(n - 1) + fibonacci(n - 2)
+	Statement: push(cachedFibonacci, result)
+	Return: result
+EndFunction
+
+BeginMain:
+	PrintLine: "Fibonacci Sequence"
+	BeginFor: auto n in IRANGE(1, 80)
+	PrintLine: format("{0:d}: {1:d}", n, fibonacci(n))
+	EndFor
+EndMain
+EndProgram

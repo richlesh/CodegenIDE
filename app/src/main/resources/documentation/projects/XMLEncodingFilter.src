@@ -1,0 +1,63 @@
+BeginComment:
+XML Encoding Filter
+
+Copies Unicode text from standard input to standard output, replacing characters that are special in XML with character entities.
+
+The program reads one code point at a time. The characters < > & ' and " are replaced with &lt; &gt; &amp; &apos; and &quot;. Any other code point above 127 (outside ASCII) is written as a hexadecimal numeric entity with at least four digits, such as &#x00e9;. All other characters are copied unchanged. The program demonstrates filters, if/else-if chains, code point values and formatted output.
+
+Usage: XMLEncodingFilter
+Input: Text on standard input.
+Output: The text with special and non-ASCII characters encoded.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: XMLEncodingFilter
+
+BeginMain:
+	ScalarDecl: <codepoint_t>? c
+###############################################################################
+# Python and Swift don't have assignment operators usually
+# used in this type of input loop so we have to assign separately.
+###############################################################################
+BeginEval: language =~ m/py|swift/
+	BeginFor: getcodepoint(c); c != EOF; getcodepoint(c)
+		BeginIf: c! == ord('<')
+			Print: "&lt;"
+		ElseIf: c! == ord('>')
+			Print: "&gt;"
+		ElseIf: c! == ord('&')
+			Print: "&amp;"
+		ElseIf: c! == ord('\'')
+			Print: "&apos;"
+		ElseIf: c! == ord('"')
+			Print: "&quot;"
+		ElseIf: c! > 127
+			Print: format("&#x{0:04x};", c!)
+		Else:
+			Statement: putcodepoint(c!)
+		EndIf
+	EndFor
+ElseEval
+	BeginWhile: getcodepoint(c)
+		BeginIf: c == ord('<')
+			Print: "&lt;"
+		ElseIf: c == ord('>')
+			Print: "&gt;"
+		ElseIf: c == ord('&')
+			Print: "&amp;"
+		ElseIf: c == ord('\'')
+			Print: "&apos;"
+		ElseIf: c == ord('"')
+			Print: "&quot;"
+		ElseIf: c > 127
+			Print: format("&#x{0:04x};", c)
+		Else:
+			Statement: putcodepoint(c)
+		EndIf
+	EndWhile
+EndEval
+EndMain
+EndProgram

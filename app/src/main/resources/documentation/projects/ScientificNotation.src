@@ -1,0 +1,34 @@
+BeginComment:
+Scientific Notation Constants
+
+This program prints seven floating point constants written in scientific
+notation, to show how such numbers are written in source code and how they
+are displayed.
+
+A number such as 1.5e1 means 1.5 times 10 to the power 1, which is 15. A
+negative exponent as in 1.23e-1 moves the decimal point left, giving 0.123.
+The example demonstrates floating point literals with an exponent and
+negative numbers. How each value is displayed (for example 15, 15.0 or
+1.5E1) depends on the target language.
+
+Usage: ScientificNotation
+Output: Seven lines with the values 0, 3.1415, 15, 326, 0.123, -3.1415
+  and -0.001.
+
+Copyright © 2016 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: ScientificNotation
+
+BeginMain:
+	PrintLine: 0e0
+	PrintLine: 3.1415e0
+	PrintLine: 1.5e1
+	PrintLine: 3.26e2
+	PrintLine: 1.23e-1
+	PrintLine: -3.1415e0
+	PrintLine: -1e-3
+EndMain
+EndProgram

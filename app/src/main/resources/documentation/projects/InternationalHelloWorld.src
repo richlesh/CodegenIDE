@@ -1,0 +1,49 @@
+BeginComment:
+International Hello World
+
+Prints the greeting "Hello, Richard!" in twelve languages.
+
+Each greeting is a string literal containing characters from the language's
+own writing system (Arabic, Chinese, Greek, Hebrew, Japanese, Korean,
+Russian and Latin-based alphabets). The Pragma UseUnicode makes the generated
+programs handle these non-ASCII characters correctly. A Comment line before
+each PrintLine names the language. The example demonstrates Unicode text and
+comments.
+
+Output: One greeting per line, in alphabetical order by language name from
+Arabic to Spanish.
+
+Copyright © 2016 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: InternationalHelloWorld
+
+BeginMain:
+	Comment: Arabic
+	PrintLine: "مرحبا ريتشارد!"
+	Comment: Chinese
+	PrintLine: "你好，理查德！"
+	Comment: English
+	PrintLine: "Hello, Richard!"
+	Comment: French
+	PrintLine: "Bonjour, Richard!"
+	Comment: German
+	PrintLine: "Hallo Richard!"
+	Comment: Greek
+	PrintLine: "Γεια σας, Ρίτσαρντ!"
+	Comment: Hebrew
+	PrintLine: "שלום, ריצ'רד!"
+	Comment: Italian
+	PrintLine: "Ciao, Richard!"
+	Comment: Japanese
+	PrintLine: "こんにちは、リチャード！"
+	Comment: Korean
+	PrintLine: "안녕, 리차드!"
+	Comment: Russian
+	PrintLine: "Привет, Ричард!"
+	Comment: Spanish
+	PrintLine: "¡Hola, Ricardo!"
+EndMain
+EndProgram

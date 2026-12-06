@@ -1,0 +1,157 @@
+BeginComment:
+Duration Class
+
+Defines a class that stores a length of time and converts it between units,
+then tests it by converting several values to every unit.
+
+A Duration stores one private double, the length in seconds. The enumeration
+Unit lists the units: ns, μs, ms, sec, min, hour, day, week, month and year.
+The setter converts a value in any unit to seconds with a switch statement
+and stores it. The getter does the reverse and returns the stored time in
+the requested unit. Because every value is kept in seconds, the unit used to
+set the value does not matter when reading it. A day is 24 hours, a week is 7
+days, a year is 365.25 days and a month is 30.4375 days (a year divided by
+12). The main program sets the value to 1.23 seconds, 1 year and 1
+nanosecond and prints the value in all ten units each time. The example
+demonstrates classes, private data, getters and setters, enumerations and
+switch statements.
+
+Output: Three groups of ten lines such as "1.23 sec", separated by blank
+lines, showing the same duration in every unit.
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+Pragma: UseUtils
+
+BeginProgram: DurationClass
+
+BeginClass: Duration
+Private:
+	Comment: Internal representation is in seconds
+	ScalarDecl: <double> value
+
+Public:
+	BeginEnum: static Unit := ns, μs, ms, sec, min, hour, day, week, month, year
+
+	BeginComment:
+Constructor. Creates a Duration of zero length.
+	EndComment
+	BeginFunction: void __INIT()
+		Assign: value = 0
+	EndFunction
+
+	BeginComment:
+Gets the length of this Duration in a chosen unit.
+
+Arguments:
+  unit - the unit to convert to, a value of Duration::Unit
+Returns: the stored number of seconds expressed in the given unit
+	EndComment
+	BeginFunction: <double> getValue(≤Unit≥ unit)
+		ScalarDecl: <double> result = 0.
+		BeginSwitch: unit
+			Case: Unit::ns
+				Assign: result = value * 1e9
+			Case: Unit::μs
+				Assign: result = value * 1e6
+			Case: Unit::ms
+				Assign: result = value * 1e3
+			Case: Unit::sec
+				Assign: result = value
+			Case: Unit::min
+				Assign: result = value / 60.
+			Case: Unit::hour
+				Assign: result = value / 60. / 60.
+			Case: Unit::day
+				Assign: result = value / 60. / 60. / 24.
+			Case: Unit::week
+				Assign: result = value / 60. / 60. / 24. / 7.
+			Case: Unit::month
+				Assign: result = value / 60. / 60. / 24. / 30.4375
+			Case: Unit::year
+				Assign: result = value / 60. / 60. / 24. / 365.25
+		EndSwitch
+		Return: result
+	EndFunction
+
+	BeginComment:
+Sets the length of this Duration from a value in a chosen unit. The value is
+converted to seconds and stored, replacing any previous length.
+
+Arguments:
+  value - the amount of time, expressed in unit
+  unit  - the unit that value is expressed in, a value of Duration::Unit
+	EndComment
+	BeginFunction: void setValue(<double> value, ≤Unit≥ unit)
+		ScalarDecl: <double> result = 0.
+		BeginSwitch: unit
+			Case: Unit::ns
+				Assign: result = value / 1e9
+			Case: Unit::μs
+				Assign: result = value / 1e6
+			Case: Unit::ms
+				Assign: result = value / 1e3
+			Case: Unit::sec
+				Assign: result = value
+			Case: Unit::min
+				Assign: result = value * 60.
+			Case: Unit::hour
+				Assign: result = value * 60. * 60.
+			Case: Unit::day
+				Assign: result = value * 60. * 60. * 24.
+			Case: Unit::week
+				Assign: result = value * 60. * 60. * 24. * 7.
+			Case: Unit::month
+				Assign: result = value * 60. * 60. * 24. * 30.4375
+			Case: Unit::year
+				Assign: result = value * 60. * 60. * 24. * 365.25
+		EndSwitch
+		Assign: this.value = result
+	EndFunction
+EndClass
+
+BeginMain:
+	UserTypeDecl: ≤Duration≥ d = new Duration()
+	Statement: d.setValue(1.23, Duration::Unit::sec)
+	PrintLine: format("{0:g} ns", d.getValue(Duration::Unit::ns))
+	PrintLine: format("{0:g} µs", d.getValue(Duration::Unit::μs))
+	PrintLine: format("{0:g} ms", d.getValue(Duration::Unit::ms))
+	PrintLine: format("{0:g} sec", d.getValue(Duration::Unit::sec))
+	PrintLine: format("{0:g} min", d.getValue(Duration::Unit::min))
+	PrintLine: format("{0:g} hour", d.getValue(Duration::Unit::hour))
+	PrintLine: format("{0:g} day", d.getValue(Duration::Unit::day))
+	PrintLine: format("{0:g} week", d.getValue(Duration::Unit::week))
+	PrintLine: format("{0:g} month", d.getValue(Duration::Unit::month))
+	PrintLine: format("{0:g} year", d.getValue(Duration::Unit::year))
+	PrintLine:
+
+	Statement: d.setValue(1., Duration::Unit::year)
+	PrintLine: format("{0:g} ns", d.getValue(Duration::Unit::ns))
+	PrintLine: format("{0:g} µs", d.getValue(Duration::Unit::μs))
+	PrintLine: format("{0:g} ms", d.getValue(Duration::Unit::ms))
+	PrintLine: format("{0:g} sec", d.getValue(Duration::Unit::sec))
+	PrintLine: format("{0:g} min", d.getValue(Duration::Unit::min))
+	PrintLine: format("{0:g} hour", d.getValue(Duration::Unit::hour))
+	PrintLine: format("{0:g} day", d.getValue(Duration::Unit::day))
+	PrintLine: format("{0:g} week", d.getValue(Duration::Unit::week))
+	PrintLine: format("{0:g} month", d.getValue(Duration::Unit::month))
+	PrintLine: format("{0:g} year", d.getValue(Duration::Unit::year))
+	PrintLine:
+
+	Statement: d.setValue(1., Duration::Unit::ns)
+	PrintLine: format("{0:g} ns", d.getValue(Duration::Unit::ns))
+	PrintLine: format("{0:g} µs", d.getValue(Duration::Unit::μs))
+	PrintLine: format("{0:g} ms", d.getValue(Duration::Unit::ms))
+	PrintLine: format("{0:g} sec", d.getValue(Duration::Unit::sec))
+	PrintLine: format("{0:g} min", d.getValue(Duration::Unit::min))
+	PrintLine: format("{0:g} hour", d.getValue(Duration::Unit::hour))
+	PrintLine: format("{0:g} day", d.getValue(Duration::Unit::day))
+	PrintLine: format("{0:g} week", d.getValue(Duration::Unit::week))
+	PrintLine: format("{0:g} month", d.getValue(Duration::Unit::month))
+	PrintLine: format("{0:g} year", d.getValue(Duration::Unit::year))
+	PrintLine:
+
+EndMain
+EndProgram

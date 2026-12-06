@@ -1,0 +1,29 @@
+BeginComment:
+Leap Year Test
+
+This program tells whether the year stored in the constant YEAR (1900) is a
+leap year in the Gregorian calendar.
+
+A year is a leap year if it is divisible by 4 but not by 100, or if it
+is divisible by 400. So 1900 is not a leap year but 2000 is. The program computes this
+with one boolean expression using the remainder operator (%) and the logical
+operators && and ||, and prints the result using the conditional operator
+(? :) to insert the word "NOT" when needed. Change YEAR to test another
+year; LeapYear2 turns the test into a function.
+
+Input: None
+Output: One line such as "1900 is NOT a leap year."
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: LeapYear1
+
+ScalarDecl: final <int> YEAR = 1900
+BeginMain:
+	ScalarDecl: final <bool> isLeapYear = YEAR % 4 == 0 && YEAR % 100 != 0 || YEAR % 400 == 0
+	PrintLine: YEAR, " is ", (isLeapYear ? "" : "NOT "), "a leap year."
+EndMain
+EndProgram

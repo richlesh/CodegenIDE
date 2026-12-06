@@ -1,0 +1,51 @@
+BeginComment:
+Country Flags
+
+Prints the flag emoji and the native-language name of 25 countries.
+
+Each line is a single string literal consisting of a flag emoji (a pair of
+regional indicator symbols) followed by the country name written in its own
+language and script, for example Deutschland, 日本 or Россия. A trailing
+comment on each line gives the English name of the country. The Pragma
+UseUnicode makes the generated programs handle this non-ASCII text. The
+example demonstrates Unicode strings, including right-to-left scripts, and
+end-of-line comments. How the flags appear depends on whether your terminal
+font supports flag emoji; otherwise you may see letter pairs.
+
+Output: One line per country, sorted by two-letter country code (AT, BD, BR, ... ZA).
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: CountryFlags
+
+BeginMain:
+	PrintLine: "🇦🇹 Österreich"					# Austria
+	PrintLine: "🇧🇩 বাংলাদেশ"						# Bangladesh
+	PrintLine: "🇧🇷 Brasil"						# Brazil
+	PrintLine: "🇧🇾 Беларусь"					# Belarus
+	PrintLine: "🇨🇦 Canada"						# Canada
+	PrintLine: "🇨🇳 中国"						# China
+	PrintLine: "🇩🇪 Deutschland"				# Germany
+	PrintLine: "🇪🇬 مصر"						# Egypt
+	PrintLine: "🇫🇷 France"						# France
+	PrintLine: "🇬🇧 United Kingdom"				# United Kingdom
+	PrintLine: "🇬🇷 Ελλάδα"						# Greece
+	PrintLine: "🇮🇱 ישראל"						# Israel
+	PrintLine: "🇮🇳 इंडिया"						# India
+	PrintLine: "🇮🇹 Italia"						# Italy
+	PrintLine: "🇯🇵 日本"						# Japan
+	PrintLine: "🇰🇷 대한민국"						# Republic of Korea
+	PrintLine: "🇲🇽 Méjico"						# Mexico
+	PrintLine: "🇵🇪 Perú"						# Peru
+	PrintLine: "🇵🇭 Pilipinas"					# Philippines
+	PrintLine: "🇷🇺 Россия"						# Russia
+	PrintLine: "🇸🇦 المملكة العربية السعودية"	# Saudi Arabia
+	PrintLine: "🇹🇷 Türkiye"					# Turkey
+	PrintLine: "🇺🇸 United States"				# United States
+	PrintLine: "🇻🇳 Việt Nam"					# Vietnam
+	PrintLine: "🇿🇦 Suid-Afrika"				# South Africa
+EndMain
+EndProgram

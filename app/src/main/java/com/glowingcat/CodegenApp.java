@@ -18,7 +18,7 @@ import com.glowingcat.aichat.AIChatPreferencesDialog;
 
 public class CodegenApp {
     /** File name of the Codegen compiler jar in lib/ (or next to the app jar when packaged). */
-    static final String CODEGEN_JAR_NAME = "Codegen-1.1.0.jar";
+    static final String CODEGEN_JAR_NAME = "Codegen-1.2.0.jar";
 
     private static final boolean IS_MAC = System.getProperty("os.name").toLowerCase().contains("mac");
     private static final boolean IS_WINDOWS = System.getProperty("os.name").toLowerCase().contains("win");

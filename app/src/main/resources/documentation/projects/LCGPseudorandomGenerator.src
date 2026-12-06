@@ -1,0 +1,72 @@
+BeginComment:
+Linear Congruential Generator
+
+This program demonstrates a linear congruential pseudo-random number generator
+(LCG) whose parameters are chosen on the command line.
+
+An LCG produces each number from the previous one with the formula
+seed = (multiplier * seed + increment) mod modulus. This program
+keeps the seed in a global variable that starts at 3261963, and uses the
+lowest 31 bits of each new seed as the random value. Dividing by 2^31
+turns it into a fraction from 0 up to (but not including) 1. Different
+parameters give sequences of different quality, so the program lets you try them.
+The program demonstrates global state, functions with results, command
+line arguments, hexadecimal conversion and formatted output.
+
+Usage: LCGPseudorandomGenerator <multiplier> <increment> <modulus> <count>
+  multiplier, increment, modulus, count - all in hexadecimal
+Output: The four parameters in decimal, then count lines of the form
+  hexvalue => fraction, with the value in 8 hexadecimal digits and the
+  fraction with 6 decimal places. Prints a syntax message and exits with
+  status 1 if the argument count is not four.
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUtils
+
+BeginProgram: LCGPseudorandomGenerator
+
+ScalarDecl: <long> seed = 3261963
+BeginComment:
+Generates the next pseudo-random number. Computes (multiplier * seed +
+increment) modulo modulus, stores the result in the global variable seed,
+and returns its lowest 31 bits. Changes the global seed.
+
+Arguments:
+  multiplier - the multiplier of the generator
+  increment - the increment of the generator
+  modulus - the modulus of the generator
+Returns: a non-negative integer from 0 to 2,147,483,647
+EndComment
+BeginFunction: <int> lcgRand(<long> multiplier, <long> increment, <long> modulus)
+BeginEval: language =~ m/py/
+	Statement: global(seed)
+EndEval
+	Assign: seed = (multiplier * seed + increment) % modulus
+	Return: int(seed & 0x7fffffff)
+EndFunction
+
+BeginMain:
+	BeginIf: program_args_not_equal(4)
+		PrintLine: "Syntax: ", PROGRAM_NAME, " multiplier increment modulus count"
+		PrintLine: "    All arguments are in hexadecimal."
+		Statement: exit(1)
+	EndIf
+	ScalarDecl: <long> multiplier = frombase(program_arg(1), 16)
+	ScalarDecl: <long> increment = frombase(program_arg(2), 16)
+	ScalarDecl: <long> modulus = frombase(program_arg(3), 16)
+	ScalarDecl: <int> count = int(frombase(program_arg(4), 16))
+
+	PrintLine: "multiplier: ", multiplier
+	PrintLine: "increment: ", increment
+	PrintLine: "modulus: ", modulus
+	PrintLine: "count: ", count
+	
+	BeginFor: <int> x_ in XRANGE(0, count)
+		ScalarDecl: final <int> r = lcgRand(multiplier, increment, modulus)
+		ScalarDecl: final <double> f = double(r) / 2147483648.
+		PrintLine: format("{0:08x} => {1:.6f}", r, f)
+	EndFor
+EndMain
+EndProgram

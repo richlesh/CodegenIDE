@@ -1,0 +1,164 @@
+BeginComment:
+Base64 File Decoder
+
+This program converts a Base64 text file back into the original binary
+file. It is the inverse of a Base64 encoder.
+
+Base64 represents binary data using 64 printable characters, where each
+character carries 6 bits (a sextet). Four characters therefore hold 24 bits,
+which is exactly three bytes. The program reads the input file one character
+at a time, ignores white space, and collects four characters at a time. It
+looks up each character's position in the 64-character alphabet to get its
+sextet, then uses shifts, bitwise OR and masking to pack the four sextets
+into three bytes. A trailing "=" pad character in the third or fourth
+position means that fewer than three bytes are real, so one or two fewer
+bytes are written. The example demonstrates bit manipulation, binary file
+output, character-at-a-time input, exceptions and a list-returning function.
+Characters outside the alphabet are not detected, and an incomplete final
+group of fewer than four characters is ignored.
+
+Usage: Base64Decoding <fromFilespec> <toFilespec>
+  fromFilespec - path of the Base64 text file to read
+  toFilespec - path of the binary file to create
+Input: The Base64 text file named by the first argument.
+Output: The decoded binary file named by the second argument. If a file
+  cannot be opened, an error message is printed.
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseCmdArgs
+Pragma: UseUtils
+
+BeginProgram: Base64Decoding
+
+ScalarDecl: <string> base64Codes = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+
+BeginComment:
+Decodes one group of four Base64 characters into three bytes.
+
+Arguments:
+  inputBytes - list of four character codes from the Base64 alphabet
+    (or the pad character "="); not modified
+Returns: A list of three byte values (0 to 255). When the input contains
+  pad characters the corresponding returned bytes are not meaningful and
+  the caller must not write them.
+EndComment
+BeginFunction: [<codepoint_t>] decodeBase64([<codepoint_t>] inputBytes)
+	ListDecl: [<codepoint_t>] sextets[4]
+	ListDecl: [<codepoint_t>] outputBytes[3]
+	BeginFor: auto i in XRANGE(0, 4)
+		Assign: sextets[i] = find(base64Codes, inputBytes[i])
+	EndFor
+	Assign: outputBytes[0] = (sextets[0] << 2) | (sextets[1] >> 4)
+	Assign: outputBytes[1] = ((sextets[1] << 4) | (sextets[2] >> 2)) & 0xff
+	Assign: outputBytes[2] = ((sextets[2] << 6) | (sextets[3])) & 0xff
+	Return: outputBytes
+EndFunction
+
+BeginComment:
+Reads a Base64 text file and writes the decoded bytes to a binary file.
+
+White space in the input is skipped. Every four non-blank characters are
+decoded with decodeBase64. If the fourth character is "=" one fewer byte
+is written, and if the third is also "=" a second byte is dropped. Both
+files are closed when the input is exhausted.
+
+Arguments:
+  fromFilespec - path of the Base64 text file to read
+  toFilespec - path of the binary file to create (an existing file is replaced)
+Throws: io_exception when either file cannot be opened or closed.
+EndComment
+BeginFunction: async void convertFromBase64(<string> fromFilespec, <string> toFilespec) throws <io_exception>
+BeginEval: language =~ m/cpp|java|js|py|swift/
+	ScalarDecl: Const <ifilehandle>? ifh = openFileRead(fromFilespec)
+	Statement: createFile(toFilespec)
+	ScalarDecl: Const <ofilehandleBinary>? ofh = openBinaryFileWrite(toFilespec)
+BeginEval: language =~ m/cpp|js|swift/
+	BeginIf: isBad(ifh)
+		Throw: <io_exception> : "Problem opening input file!"
+	EndIf
+	BeginIf: isBad(ofh)
+		Throw: <io_exception> : "Problem opening output file!"
+	EndIf
+EndEval
+ElseIfEval: language =~ m/pl/
+	ScalarDecl: <ifilehandle> ifh
+	ScalarDecl: <bool> isGood = openFileRead(ifh, fromFilespec)
+	BeginIf: !isGood
+		Throw: <io_exception> : "Problem opening output file!"
+	EndIf
+	ScalarDecl: <ifilehandle> ofh
+	Assign: isGood = openBinaryFileWrite(ofh, toFilespec)
+	BeginIf: !isGood
+		Throw: <io_exception> : "Problem opening output file!"
+	EndIf
+EndEval
+	Statement: binmode(ofh)
+	ScalarDecl: <codepoint_t>? c
+	ScalarDecl: <int> count = 0
+	ListDecl: [<codepoint_t>] inputBytes[4]
+	ListDecl: [<codepoint_t>] outputBytes
+###############################################################################
+# Python and Swift don't have assignment operators usually
+# used in this type of input loop so we have to assign separately.
+###############################################################################
+BeginEval: language =~ m/py|swift/
+	BeginFor: getcodepoint(c, ifh!); c != EOF; getcodepoint(c, ifh!)
+		BeginIf: !(isspace(c!))
+			Assign: inputBytes[count % 4] = c!
+			Assign: count += 1
+			BeginIf: count % 4 == 0
+				Assign: outputBytes = decodeBase64(inputBytes)
+				ScalarDecl: <int> max = 3
+				BeginIf: inputBytes[3] == 0x3d
+					Assign: max -= 1
+				EndIf
+				BeginIf: inputBytes[2] == 0x3d
+					Assign: max -= 1
+				EndIf
+				BeginFor: auto i in XRANGE(0, max)
+					Statement: putbyte(outputBytes[i], ofh!)
+				EndFor
+			EndIf
+		EndIf
+	EndFor
+ElseEval
+	BeginWhile: getcodepoint(c, ifh)
+		BeginIf: !(isspace(c!))
+			Assign: inputBytes[count % 4] = c!
+			Assign: count += 1
+			BeginIf: count % 4 == 0
+				Assign: outputBytes = decodeBase64(inputBytes)
+				ScalarDecl: <int> max = 3
+				BeginIf: inputBytes[3] == 0x3d
+					Assign: max -= 1
+				EndIf
+				BeginIf: inputBytes[2] == 0x3d
+					Assign: max -= 1
+				EndIf
+				BeginFor: auto i in XRANGE(0, max)
+					Statement: putbyte(outputBytes[i], ofh!)
+				EndFor
+			EndIf
+		EndIf
+	EndWhile
+EndEval
+	Statement: close(ifh!)
+	CanThrow: close(ofh!)
+EndFunction
+
+BeginMain:
+	BeginIf: program_args_not_equal(2)
+		PrintLine: "Syntax: ", PROGRAM_NAME, " {fromFilespec} {toFilespec}"
+		Statement: exit(1)
+	EndIf
+	ScalarDecl: <string> fromFilespec = program_arg(1)
+	ScalarDecl: <string> toFilespec = program_arg(2)
+	BeginTry:
+		CanThrow: await convertFromBase64(fromFilespec, toFilespec)
+	Catch: <io_exception> ex
+		PrintLine: "Error: ", exception_msg(ex)
+	EndTry
+EndMain
+EndProgram

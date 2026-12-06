@@ -1,0 +1,62 @@
+BeginComment:
+Random Byte Generator
+
+Writes a given number of random bytes, each within a given range, to
+standard output.
+
+The program reads a minimum value, a maximum value and a count from the
+command line. The values are bytes, so they must be between 0 and 255 and
+the maximum must be greater than the minimum. For each byte it computes
+min + irandom(max - min + 1), which is a random integer from min through max
+inclusive, converts it to a byte, and writes it with putbyte as binary data
+rather than text. Language-specific lines set standard output to binary mode
+for Perl, seed the random generator for C++, and flush the output for C++ and
+Java. The example demonstrates command-line arguments, preconditions, random
+numbers, bytes and binary output.
+
+Usage: RandomBytes <min> <max> <count>
+  min   - smallest byte value to produce, 0 to 255
+  max   - largest byte value to produce, 0 to 255, greater than min
+  count - number of bytes to write (a non-integer argument counts as 0)
+Output: count raw bytes on standard output, which look like garbage if shown
+on a terminal, so redirect them to a file or pipe them into another program.
+If the number of arguments is not three, a "Syntax:" line is printed and the
+program exits with status 1. The range checks are preconditions, which are
+only checked when Pragma: DEBUG is on.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: RandomBytes
+
+BeginMain:
+	BeginIf: program_args_not_equal(3)
+		PrintLine: "Syntax: ", PROGRAM_NAME, " min max count"
+		Statement: exit(1)
+	EndIf
+	ScalarDecl: <int> min = stoi_w_default(program_arg(1), 0)
+	ScalarDecl: <int> max = stoi_w_default(program_arg(2), 0)
+	ScalarDecl: <int> count = stoi_w_default(program_arg(3), 0)
+	ScalarDecl: <int> diff = max - min + 1
+	
+	Precondition: min >= 0 && min <= 255
+	Precondition: max >= 0 && max <= 255
+	Precondition: max > min
+BeginEval: language =~ m/pl/
+	Statement: binmode(STDOUT)
+EndEval
+BeginEval: language =~ m/cpp/
+	Statement: srand()
+EndEval
+	ScalarDecl: <byte> b
+	BeginFor: <int> i_ in XRANGE(0, count)
+		Assign: b = byte(min + irandom(diff))
+		Statement: putbyte(b)
+	EndFor
+BeginEval: language =~ m/cpp|java/
+	Statement: flush(STDOUT)
+EndEval
+EndMain
+EndProgram

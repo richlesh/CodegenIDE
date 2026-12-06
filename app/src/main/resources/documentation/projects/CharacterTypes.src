@@ -1,0 +1,183 @@
+BeginComment:
+Character Types
+
+This program demonstrates the character classification functions isalpha,
+isalnum, isdigit, isspace, ispunct and isctrl and the case conversion
+functions toupper and tolower.
+
+The program loops over every character of a test string that contains
+ASCII letters, Greek letters, digits, punctuation, white space, control
+characters and emoji. For each character it prints the character (or its
+hexadecimal code if it is a control or space character) and then the name of
+each classification that is true for it. For letters it also prints the upper
+and lower case forms. The same loop is written three times because Java,
+Swift and the other languages iterate over a string differently (code points,
+grapheme clusters, and characters). The example demonstrates loops over a
+string, if statements, boolean flags and character testing functions.
+
+Input: None
+Output: One line per character of the test string, such as
+"Processing: H isalpha Hh isalnum".
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+Pragma: UseUtils
+
+BeginProgram: CharacterTypes
+
+BeginMain:
+	ScalarDecl: <string> s = "Hello, world!\nΓειά σου Κόσμε!\n3.14159\t\u{1}\u{2}\t🤯🦊🦄🇺🇸🇬🇧"
+BeginEval: language =~ m/java/
+	BeginForEach: auto cp in s
+		ScalarDecl: const <char> c = chr(cp)	
+		ScalarDecl: <bool> addSpace = false
+		BeginIf: isctrl(c) || isspace(c)
+			Print: "Processing: 0x", tobase(ord(c), 16), " "
+		Else:
+			Print: "Processing: ", c, " "
+		EndIf
+		BeginIf: isalpha(c)
+			Print: "isalpha ", toupper(c), tolower(c)
+			Assign: addSpace = true
+		EndIf
+		BeginIf: isalnum(c)
+			BeginIf: addSpace == true
+				Print: " "
+			EndIf
+			Print: "isalnum"
+			Assign: addSpace = true
+		EndIf
+		BeginIf: isdigit(c)
+			BeginIf: addSpace == true
+				Print: " "
+			EndIf
+			Print: "isdigit"
+			Assign: addSpace = true
+		EndIf
+		BeginIf: isspace(c)
+			BeginIf: addSpace == true
+				Print: " "
+			EndIf
+			Print: "isspace"
+			Assign: addSpace = true
+		EndIf
+		BeginIf: ispunct(c)
+			BeginIf: addSpace == true
+				Print: " "
+			EndIf
+			Print: "ispunct"
+			Assign: addSpace = true
+		EndIf
+		BeginIf: isctrl(c)
+			BeginIf: addSpace == true
+				Print: " "
+			EndIf
+			Print: "isctrl"
+			Assign: addSpace = true
+		EndIf
+		PrintLine:
+	EndForEach
+ElseIfEval: language =~ m/swift/
+	BeginForEach: auto ch in s
+		ScalarDecl: const <char> c = String(ch)	
+		ScalarDecl: <bool> addSpace = false
+		BeginIf: isctrl(c) || isspace(c)
+			Print: "Processing: 0x", tobase(ord(c), 16), " "
+		Else:
+			Print: "Processing: ", c, " "
+		EndIf
+		BeginIf: isalpha(c)
+			Print: "isalpha ", toupper(c), tolower(c)
+			Assign: addSpace = true
+		EndIf
+		BeginIf: isalnum(c)
+			BeginIf: addSpace == true
+				Print: " "
+			EndIf
+			Print: "isalnum"
+			Assign: addSpace = true
+		EndIf
+		BeginIf: isdigit(c)
+			BeginIf: addSpace == true
+				Print: " "
+			EndIf
+			Print: "isdigit"
+			Assign: addSpace = true
+		EndIf
+		BeginIf: isspace(c)
+			BeginIf: addSpace == true
+				Print: " "
+			EndIf
+			Print: "isspace"
+			Assign: addSpace = true
+		EndIf
+		BeginIf: ispunct(c)
+			BeginIf: addSpace == true
+				Print: " "
+			EndIf
+			Print: "ispunct"
+			Assign: addSpace = true
+		EndIf
+		BeginIf: isctrl(c)
+			BeginIf: addSpace == true
+				Print: " "
+			EndIf
+			Print: "isctrl"
+			Assign: addSpace = true
+		EndIf
+		PrintLine:
+	EndForEach
+ElseEval
+	BeginForEach: auto c in s
+		ScalarDecl: <bool> addSpace = false
+		BeginIf: isctrl(c) || isspace(c)
+			Print: "Processing: 0x", tobase(ord(c), 16), " "
+		Else:
+			Print: "Processing: ", c, " "
+		EndIf
+		BeginIf: isalpha(c)
+			Print: "isalpha ", toupper(c), tolower(c)
+			Assign: addSpace = true
+		EndIf
+		BeginIf: isalnum(c)
+			BeginIf: addSpace == true
+				Print: " "
+			EndIf
+			Print: "isalnum"
+			Assign: addSpace = true
+		EndIf
+		BeginIf: isdigit(c)
+			BeginIf: addSpace == true
+				Print: " "
+			EndIf
+			Print: "isdigit"
+			Assign: addSpace = true
+		EndIf
+		BeginIf: isspace(c)
+			BeginIf: addSpace == true
+				Print: " "
+			EndIf
+			Print: "isspace"
+			Assign: addSpace = true
+		EndIf
+		BeginIf: ispunct(c)
+			BeginIf: addSpace == true
+				Print: " "
+			EndIf
+			Print: "ispunct"
+			Assign: addSpace = true
+		EndIf
+		BeginIf: isctrl(c)
+			BeginIf: addSpace == true
+				Print: " "
+			EndIf
+			Print: "isctrl"
+			Assign: addSpace = true
+		EndIf
+		PrintLine:
+	EndForEach
+EndEval
+EndMain
+EndProgram

@@ -1,0 +1,30 @@
+BeginComment:
+Blackboard 1
+
+This program prints the message "Chalk is not food!" 100 times, like a
+student writing lines on a blackboard.
+
+A for loop counts through the range 0 up to (but not including) REPEATS
+and prints the constant MESSAGE on each pass. The loop variable is named x_
+because its value is never used. The example demonstrates named constants
+and a counted loop.
+
+Input: None
+Output: The message, one copy per line, 100 lines.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: Blackboard1
+
+ScalarDecl: const <int> REPEATS = 100
+ScalarDecl: const <string> MESSAGE = "Chalk is not food!"
+
+BeginMain:
+	BeginFor: <int> x_ in XRANGE(0, REPEATS, 1)
+		PrintLine: MESSAGE
+	EndFor
+EndMain
+EndProgram

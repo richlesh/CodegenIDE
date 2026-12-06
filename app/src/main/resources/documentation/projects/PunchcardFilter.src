@@ -1,0 +1,128 @@
+BeginComment:
+Punch Card Filter
+
+This program converts text from standard input into pictures of punched
+cards, a form of data storage that was used in early computing.
+
+The input characters are grouped into cards of 78 characters. Each card
+is drawn as a box with 8 rows, one for each bit of a character. A column
+stands for a character, and the top row is the most significant bit (value
+128) down to the least significant bit (value 1). A bit that is 1
+is drawn as a half block and a 0 as a blank, so each column shows the
+binary code of one character. A last card is padded with zero characters,
+and the bottom edge of the box is printed at the end. Only the low 8 bits
+of each character are shown. The program demonstrates bit masks, shifting,
+box-drawing Unicode characters, reading characters until end of input and
+a global variable. Python and Swift use a for loop for the input because
+they cannot assign a value inside a loop condition.
+
+Usage: PunchcardFilter < input.txt
+Input: Text.
+Output: For each card, a divider line and 8 rows of bit patterns between
+vertical bars, then a closing divider.
+
+Copyright © 2016 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: PunchcardFilter
+
+ScalarDecl: final <int> LINE_WIDTH = 78
+ScalarDecl: final <char> LEFT_HALF_BLOCK = '\u{258c}'
+ScalarDecl: final <char> HORIZONTAL_LINE = '\u{2500}'
+ScalarDecl: final <char> VERTICAL_LINE = '\u{2502}'
+ScalarDecl: final <char> TOP_LEFT = '\u{250C}'
+ScalarDecl: final <char> TOP_RIGHT = '\u{2510}'
+ScalarDecl: final <char> BOTTOM_LEFT = '\u{2514}'
+ScalarDecl: final <char> BOTTOM_RIGHT = '\u{2518}'
+ScalarDecl: final <char> LEFT_TEE = '\u{251C}'
+ScalarDecl: final <char> RIGHT_TEE = '\u{2524}'
+
+ScalarDecl: <bool> first = true
+
+BeginComment:
+Prints a horizontal line of box-drawing characters across the width of a
+card, with the proper corner or tee characters at each end.
+
+Arguments:
+  first - true for the top edge of the first card (corners at the top)
+  last - true for the bottom edge of the last card (corners at the bottom);
+         if both are false a tee-style divider between cards is printed
+EndComment
+BeginFunction: void printDivider(<bool> first, <bool> last)
+	Print: (first ? TOP_LEFT : (last ? BOTTOM_LEFT : LEFT_TEE))
+	BeginFor: auto i_ in XRANGE(0, LINE_WIDTH)
+		Print: HORIZONTAL_LINE
+	EndFor
+BeginEval: language =~ m/pl/
+	PrintLine: first ? TOP_RIGHT : (last ? BOTTOM_RIGHT : RIGHT_TEE)
+ElseEval
+	PrintLine: (first ? TOP_RIGHT : (last ? BOTTOM_RIGHT : RIGHT_TEE))
+EndEval
+EndFunction
+
+BeginComment:
+Prints one card made from a string of characters. Prints a divider first
+(a top edge for the first card, otherwise a tee divider between cards),
+then 8 rows, one per bit from 128 down to 1. In each row a half
+block is printed under every character whose bit is set and a space where it is
+clear. Changes the global variable first, which tracks whether the
+first card was printed.
+
+Arguments:
+  s - the characters of the card (normally 78)
+EndComment
+BeginFunction: void printcard(<string> s)
+BeginEval: language =~ m/py/
+	Statement: global(first)
+EndEval
+	Statement: printDivider(first, false)
+	Assign: first = false
+	BeginFor: <int> mask = 128; mask > 0; mask >>>= 1
+		Print: VERTICAL_LINE
+		BeginForEach: auto c in s
+			ScalarDecl: final <char> c2 = (ord(c) & mask) != 0 ? LEFT_HALF_BLOCK : ' '
+			Print: c2
+		EndForEach
+		PrintLine: VERTICAL_LINE
+	EndFor
+EndFunction
+
+BeginMain:
+	ScalarDecl: <int> count = 0
+	ScalarDecl: <string> s = ""
+	ScalarDecl: <codepoint_t>? c
+###############################################################################
+# Python and Swift don't have assignment operators usually
+# used in this type of input loop so we have to assign separately.
+###############################################################################
+BeginEval: language =~ m/py|swift/
+	BeginFor: getcodepoint(c); c != EOF; getcodepoint(c)
+		Assign: s &&&= chr(c!)
+		Assign: count += 1
+		BeginIf: count % LINE_WIDTH == 0
+			Statement: printcard(s)
+			Assign: s = ""
+		EndIf
+	EndFor
+ElseEval
+	BeginWhile: getcodepoint(c)
+		Assign: s &&&= chr(c)
+		Assign: count += 1
+		BeginIf: count % LINE_WIDTH == 0
+			Statement: printcard(s)
+			Assign: s = ""
+		EndIf
+	EndWhile
+EndEval
+
+BeginIf: strlen(s) > 0
+	BeginFor: auto i_ in XRANGE(strlen(s), LINE_WIDTH)
+		Assign: s &&&= '\u{0}'
+	EndFor
+	Statement: printcard(s)
+EndIf
+Statement: printDivider(false, true)
+EndMain
+EndProgram

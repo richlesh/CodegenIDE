@@ -1,0 +1,56 @@
+BeginComment:
+Simple Checksum of Standard Input
+
+This program computes a 32-bit checksum of all the bytes on standard input.
+A checksum is a small number computed from data so that damage or changes to
+the data can be detected by recomputing it.
+
+Each byte is shifted left by 24, 16, 8 or 0 bits, depending on whether its
+position in the input is 0, 1, 2 or 3 modulo 4, and combined into the
+checksum with exclusive or (XOR). In effect the input is treated as a series
+of 32-bit words (the last one padded with zeros) and the words are XORed
+together. The result is printed as the last eight characters of its
+hexadecimal form. The example demonstrates binary input, bit shifting, XOR,
+32-bit integers and hexadecimal conversion. Since XOR is its own inverse,
+two equal words cancel, so this checksum cannot detect all changes.
+
+Usage: SimpleChecksum2
+Input: Any data on standard input, read as bytes until end of input.
+Output: The checksum in hexadecimal on one line.
+
+Copyright © 2017 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUtils
+
+BeginProgram: SimpleChecksum2
+
+BeginMain:
+	Statement: binmode(STDIN)
+	ScalarDecl: <getbyte_t>? c
+	ScalarDecl: <int32> temp = 0
+	ScalarDecl: <long> count = 0
+	ScalarDecl: <int32> checksum = 0
+###############################################################################
+# Python and Swift don't have assignment operators usually
+# used in this type of input loop so we have to assign separately.
+###############################################################################
+BeginEval: language =~ m/py|swift/
+	BeginFor: getbyte(c); c != EOF; getbyte(c)
+		Assign: temp = Int32(c!)
+		Assign: temp <<= (3 - (count % 4)) * 8
+		Assign: checksum ^= temp
+		Assign: count += 1
+	EndFor
+ElseEval:
+	BeginWhile: getbyte(c)
+		Assign: temp = Int32(c!)
+		Assign: temp <<= (3 - (count % 4)) * 8
+		Assign: checksum ^= temp
+		Assign: count += 1
+	EndWhile
+EndEval
+	ScalarDecl: <string> result = tohex(checksum)
+	PrintLine: suffix(result, 8)
+EndMain
+EndProgram

@@ -141,7 +141,9 @@ module.exports = {
     },
 
     isEmpty: function(s) {
-        return !module.exports.defined(s) || s.length == 0;
+        if (!module.exports.defined(s)) return true;
+        if (s instanceof Map || s instanceof Set) return s.size == 0;
+        return s.length == 0;
 //        return Object.keys(s).length === 0;
     },
 
@@ -150,7 +152,9 @@ module.exports = {
     },
 
     isEmpty: function(s) {
-        return !module.exports.defined(s) || s.length == 0;
+        if (!module.exports.defined(s)) return true;
+        if (s instanceof Map || s instanceof Set) return s.size == 0;
+        return s.length == 0;
     },
     
     isBlank: function(s) {
@@ -197,21 +201,24 @@ module.exports = {
         var fd = await module.exports.getFD(istream);
         var bytesRead = 0;
         var buf = Buffer.alloc(1);
-        try {
-            bytesRead = module.exports.fs.readSync(fd, buf, 0, 1);
-        } catch (e) {
-            if (e.code === 'EAGAIN') { // 'resource temporarily unavailable'
-                // Happens on OS X 10.8.3 (not Windows 7!), if there's no
-                // stdin input - typically when invoking a script without any
-                // input (for interactive stdin input).
-                // If you were to just continue, you'd create a tight loop.
-                throw new module.exports.RuntimeError('Interactive stdin input not supported.');
-            } else if (e.code === 'EOF') {
-                // Happens on Windows 7, but not OS X 10.8.3:
-                // simply signals the end of *piped* stdin input.
-                return -1;
+        while (true) {
+            try {
+                bytesRead = module.exports.fs.readSync(fd, buf, 0, 1);
+                break;
+            } catch (e) {
+                if (e.code === 'EAGAIN') { // 'resource temporarily unavailable'
+                    // stdin is non-blocking and no input is ready yet (a slow pipe
+                    // or interactive input). Wait briefly and try again rather
+                    // than spinning in a tight loop.
+                    await new Promise(resolve => setTimeout(resolve, 1));
+                    continue;
+                } else if (e.code === 'EOF') {
+                    // Happens on Windows 7, but not OS X 10.8.3:
+                    // simply signals the end of *piped* stdin input.
+                    return -1;
+                }
+                throw e; // unexpected exception
             }
-            throw e; // unexpected exception
         }
         if (bytesRead === 0) {
             // No more stdin input available.

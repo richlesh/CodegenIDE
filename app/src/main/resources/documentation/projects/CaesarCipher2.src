@@ -1,0 +1,80 @@
+BeginComment:
+Caesar Cipher Filter
+
+Encrypts or decrypts text with a Caesar cipher. Text is read from standard
+input and the result is written to standard output, so the program can be
+used in a pipeline.
+
+Each character found in the 95-character printable ASCII alphabet (space
+through tilde) is replaced by the character the given number of places
+further along the alphabet when encrypting, or the same number of places
+back when decrypting. The position wraps around at the ends using the
+remainder operator (%). Characters not in the alphabet, such as newlines,
+are copied unchanged. Demonstrates constants, string searching, modular
+arithmetic, if/else and character-at-a-time input and output.
+
+Usage: CaesarCipher2 <shift> <mode>
+  shift - the shift amount, 0 to 94 (the alphabet length minus 1)
+  mode - "e" to encrypt; any other value decrypts (use "d")
+Input: The text to encrypt or decrypt, from standard input (ASCII).
+Output: The transformed text on standard output. Exits with status 1
+  and a syntax message if the argument count is wrong.
+
+Copyright © 2017 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUtils
+
+BeginProgram: CaesarCipher2
+
+ScalarDecl: const <string> alphabet = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~"
+ScalarDecl: const <int> alphabetLen = strlen(alphabet)
+
+BeginMain:
+	BeginIf: program_args_not_equal(2)
+		PrintLine: format("Syntax: {0:s} 0-{1:d} e|d", PROGRAM_NAME, alphabetLen - 1)
+		Statement: exit(1)
+	EndIf
+	
+	ScalarDecl: const <int> shift = stoi_w_default(program_arg(1), 0)
+	ScalarDecl: const <bool> encrypt = program_arg(2) eq "e"
+
+	ScalarDecl: <codepoint_t>? cp
+###############################################################################
+# Python and Swift don't have assignment operators usually
+# used in this type of input loop so we have to assign separately.
+###############################################################################
+BeginEval: language =~ m/py|swift/
+	BeginFor: getcodepoint(cp); cp != EOF; getcodepoint(cp)
+		ScalarDecl: <char> result = chr(cp!)
+		ScalarDecl: <int> pos = find(alphabet, result)
+		BeginIf: pos >= 0
+			BeginIf: encrypt
+				Assign: pos = (pos + shift) % alphabetLen
+			Else:
+				Assign: pos = (pos - shift + alphabetLen) % alphabetLen
+			EndIf
+			Assign: result = char_at(alphabet, pos)
+		EndIf
+	
+		Statement: putchar(result)
+	EndFor
+ElseEval:
+	BeginWhile: getcodepoint(cp)
+		ScalarDecl: <char> result = chr(cp!)
+		ScalarDecl: <int> pos = find(alphabet, result)
+		BeginIf: pos >= 0
+			BeginIf: encrypt
+				Assign: pos = (pos + shift) % alphabetLen
+			Else:
+				Assign: pos = (pos - shift + alphabetLen) % alphabetLen
+			EndIf
+			Assign: result = char_at(alphabet, pos)
+		EndIf
+	
+		Statement: putchar(result)
+	EndWhile
+EndEval
+ 
+EndMain
+EndProgram

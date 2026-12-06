@@ -1,0 +1,63 @@
+BeginComment:
+Aligning Characters and Strings with format()
+
+This program demonstrates how format() displays characters and
+strings, and how a width, a precision and an alignment affect strings.
+
+The conversion {0:c} prints a value as a character. Characters can be
+given as a char, a one-character string or an integer code point, and
+some languages need a conversion first (ord() or char()), which is why
+the program has language-specific sections. For strings, {0:s} prints the
+whole string, .4 limits it to its first 4 characters, 10 sets a minimum
+field width, and the alignment characters > (right) and ^ (center) override
+the default left alignment. Vertical bars mark the edges of the field
+so the padding is visible.
+
+Usage: AligningCharactersAndStringsWithFormat
+Output: Five lines showing the characters C, -, 3, P and O, then
+the string "Boba Fett" in full, cut to "Boba", and cut to "Boba" in a
+10-character field aligned left, right and centered.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: AligningCharactersAndStringsWithFormat
+
+#  (or 0x43 in Python, "C" in Swift)
+ScalarDecl: final <char> c1 = 'C'
+# (or '-' in C++, 0x2d in Python)
+ScalarDecl: final <string> c2 = "-"
+ScalarDecl: final <int> c3 = 51
+ScalarDecl: final <int> c4 = 80
+ScalarDecl: final <int> c5 = 0x4f
+ScalarDecl: final <string> s = "Boba Fett"
+
+BeginMain:
+BeginEval: language =~ m/py/
+	PrintLine: format("c1: {0:c}", ord(c1))
+ElseEval
+	PrintLine: format("c1: {0:c}", c1)
+EndEval
+BeginEval: language =~ m/cpp|py/
+	PrintLine: format("c2: {0:c}", ord(c2))
+ElseEval
+	PrintLine: format("c2: {0:c}", c2)
+EndEval
+BeginEval: language =~ m/cpp/
+	PrintLine: format("c3: {0:c}", char(c3))
+	PrintLine: format("c4: {0:c}", char(c4))
+	PrintLine: format("c5: {0:c}", char(c5))
+ElseEval
+	PrintLine: format("c3: {0:c}", c3)
+	PrintLine: format("c4: {0:c}", c4)
+	PrintLine: format("c5: {0:c}", c5)
+EndEval
+	PrintLine: format("s: {0:s}", s)
+	PrintLine: format("s: {0:.4s}", s)
+	PrintLine: format("s: |{0:10.4s}|", s)
+	PrintLine: format("s: |{0:>10.4s}|", s)
+	PrintLine: format("s: |{0:^10.4s}|", s)
+EndMain
+EndProgram

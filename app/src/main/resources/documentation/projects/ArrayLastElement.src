@@ -1,0 +1,25 @@
+BeginComment:
+Last Element of an Array
+
+Shows how to find and print the last element of an array (list).
+
+The array is a constant list of five odd integers. List indexes start at 0, so the last element is at index size - 1. The program gets the size with listsize(), prints it, and then prints the element at index size - 1. It demonstrates list declarations, constants and zero-based indexing.
+
+Usage: ArrayLastElement
+Output: The line "Array size is: 5" and the line "Last element is: 9".
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: ArrayLastElement
+
+ListDecl: const [<int>] values := 1, 3, 5, 7, 9
+
+BeginMain:
+	ScalarDecl: const <int> valueSize = listsize(values)
+	PrintLine: "Array size is: ", valueSize
+	PrintLine: "Last element is: ", values[valueSize - 1]
+EndMain
+EndProgram

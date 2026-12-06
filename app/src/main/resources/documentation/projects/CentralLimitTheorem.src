@@ -1,0 +1,59 @@
+BeginComment:
+Central Limit Theorem Demonstration
+
+Demonstrates the central limit theorem: the averages of samples of
+random numbers tend to form a bell-shaped (normal) distribution, even
+though the individual random numbers are uniformly distributed.
+
+The program takes M samples, each made of N random values scaled to the
+range 0 up to 20. For each sample it computes the mean, truncates it to an
+integer from 0 to 19 and adds one to the count in that bin of a list of 20
+counters. When finished it prints each bin number and its count. As N
+grows, the counts cluster more tightly around 10. The output can be piped
+into the Histogram program to draw a graph. Demonstrates command line
+arguments with defaults, lists, nested loops and type conversion.
+
+Usage: CentralLimitTheorem <sample_size> <number_of_samples>
+  sample_size - N, the number of random values averaged per sample
+    (default 10 if not a valid integer)
+  number_of_samples - M, how many samples to take (default 100)
+Output: 20 lines, each with a bin number 0-19, a tab, and the number of
+  sample means that fell in that bin. Exits with status 1 and a syntax
+  message if the argument count is wrong.
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+BeginProgram: CentralLimitTheorem
+
+ScalarDecl: final <int> sampleMax = 20
+
+BeginMain:
+	BeginIf: program_args_not_equal(2)
+		PrintLine: "Syntax: ", PROGRAM_NAME, " sample_size number_of_samples"
+		Statement: exit(1)
+	EndIf
+	ScalarDecl: <int> sampleSize = stoi_w_default(program_arg(1), 10)
+	ScalarDecl: <int> numberOfSamples = stoi_w_default(program_arg(2), 100)
+
+	ListDecl: [<int>] meanCounts
+	BeginFor: <int> i_ in XRANGE(0, sampleMax)
+		Statement: push(meanCounts, 0)
+	EndFor
+	ScalarDecl: <double> sum = 0.0
+BeginEval: language =~ m/cpp/
+	Statement: srand()
+EndEval
+	BeginFor: <int> j_ in XRANGE(0, numberOfSamples)
+		Assign: sum = 0.0
+		BeginFor: <int> i_ in XRANGE(0, sampleSize)
+			Assign: sum += random() * Double(sampleMax)
+		EndFor
+		ScalarDecl: final <double> mean = sum / Double(sampleSize)
+		Assign: meanCounts[int(mean)] = meanCounts[int(mean)] + 1
+	EndFor
+	BeginFor: <int> i in XRANGE(0, sampleMax)
+		PrintLine: format("{0:d}\t{1:d}", i, meanCounts[i])
+	EndFor
+EndMain
+EndProgram

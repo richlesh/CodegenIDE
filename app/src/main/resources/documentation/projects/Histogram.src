@@ -1,0 +1,80 @@
+BeginComment:
+Text Histogram
+
+Reads a tab-delimited table of labels and fractions from standard input
+and draws a horizontal bar graph using "=" characters. It is designed to
+read the output of programs such as CentralLimitTheorem or the frequency
+table programs.
+
+All input lines are first read into a list. The first line is assumed to be
+a column heading and is skipped. For every other line that contains a tab,
+the text before the first tab is the label and the text after it is a
+number, which is multiplied by 100 to give a percentage. The largest
+percentage is found, and each bar is drawn with a length proportional to its
+percentage, scaled so the largest bar is 50 characters long. Demonstrates
+reading all of standard input, lists, string searching and slicing,
+scaling values, and aligned formatted output.
+
+Input: Lines of the form label, a tab, then a number. The first line is
+  skipped as a heading. Lines without a tab are ignored, and a value that
+  is not a number counts as 0.
+Output: One line per data row with the label right-aligned in 18
+  characters (longer labels are cut off), the percentage with four decimal
+  places, and a bar of "=" characters.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: Histogram
+
+ScalarDecl: final <double> MAX_BAR_SIZE = 50.
+
+BeginMain:
+	ListDecl: [<string>] buffer
+	ScalarDecl: <string>? line
+###############################################################################
+# Python and Swift don't have assignment operators usually
+# used in this type of input loop so we have to assign separately.
+###############################################################################
+BeginEval: language =~ m/py|swift/
+	BeginFor: getline(line); line != EOF; getline(line)
+		Statement: push(buffer, line!)
+	EndFor
+ElseEval
+	BeginWhile: getline(line)
+BeginEval: language eq "pl"
+		Statement: chomp(line)
+EndEval
+		Statement: push(buffer, line)
+	EndWhile
+EndEval
+
+	ListDecl: [<string>] labels
+	ListDecl: [<double>] freqs
+	ScalarDecl: <double> maxFreq = 0.0
+	ScalarDecl: <bool> isFirst = true
+	BeginForEach: auto data in buffer
+		BeginIf: isFirst
+			Assign: isFirst = false
+			Continue:
+		EndIf
+		ScalarDecl: final <int> pos = find(data, "\t")
+		BeginIf: pos > 0
+			ScalarDecl: final <string> label = substr(data, 0, pos)
+			ScalarDecl: final <double> freq = stod_w_default(right_tail(data, pos + 1), 0.0) * 100.
+			Statement: push(labels, label)
+			Statement: push(freqs, freq)
+			BeginIf: freq > maxFreq
+				Assign: maxFreq = freq
+			EndIf
+		EndIf
+	EndForEach
+
+	BeginFor: auto i in XRANGE(0, listsize(labels))
+		ScalarDecl: final <int> barSize = int(round(freqs[i] / maxFreq * MAX_BAR_SIZE))
+		PrintLine: format("{0:>18.18s} {1:8.4f}% {2:s}", labels[i], freqs[i], repeat('=', barSize))
+	EndFor
+EndMain
+EndProgram

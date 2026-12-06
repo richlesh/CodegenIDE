@@ -1,0 +1,43 @@
+BeginComment:
+ISBN-10 Check
+
+Tests whether an ISBN-10 book number has a correct check digit.
+
+An ISBN-10 has ten digits, where the last may be X meaning 10. The number is
+valid when the weighted sum of its digits, with weights 10, 9, 8, ... 1 from
+left to right, is divisible by 11. This program uses a running-sum trick to
+get those weights without multiplying: t holds the sum of the digits so far
+and s adds t after each digit, so the first digit is counted ten times, the
+second nine times, and so on. The position of each character in the string
+"0123456789X" gives its digit value. Characters that are not in that string,
+such as hyphens, are skipped with Continue. The ISBN being tested is a
+variable in the program. The example demonstrates loops over a string,
+find, Continue, the remainder operator and the conditional operator.
+
+Output: One line saying whether the ISBN is valid or not valid, for example
+"0-7475-3269-9 is valid".
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUtils
+
+BeginProgram: ISBN10Check
+
+ScalarDecl: final <string> ISBNDigits = "0123456789X"
+
+BeginMain:
+	ScalarDecl: <string> isbn = "0-7475-3269-9"
+
+	ScalarDecl: <int> s = 0, t = 0
+	BeginFor: auto i in XRANGE(0, strlen(isbn))
+		ScalarDecl: final <int> digit = find(ISBNDigits, char_at(isbn, i))
+		BeginIf: digit == STRING_NOT_FOUND
+			Continue:
+		EndIf
+		Assign: t += digit
+		Assign: s += t
+	EndFor
+	PrintLine: isbn, " is ", (s % 11 == 0 ? "" : "not "), "valid"
+EndMain
+EndProgram

@@ -1,0 +1,50 @@
+BeginComment:
+License Plate Generator (Nested Loops)
+
+This program prints every license plate of the form LLL-DDD, with three
+letters followed by three digits, and then the number of plates.
+
+The letters come from the string "ABCDEFGHJKLMNPQRTUVWXYZ", which leaves out
+I, O and S because they are easily confused with 1, 0 and 5, giving 23
+letters. Six nested for each loops, one per position, step through the
+characters of the letters or digits string, so the innermost statement runs
+23 * 23 * 23 * 10 * 10 * 10 = 12,167,000 times. Each plate is printed and
+counted. The example demonstrates nested loops, iterating over the characters
+of a string, counting and formatted output (the character format differs
+between languages, which is why the program contains a language test).
+
+Usage: LicensePlates1
+Output: 12,167,000 lines such as AAA-000 in order, then the line
+  "Total: 12167000".
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+BeginProgram: LicensePlates1
+
+ScalarDecl: final <string> letters = "ABCDEFGHJKLMNPQRTUVWXYZ"
+ScalarDecl: final <string> digits = "0123456789"
+
+BeginMain:
+	ScalarDecl: <long> count = 0
+	BeginForEach: auto c1 in letters
+		BeginForEach: auto c2 in letters
+			BeginForEach: auto c3 in letters
+				BeginForEach: auto c4 in digits
+					BeginForEach: auto c5 in digits
+						BeginForEach: auto c6 in digits
+BeginEval: language =~ m/pl|py|swift/
+							PrintLine: format("{0:s}{1:s}{2:s}-{3:s}{4:s}{5:s}", c1, c2, c3, c4, c5, c6)
+ElseEval
+							PrintLine: format("{0:c}{1:c}{2:c}-{3:c}{4:c}{5:c}", c1, c2, c3, c4, c5, c6)
+EndEval
+							Assign: count += 1
+						EndForEach
+					EndForEach
+				EndForEach
+			EndForEach
+		EndForEach
+	EndForEach
+	PrintLine: "Total: ", count
+EndMain
+EndProgram

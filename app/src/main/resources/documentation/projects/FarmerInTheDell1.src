@@ -1,0 +1,52 @@
+BeginComment:
+The Farmer in the Dell
+
+Prints the lyrics of the children's song "The Farmer in the Dell".
+
+A map (dictionary) stores which character is taken by each character: farmer takes wife, wife takes child, and so on up to mouse takes cheese. The loop starts at the farmer and prints one verse for the current character and the one they take, then moves to the one that was taken, until it reaches the cheese. A final verse about the cheese is printed after the loop. The program demonstrates maps, lookup by key, while loops and string output.
+
+Usage: FarmerInTheDell1
+Output: The verses of the song, separated by blank lines.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: FarmerInTheDell1
+
+MapDecl: const {<string>|<string>} people := 
+	"farmer" => "wife", 
+	"wife" => "child", 
+	"child" => "nurse",
+	"nurse" => "cow",
+	"cow" => "dog",
+	"dog" => "cat",
+	"cat" => "mouse",
+	"mouse" => "cheese"
+
+BeginMain:
+	ScalarDecl: <string> person = "farmer"
+	
+	PrintLine: "The farmer in the dell"
+	PrintLine: "The farmer in the dell"
+	PrintLine: "Hi-ho, the derry-o..."
+	PrintLine: "The farmer in the dell"
+	PrintLine:
+
+	BeginWhile: person ne "cheese"
+		ScalarDecl: const <string> otherPerson = people{person}
+		PrintLine: "The ", person, " takes the ", otherPerson
+		PrintLine: "The ", person, " takes the ", otherPerson
+		PrintLine: "Hi-ho, the derry-o..."
+		PrintLine: "The ", person, " takes the ", otherPerson
+		PrintLine:
+		Assign: person = otherPerson
+	EndWhile
+	
+	PrintLine: "The cheese stands alone"
+	PrintLine: "The cheese stands alone"
+	PrintLine: "Hi-ho, the derry-o..."
+	PrintLine: "The cheese stands alone"
+EndMain
+EndProgram

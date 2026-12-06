@@ -1,0 +1,36 @@
+BeginComment:
+Quadratic Equation Solver with Command Line Coefficients
+
+Computes the two roots of the quadratic equation A x^2 + B x + C = 0 with the quadratic formula, taking the coefficients from the command line.
+
+The discriminant B^2 - 4AC is computed and its square root is taken. The roots are (-B + sqrt) / 2A and (-B - sqrt) / 2A. This works when the equation has real roots (the discriminant is not negative) and A is not 0; otherwise the result is NaN or infinity. The program demonstrates command line arguments, string to number conversion with a default value, floating point arithmetic and the math library.
+
+Usage: QuadraticRootsCmdLine <a> <b> <c>
+  a - coefficient of x^2 (a value that is not a number counts as 0)
+  b - coefficient of x (a value that is not a number counts as 0)
+  c - constant term (a value that is not a number counts as 0)
+Output: Two lines, "root #1: " and "root #2: ", each followed by a root. If the number of arguments is wrong a syntax message is printed and the program exits with status 1.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: QuadraticRootsCmdLine
+
+BeginMain:
+	BeginIf: program_args_not_equal(3)
+		PrintLine: format("Syntax: {0:s} a b c", PROGRAM_NAME)
+		Statement: exit(1)
+	EndIf
+	ScalarDecl: final <double> A = stod_w_default(program_arg(1), 0)
+	ScalarDecl: final <double> B = stod_w_default(program_arg(2), 0)
+	ScalarDecl: final <double> C = stod_w_default(program_arg(3), 0)
+	ScalarDecl: <double> discriminant = B * B - 4. * A * C
+	Assign: discriminant = sqrt(discriminant)
+	ScalarDecl: <double> root1 = (-B + discriminant) / (2. * A)
+	ScalarDecl: <double> root2 = (-B - discriminant) / (2. * A)
+	PrintLine: "root #1: ", root1
+	PrintLine: "root #2: ", root2
+EndMain
+EndProgram

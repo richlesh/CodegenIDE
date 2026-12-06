@@ -1,0 +1,42 @@
+BeginComment:
+Multiplication Table of 16
+
+This program prints the multiplication table for 16 using hexadecimal
+literals.
+
+Each line multiplies one of the numbers 0x0 through 0x10 by 0x10 (16). The
+operands are written as hexadecimal constants, but format() with the d
+conversion prints them in decimal, so the output reads "0 x 16 = 0"
+through "16 x 16 = 256" (with the multiplication sign). The lines
+are written out one by one without a loop.
+
+Usage: MultiplicationTable3
+Output: 17 lines of the form a x 16 = product.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: MultiplicationTable3
+
+BeginMain:
+	PrintLine: format("{0:d} \u{D7} {1:d} = {2:d}", 0x0, 0x10, 0x0 * 0x10)
+	PrintLine: format("{0:d} \u{D7} {1:d} = {2:d}", 0x1, 0x10, 0x1 * 0x10)
+	PrintLine: format("{0:d} \u{D7} {1:d} = {2:d}", 0x2, 0x10, 0x2 * 0x10)
+	PrintLine: format("{0:d} \u{D7} {1:d} = {2:d}", 0x3, 0x10, 0x3 * 0x10)
+	PrintLine: format("{0:d} \u{D7} {1:d} = {2:d}", 0x4, 0x10, 0x4 * 0x10)
+	PrintLine: format("{0:d} \u{D7} {1:d} = {2:d}", 0x5, 0x10, 0x5 * 0x10)
+	PrintLine: format("{0:d} \u{D7} {1:d} = {2:d}", 0x6, 0x10, 0x6 * 0x10)
+	PrintLine: format("{0:d} \u{D7} {1:d} = {2:d}", 0x7, 0x10, 0x7 * 0x10)
+	PrintLine: format("{0:d} \u{D7} {1:d} = {2:d}", 0x8, 0x10, 0x8 * 0x10)
+	PrintLine: format("{0:d} \u{D7} {1:d} = {2:d}", 0x9, 0x10, 0x9 * 0x10)
+	PrintLine: format("{0:d} \u{D7} {1:d} = {2:d}", 0xa, 0x10, 0xa * 0x10)
+	PrintLine: format("{0:d} \u{D7} {1:d} = {2:d}", 0xb, 0x10, 0xb * 0x10)
+	PrintLine: format("{0:d} \u{D7} {1:d} = {2:d}", 0xc, 0x10, 0xc * 0x10)
+	PrintLine: format("{0:d} \u{D7} {1:d} = {2:d}", 0xd, 0x10, 0xd * 0x10)
+	PrintLine: format("{0:d} \u{D7} {1:d} = {2:d}", 0xe, 0x10, 0xe * 0x10)
+	PrintLine: format("{0:d} \u{D7} {1:d} = {2:d}", 0xf, 0x10, 0xf * 0x10)
+	PrintLine: format("{0:d} \u{D7} {1:d} = {2:d}", 0x10, 0x10, 0x10 * 0x10)
+EndMain
+EndProgram

@@ -1,0 +1,84 @@
+BeginComment:
+Caesar Cipher Filter
+
+Encrypts or decrypts text with a Caesar cipher, which replaces each letter by the letter a fixed number of positions later (or earlier) in the alphabet.
+
+The program is a filter: it reads standard input one character at a time and writes standard output. Each character is looked up in the lower case alphabet if it is a lower case letter and otherwise in the upper case alphabet. If it is found (it is a letter), its position is moved by the shift, wrapping around the end of the alphabet with the remainder operator (%): added when encrypting, subtracted when decrypting. Characters that are not letters are copied unchanged. Only ASCII input and output are assumed. The program demonstrates constants, strings, character input and output loops, if/else and the modulus operator.
+
+Usage: CaesarCipher1 <shift> <e|d>
+  shift - the shift amount, 0 to 25
+  e|d   - "e" to encrypt; any other value decrypts
+Input: Text on standard input.
+Output: The encrypted or decrypted text on standard output. If the number of arguments is wrong a syntax message is printed and the program exits with status 1.
+
+Copyright © 2017 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUtils
+
+BeginProgram: CaesarCipher1
+
+ScalarDecl: const <string> upperAlpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+ScalarDecl: const <string> lowerAlpha = "abcdefghijklmnopqrstuvwxyz"
+ScalarDecl: const <int> alphabetLen = strlen(upperAlpha)
+
+BeginMain:
+	BeginIf: program_args_not_equal(2)
+		PrintLine: format("Syntax: {0:s} 0-{1:d} e|d", PROGRAM_NAME, alphabetLen - 1)
+		Statement: exit(1)
+	EndIf
+	
+	ScalarDecl: const <int> shift = stoi_w_default(program_arg(1), 0)
+	ScalarDecl: const <bool> encrypt = program_arg(2) eq "e"
+
+	ScalarDecl: <codepoint_t>? cp
+###############################################################################
+# Python and Swift don't have assignment operators usually
+# used in this type of input loop so we have to assign separately.
+###############################################################################
+BeginEval: language =~ m/py|swift/
+	BeginFor: getcodepoint(cp); cp != EOF; getcodepoint(cp)
+		ScalarDecl: <string> alphabet
+		BeginIf: islower(cp!)
+			Assign: alphabet = lowerAlpha
+		Else:
+			Assign: alphabet = upperAlpha
+		EndIf
+		ScalarDecl: <char> result = chr(cp!)
+		ScalarDecl: <int> pos = find(alphabet, result)
+		BeginIf: pos >= 0
+			BeginIf: encrypt
+				Assign: pos = (pos + shift) % alphabetLen
+			Else:
+				Assign: pos = (pos - shift + alphabetLen) % alphabetLen
+			EndIf
+			Assign: result = char_at(alphabet, pos)
+		EndIf
+	
+		Statement: putchar(result)
+	EndFor
+ElseEval:
+	BeginWhile: getcodepoint(cp)
+		ScalarDecl: <string> alphabet
+		BeginIf: islower(cp!)
+			Assign: alphabet = lowerAlpha
+		Else:
+			Assign: alphabet = upperAlpha
+		EndIf
+		ScalarDecl: <char> result = chr(cp!)
+		ScalarDecl: <int> pos = find(alphabet, result)
+		BeginIf: pos >= 0
+			BeginIf: encrypt
+				Assign: pos = (pos + shift) % alphabetLen
+			Else:
+				Assign: pos = (pos - shift + alphabetLen) % alphabetLen
+			EndIf
+			Assign: result = char_at(alphabet, pos)
+		EndIf
+	
+		Statement: putchar(result)
+	EndWhile
+EndEval
+ 
+EndMain
+EndProgram

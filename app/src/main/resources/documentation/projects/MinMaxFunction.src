@@ -1,0 +1,59 @@
+BeginComment:
+Minimum and Maximum Functions
+
+This program defines functions that return the smaller and the larger of two
+integers and tests them on every combination of the values -1, 0 and 1.
+
+Each function uses the conditional operator (test ? value1 : value2), which
+selects a value based on a comparison. The main program uses two nested for
+loops over the inclusive range -1 to 1, giving nine pairs, and prints the
+result of imin for each pair and then of imax for each pair. The example
+demonstrates functions with parameters and return values, the conditional
+operator and nested loops.
+
+Usage: MinMaxFunction
+Output: Nine lines of the form imin(x, y) = result followed by nine lines
+  of the form imax(x, y) = result.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+BeginProgram: MinMaxFunction
+
+BeginComment:
+Returns the smaller of two integers.
+
+Arguments:
+  a - first integer
+  b - second integer
+Returns: a if a is less than b, otherwise b.
+EndComment
+BeginFunction: <int> imin(<int> a, <int> b)
+	Return: a < b ? a : b
+EndFunction
+
+BeginComment:
+Returns the larger of two integers.
+
+Arguments:
+  a - first integer
+  b - second integer
+Returns: a if a is greater than b, otherwise b.
+EndComment
+BeginFunction: <int> imax(<int> a, <int> b)
+	Return: a > b ? a : b
+EndFunction
+
+BeginMain:
+	BeginFor: auto x in IRANGE(-1, 1)
+		BeginFor: auto y in IRANGE(-1, 1)
+			PrintLine: format("imin({0}, {1}) = {2}", x, y, imin(x, y))
+		EndFor
+	EndFor
+	BeginFor: auto x in IRANGE(-1, 1)
+		BeginFor: auto y in IRANGE(-1, 1)
+			PrintLine: format("imax({0}, {1}) = {2}", x, y, imax(x, y))
+		EndFor
+	EndFor
+EndMain
+EndProgram

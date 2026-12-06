@@ -1,3 +1,4 @@
+#include <type_traits>
 #include <array>
 #include <cctype>
 #include <cmath>
@@ -622,6 +623,12 @@ std::basic_string<Ch> repeat(const std::basic_string<Ch>& input, unsigned count)
     return result;
 }
 
+template <typename Ch>
+std::basic_string<Ch> repeat(const Ch *input, unsigned count)
+{
+    return repeat(std::basic_string<Ch>(input), count);
+}
+
 template <typename Ch, typename T>
 std::basic_string<Ch> toHex(T x) {
     Ch digits[] = {'0','1','2','3','4','5','6','7','8','9','A','B','C','D','E','F'};
@@ -946,7 +953,7 @@ std::string exec(const char * cmd) {
 }
 
 template<class T>
-void push(std::vector<T> &v, T val) {
+void push(std::vector<T> &v, std::type_identity_t<T> val) {
     v.push_back(val);
 }
 
@@ -964,7 +971,7 @@ T peek(std::vector<T> &v) {
 }
 
 template<class T>
-void unshift(std::vector<T> &v, T val) {
+void unshift(std::vector<T> &v, std::type_identity_t<T> val) {
     v.insert(v.begin(), val);
 }
 

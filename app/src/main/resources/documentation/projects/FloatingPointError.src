@@ -1,0 +1,43 @@
+BeginComment:
+Floating Point Error
+
+Demonstrates that computers store most decimal fractions only approximately,
+so arithmetic on double values produces small errors.
+
+The program first computes one third as a double and multiplies it by 3, 9
+and 300. Since 1/3 cannot be stored exactly in binary, the products are not
+exactly 1, 3 and 100. Then it adds 0.2 to a sum 1000 times and compares the
+result to 0.2 * 1000. Because 0.2 is also not exactly representable, the
+repeated additions accumulate error and the sum differs slightly from 200.
+Every value is printed with 16 digits after the decimal point so the
+differences are visible. The example demonstrates double, loops and formatted
+output, and why floating point values should not be compared for exact
+equality.
+
+Output: Four lines for the one-third experiment and three lines for the 0.2
+experiment ("twoTenths", "sum" and "200").
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: FloatingPointError
+
+BeginMain:
+	ScalarDecl: <double> oneThird = 1. / 3.
+	PrintLine: format("1/3: {0:.16f}", oneThird)
+	PrintLine: format("one: {0:.16f}", oneThird * 3.0)
+	PrintLine: format("three: {0:.16f}", oneThird * 9.0)
+	PrintLine: format("hundred: {0:.16f}", oneThird * 300.0)
+
+	ScalarDecl: <double> twoTenths = 0.2
+	ScalarDecl: <double> sum = 0.0
+	BeginFor: <int> x_ in XRANGE(0, 1000)
+		Assign: sum += twoTenths
+	EndFor
+	PrintLine: format("twoTenths: {0:.16f}", twoTenths)
+	PrintLine: format("sum: {0:.16f}", sum)
+	PrintLine: format("200: {0:.16f}", twoTenths * 1000.)
+EndMain
+EndProgram

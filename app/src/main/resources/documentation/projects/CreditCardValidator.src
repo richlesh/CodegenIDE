@@ -1,0 +1,72 @@
+BeginComment:
+Credit Card Number Validator
+
+This program checks credit card numbers with the Luhn algorithm, which
+detects most single-digit errors and swaps of adjacent digits.
+
+To validate a number, starting from the digit next to the check digit
+(the last one) and moving left, every second digit is doubled, and 9 is
+subtracted from any doubled value above 9. The digits are added up and the sum is
+multiplied by 9. The last digit of that product must equal the check
+digit. The program tests three valid and three invalid numbers stored in
+lists. It demonstrates strings, code points, loops over lists, the
+remainder operator and functions that return a boolean.
+
+Usage: CreditCardValidator
+Output: The heading "Good Test Cases" with three numbers followed by
+"is true", then "Bad Test Cases" with three numbers followed by
+"is false".
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseCmdArgs
+Pragma: UseUnicode
+Pragma: UseUtils
+
+BeginProgram: CreditCardValidator
+
+ListDecl: [<string>] goodCases := "4321123456789019", "5432123456789020", "65432101234567896"
+ListDecl: [<string>] badCases := "4321123456798019", "4432123456789020", "65431201234567896"
+
+BeginComment:
+Checks a number with the Luhn algorithm. The last digit is taken as the
+check digit. The other digits are processed from the left, doubling those that sit at
+an odd distance from the check digit, subtracting 9 from any result
+greater than 9, and summing. The check digit is valid when it equals (sum * 9)
+modulo 10. The string must contain only digit characters.
+
+Arguments:
+  s - the credit card number as a string of digits
+Returns: true if the number passes the Luhn check, false otherwise
+EndComment
+BeginFunction: <bool> luhnCheck(<string> s)
+	ScalarDecl: <int> checksum = 0
+	ScalarDecl: final <int> length = strlen(s)
+	ScalarDecl: final <int> doubleDigit = length % 2
+	BeginFor: auto i in XRANGE(0, length - 1)
+		ScalarDecl: <int> c = codepoint_at(s, i) - ord('0')
+		BeginIf: i % 2 == doubleDigit
+			Assign: c *= 2
+			BeginIf: c > 9
+				Assign: c -= 9
+			EndIf
+		EndIf
+		Assign: checksum += c
+	EndFor
+	Assign: checksum *= 9
+	Assign: checksum %= 10
+	Return: codepoint_at(s, length - 1) - ord('0') == checksum
+EndFunction
+
+BeginMain:
+	PrintLine: "Good Test Cases"
+	BeginForEach: auto s in goodCases
+		PrintLine: s, " is ", luhnCheck(s)
+	EndForEach
+	PrintLine: "Bad Test Cases"
+	BeginForEach: auto s in badCases
+		PrintLine: s, " is ", luhnCheck(s)
+	EndForEach
+EndMain
+EndProgram

@@ -1,0 +1,53 @@
+BeginComment:
+Sieve of Eratosthenes
+
+This program finds all the prime numbers less than 1000 using the sieve of
+Eratosthenes, a very old and efficient algorithm.
+
+The program makes a list of booleans, all true, one for each number from 0 to
+999, where true means "might be prime". For each number i from 2 up to the
+square root of the limit that is still marked true, it marks all the
+multiples of i, starting with 2i, as not prime. Any composite number
+has a factor no larger than its square root, so every number
+that is still true at the end (starting from 2) is prime. The program
+demonstrates lists of booleans, nested loops, continue, constants and
+the square root.
+
+Usage: SieveOfEratosthenes
+Output: The primes below 1000 one per line, a blank line, and the line
+"168 primes found.".
+
+Copyright © 2017 Richard Lesh.  All rights reserved.
+EndComment
+
+BeginProgram: SieveOfEratosthenes
+
+ScalarDecl: final <int> sieveMax = 1,000
+ListDecl: [<bool>] sieve
+
+BeginMain:
+	BeginFor: <int> i_ in XRANGE(0, sieveMax)
+		Statement: push(sieve, true)
+	EndFor
+
+	ScalarDecl: <int> maxCheck = int(sqrt(Double(sieveMax)))
+	BeginFor: <int> i in IRANGE(2, maxCheck)
+		BeginIf: sieve[i] == false
+			Continue:
+		EndIf
+		BeginFor: <int> j = 2 * i; j < sieveMax; j += i
+			Assign: sieve[j] = false
+		EndFor
+	EndFor
+	
+	ScalarDecl: <int> count = 0
+	BeginFor: <int> i in XRANGE(2, sieveMax)
+		BeginIf: sieve[i] == true
+			PrintLine: i
+			Assign: count += 1
+		EndIf
+	EndFor
+	PrintLine:
+	PrintLine: count, " primes found."
+EndMain
+EndProgram

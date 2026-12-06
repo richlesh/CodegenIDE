@@ -1,0 +1,51 @@
+BeginComment:
+Random Floats
+
+This program prints random floating point numbers, one per line, within a
+range given on the command line.
+
+Each number is min + random() * (max - min), where random() returns a
+number from 0 up to but not including 1, so every value is at least min and
+less than max. A precondition checks that max is greater than min. In C++
+the random number generator is seeded explicitly with srand(); the
+other languages seed it automatically. The example demonstrates command line
+arguments, converting strings to numbers, preconditions, loops and random numbers.
+
+Usage: RandomFloats <min> <max> <count>
+  min   - smallest possible value
+  max   - upper limit of the values; must be greater than min
+  count - how many numbers to print
+Input: None (uses command line arguments). Arguments that are not numbers
+are read as 0.
+Output: count random numbers, one per line. If the number of arguments is not 3
+the program prints a syntax message and exits with status 1.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: RandomFloats
+
+BeginMain:
+	BeginIf: program_args_not_equal(3)
+		PrintLine: "Syntax: ", PROGRAM_NAME, " min max count"
+		Statement: exit(1)
+	EndIf
+	ScalarDecl: <double> min = stod_w_default(program_arg(1), 0)
+	ScalarDecl: <double> max = stod_w_default(program_arg(2), 0)
+	ScalarDecl: <int> count = stoi_w_default(program_arg(3), 0)
+	ScalarDecl: <double> diff = max - min
+	
+	Precondition: max > min
+
+BeginEval: language =~ m/cpp/
+	Statement: srand()
+EndEval
+	ScalarDecl: <double> x
+	BeginFor: <int> i_ in XRANGE(0, count)
+		Assign: x = min + random() * diff
+		PrintLine: x
+	EndFor
+EndMain
+EndProgram

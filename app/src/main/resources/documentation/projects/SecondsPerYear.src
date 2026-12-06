@@ -1,0 +1,31 @@
+BeginComment:
+Seconds per Year
+
+This program computes the number of seconds in an average year.
+
+The number of seconds in a day is 60 seconds per minute times 60 minutes per
+hour times 24 hours per day, which is 86,400. That is multiplied by 365.2425,
+the average length of a year in days in the Gregorian calendar (which has
+leap years except in century years not divisible by 400). The product is
+31,556,952, which is converted to an integer for printing. The example
+demonstrates named constants, converting between int and double with casts,
+and arithmetic. The integer product is computed first and converted to
+a double before the multiplication to keep the fractional day count.
+
+Usage: SecondsPerYear
+Output: The line "Seconds per year: 31556952".
+
+Copyright © 2016 Richard Lesh.  All rights reserved.
+EndComment
+
+BeginProgram: SecondsPerYear
+
+ScalarDecl: final <int> SECONDS_PER_MINUTE = 60
+ScalarDecl: final <int> MINUTES_PER_HOUR = 60
+ScalarDecl: final <int> HOURS_PER_DAY = 24
+ScalarDecl: final <double> DAYS_PER_YEAR = 365.2425
+
+BeginMain:
+	PrintLine: "Seconds per year: ", int(Double(SECONDS_PER_MINUTE * MINUTES_PER_HOUR * HOURS_PER_DAY) * DAYS_PER_YEAR)
+EndMain
+EndProgram

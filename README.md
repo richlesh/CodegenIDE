@@ -77,6 +77,23 @@ A lightweight desktop IDE for the [Codegen](https://glowingcat.com) programming 
 - macOS integration (system menu bar, About/Preferences/Quit handlers)
 - Donation splash screen and optional license key system
 
+## AI Reference Documents
+
+The AI chat's reference documents are packaged into the app from `app/src/main/resources/documentation/`:
+
+| File | Used as | Copied from |
+|------|---------|----------------------------------|
+| `codegen.md` | System prompt | Codegen `docs/codegen.md` (Language Reference) |
+| `function_ref.md` | System prompt | Codegen `docs/function_ref.md` (Functions Reference) |
+| `Codegen.g4` | System prompt | Codegen `src/main/grammar/Codegen.g4` (grammar) |
+| `programmer_guide.md` | RAG | Codegen `docs/programmer_guide.md` (Programmer Guide) |
+| `projects/*.src` (180 example programs) | RAG | `pureprogrammer/projects/` |
+
+- **System prompt** documents are listed in `documentation/doc-index.txt` and sent in full with every prompt.
+- **RAG** documents are listed in `documentation/rag-index.txt`. Markdown files are split into sections at each `##` and `###` heading, and only the sections most relevant to the question are attached. Each example program in `projects/` is one chunk, labeled with its file name. The index is cached in `~/.config/glowingcat/codegenide/`.
+
+These are copies, not links: when the Codegen documentation changes, copy the updated files into `app/src/main/resources/documentation/` and rebuild. To add a document, put it in that folder and list it in `doc-index.txt` or `rag-index.txt`.
+
 ## Requirements
 
 - Java 21 or later

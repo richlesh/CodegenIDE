@@ -1,0 +1,36 @@
+BeginComment:
+Incrementing and Decrementing a Variable
+
+Shows several ways to add to and subtract from an integer variable and
+prints the value after each change.
+
+The variable x starts at 1. The program applies the compound assignment
+operators += and -= and the equivalent long form x = x + 3 and x = x - 3,
+printing x after each step. This shows that x += n means the same as
+x = x + n. The example demonstrates variables, assignment and compound
+assignment.
+
+Output: Seven lines containing 1, 2, 4, 7, 4, 2 and 1.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+BeginProgram: IncrementingAVariable
+
+BeginMain:
+	ScalarDecl: <int> x = 1
+	PrintLine: x
+	Assign: x += 1
+	PrintLine: x
+	Assign: x += 2
+	PrintLine: x
+	Assign: x = x + 3
+	PrintLine: x
+	Assign: x = x - 3
+	PrintLine: x
+	Assign: x -= 2
+	PrintLine: x
+	Assign: x -= 1
+	PrintLine: x
+EndMain
+EndProgram

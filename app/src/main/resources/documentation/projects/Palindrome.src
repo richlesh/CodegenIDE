@@ -1,0 +1,141 @@
+BeginComment:
+Palindrome Tester: Recursion Versus Iteration
+
+Tests whether phrases are palindromes (read the same forwards and backwards,
+ignoring spaces, punctuation and case) using two different techniques.
+
+Both methods first clean the text: replaceAll with the regular expression \W+
+removes every character that is not a letter, digit or underscore, and
+tolower converts the rest to lowercase. The recursive method compares the
+first and last characters. If they differ the text is not a palindrome;
+if they match it calls itself on the text with both ends removed. A text of
+fewer than two characters is a palindrome (the base case). The iterative
+method uses a loop with an index x from the start of the text, comparing the
+character at x with the character at the same distance from the end and
+stopping at the first mismatch. The main program runs both methods on five
+test phrases. The example demonstrates recursion versus loops, string
+functions, regular expressions, lists and a for-each loop.
+
+Output: For each test phrase, the phrase and then "Yes" or "No" from
+palindromeRecursive and from palindromeIterative.
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+Pragma: UseUtils
+#Pragma: DEBUG
+
+BeginProgram: Palindrome
+
+ListDecl: static const [<string>] testCases := 
+    "Hannah",
+    "Able was I ere I saw Elba",
+    "A man, a plan, a canal – Panama",
+    "T. Eliot, top bard, notes putrid tang emanating, is sad; I'd assign it a name: gnat dirt upset on drab pot toilet.",
+    "This is not a palindrome!"
+
+BeginComment:
+Recursively determines whether a string is a palindrome.
+Compares the first and last codepoints, then recurses on the
+substring with both end characters removed. The string is
+expected to be already normalized (lowercase, no punctuation).
+
+Parameter s: The normalized string to test.
+Returns: true if s reads the same forwards and backwards.
+EndComment
+
+BeginComment:
+Recursively determines whether a string is a palindrome.
+
+It compares the first and last characters; if they differ the answer is
+false. Otherwise it calls itself on the string without those two characters.
+A string with fewer than two characters is a palindrome. The string must
+already be cleaned (lowercase, no spaces or punctuation); that is done by
+palindromeRecursive.
+
+Arguments:
+  s - the cleaned string to test
+Returns: true if s reads the same forwards and backwards, false otherwise
+EndComment
+BeginFunction: <bool> palindromeRecursive0(<string> s)
+    Debug: true: s
+    ScalarDecl: const <int> sLen = strlen(s)
+    BeginIf: sLen < 2
+        Return: true
+    EndIf
+    BeginIf: codepoint_at(s, 0) != codepoint_at(s, sLen - 1)
+        Return: false
+    EndIf
+    Return: palindromeRecursive0(substr(s, 1, (sLen - 1)))
+EndFunction
+
+BeginComment:
+Determines whether a string is a palindrome using recursion.
+Non-word characters are removed and the text is lowercased
+before being passed to palindromeRecursive0, so spaces,
+punctuation and case are ignored.
+
+Parameter s: The string to test.
+Returns: true if s is a palindrome.
+EndComment
+
+BeginComment:
+Determines whether a string is a palindrome using recursion. Characters that
+are not letters, digits or underscores are removed and the rest is made
+lowercase, so spaces, punctuation and case are ignored. The cleaned text is
+tested by palindromeRecursive0.
+
+Arguments:
+  s - the string to test
+Returns: true if the cleaned string is a palindrome, false otherwise
+EndComment
+BeginFunction: <bool> palindromeRecursive(<string> s)
+    ScalarDecl: <string> s0 = replaceAll(s, qr/\W+/g, "")
+    Assign: s0 = tolower(s0)
+    Return: palindromeRecursive0(s0)
+EndFunction
+
+BeginComment:
+Determines whether a string is a palindrome using iteration.
+Non-word characters are removed and the text is lowercased,
+then characters are compared pairwise from both ends moving
+toward the middle, stopping at the first mismatch.
+
+Parameter s: The string to test.
+Returns: true if s is a palindrome.
+EndComment
+
+BeginComment:
+Determines whether a string is a palindrome using a loop. Characters that
+are not letters, digits or underscores are removed and the rest is made
+lowercase, so spaces, punctuation and case are ignored. The loop then
+compares characters from the two ends moving toward the middle and returns
+false at the first mismatch.
+
+Arguments:
+  s - the string to test
+Returns: true if the cleaned string is a palindrome, false otherwise
+EndComment
+BeginFunction: <bool> palindromeIterative(<string> s)
+    ScalarDecl: <string> s0 = replaceAll(s, qr/\W+/g, "")
+    Assign: s0 = tolower(s0)
+    ScalarDecl: const <int> sLen = strlen(s0)
+    BeginFor: <int> x in IRANGE(0, (sLen - 1) // 2)
+        BeginIf: codepoint_at(s0, x) != codepoint_at(s0, sLen - 1 - x)
+            Return: false
+        EndIf
+    EndFor
+    Return: true
+EndFunction
+
+BeginMain:
+    BeginForEach: auto s in testCases
+        PrintLine: "Test Case: ", s
+        ScalarDecl: <bool> result = palindromeRecursive(s)
+        PrintLine: "palindromeRecursive: ", (result ? "Yes" : "No")
+        Assign: result = palindromeIterative(s)
+        PrintLine: "palindromeIterative: ", (result ? "Yes" : "No")
+    EndForEach
+EndMain
+EndProgram

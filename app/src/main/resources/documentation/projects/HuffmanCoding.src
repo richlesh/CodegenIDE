@@ -1,0 +1,640 @@
+BeginComment:
+Huffman Coding File Compressor
+
+This program compresses a file with Huffman coding and decompresses files
+that it has compressed. Huffman coding is a lossless method that gives
+frequent byte values short bit codes and rare byte values long ones, so the
+total number of bits is smaller than the original 8 bits per byte.
+
+To compress, the program counts how many times each byte value occurs in the
+file. It then builds a binary tree: each distinct byte is a leaf, and the two
+subtrees with the smallest total frequency are repeatedly joined under a new
+internal node until one tree remains. The path from the root to a leaf gives
+that byte's code (left branch is bit 0, right branch is bit 1). The output
+file has this format:
+  1. The number of bytes in the original file, as a 32-bit number written
+     as two 16-bit values, high value first.
+  2. The tree (omitted when the original file is empty), written in
+     pre-order with 16 bits per node: the byte value for a leaf, or 65535
+     for an internal node.
+  3. The code of every input byte packed into bytes, most significant bit
+     first. The last byte is padded with zero bits.
+To decompress, the program reads the byte count and the tree, then walks the
+tree from the root using the bits of the compressed data, writing a byte each
+time a leaf is reached. It stops after writing the original number of bytes,
+so the padding bits are ignored. An empty file is stored as just the count 0.
+A file with only one distinct byte value would give a tree with a single
+leaf and a code of length 0, so that tree gets a dummy leaf as its right
+sibling and the byte value gets a 1-bit code. The example
+demonstrates classes and recursion (tree nodes), sorting, maps, tuples, bit
+manipulation, binary file I/O and exceptions. Files larger than 4 GB are
+not supported.
+
+Usage: HuffmanCoding <fromFilespec> <toFilespec> <C|D>
+  fromFilespec - path of the file to read
+  toFilespec - path of the file to create
+  C|D - the mode: C to compress or D to decompress
+Input: The file named by the first argument (any binary data for C, or a
+  file produced by C for D).
+Output: The compressed or decompressed file named by the second argument.
+  Error messages are printed on failure, for an unusable file or
+  for a mode other than C or D. The program exits with status 1 if the
+  argument count is wrong.
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseCmdArgs
+Pragma: UseUnicode
+Pragma: UseUtils
+
+BeginProgram: HuffmanCoding
+
+BeginComment:
+Writes the low 16 bits of an integer to a binary file, high byte first.
+
+Arguments:
+  i - the integer to store; only the low 16 bits are written (-1 is stored
+    as 65535)
+  ofh - the binary output file
+Throws: io_exception when the file cannot be written.
+EndComment
+BeginFunction: async void putInt(<int> i, <ofilehandleBinary> ofh) throws <io_exception>
+	Statement: putbyte((i >> 8) & 0xff, ofh)
+	Statement: putbyte(i & 0xff, ofh)
+EndFunction
+
+BeginComment:
+Reads a 16-bit unsigned integer from a binary file, high byte first.
+
+This is the inverse of putInt, so a stored -1 is read back as 65535.
+
+Arguments:
+  ifh - the binary input file
+Returns: The value read, from 0 to 65535.
+Throws: io_exception when the file cannot be read.
+EndComment
+BeginFunction: async <int> getInt(<ifilehandleBinary>? ifh) throws <io_exception>
+	ScalarDecl: <getbyte_t>? b
+	Statement: getbyteNoCheck(b, ifh!)
+	ScalarDecl: <int> i = Int(b!)
+	Assign: i <<= 8
+	Statement: getbyteNoCheck(b, ifh!)
+	Assign: i |= Int(b!)
+	Return: i
+EndFunction
+
+Comment: POD (plain old data) type to represent Huffman tree node.
+Comment: value of -1 is an internal node, otherwise leaf node.
+BeginClass: Node
+Public:
+	ScalarDecl: <int> value
+	ScalarDecl: <int> frequency
+	UserTypeDecl: ≤Node≥? left
+	UserTypeDecl: ≤Node≥? right
+Public:
+	BeginComment:
+Constructs a tree node with no children.
+
+Creates a node holding the given byte value and frequency. Both child links
+are set to NULL.
+
+Arguments:
+  v - the byte value for a leaf node, or -1 for an internal node
+  f - the number of times the value occurs (for an internal node, the
+    total of its children)
+	EndComment
+	BeginFunction: void __INIT(<int> v, <int> f)
+		Assign: value = v
+		Assign: frequency = f
+		Assign: left = NULL
+		Assign: right = NULL
+	EndFunction
+	
+	BeginComment:
+Writes this node's value to the file as a 16-bit number.
+
+Uses the object's value field. An internal node (value -1) is stored as
+65535. The children are not written.
+
+Arguments:
+  ofh - the binary output file
+Throws: io_exception when the file cannot be written.
+	EndComment
+	BeginFunction: async void write(<ofilehandleBinary> ofh) throws <io_exception>
+		Statement: putbyte((value >> 8) & 0xff, ofh)
+		Statement: putbyte(value & 0xff, ofh)
+	EndFunction
+EndClass
+
+MapDecl: static {<int>|<int>} frequencies
+ListDecl: static [≤Node≥] tree
+MapDecl: static {<codepoint_t>|«<int>|<int>»} huffmanCodes
+ScalarDecl: static <int> symbolCount = 0
+ScalarDecl: static <int> decodedCount = 0
+
+BeginComment:
+Sorts a list of nodes into descending order using bubble sort.
+
+Nodes are ordered by frequency, largest first, and nodes with equal
+frequency by value, largest first. The sort stops early when a pass makes
+no swaps. This puts the two nodes with the smallest frequency at the end of
+the list where they can be removed with pop.
+
+Arguments:
+  list - the list of nodes to sort; modified in place
+EndComment
+BeginFunction: void bubbleSortReverse(inout [≤Node≥] list)
+	BeginFor: <int> i in IRANGE(listsize(list) - 2, 0, -1)
+		ScalarDecl: <bool> hasSwap = false
+		BeginFor: <int> j in IRANGE(0, i)
+			BeginIf: list[j].frequency < list[j + 1].frequency || list[j].frequency == list[j + 1].frequency && list[j].value < list[j + 1].value
+				UserTypeDecl: final ≤Node≥ temp = list[j + 1]
+				Assign: list[j + 1] = list[j]
+				Assign: list[j] = temp
+				Assign: hasSwap = true
+			EndIf
+		EndFor
+		BeginIf: !hasSwap
+			Break:
+		EndIf
+	EndFor
+EndFunction
+
+#BeginFunction: void printFrequencies()
+#	Statement: global(tree)
+#	BeginForEach: auto x in tree
+#		PrintLine: x.value,":",x.frequency
+#	EndForEach
+#EndFunction
+
+#BeginFunction: <string> treeToString(≤Node≥ node)
+#	BeginIf: node.value == -1 || node.value == 65535
+#		ScalarDecl: final <string> left = treeToString(node.left!)
+#		ScalarDecl: final <string> right = treeToString(node.right!)
+#		Return: "(" &&& left &&& " " &&& right &&& ")"
+#	Else
+#		Return: string(node.value)
+#	EndIf
+#EndFunction
+
+BeginComment:
+Writes a Huffman tree to the file in pre-order.
+
+The function writes the node, and if it is an internal node (value -1)
+it then writes the left subtree and the right subtree by recursion.
+
+Arguments:
+  node - the root of the tree or subtree to write
+  ofh - the binary output file
+Throws: io_exception when the file cannot be written.
+EndComment
+BeginFunction: async void writeTree(≤Node≥ node, <ofilehandleBinary> ofh) throws <io_exception>
+	CanThrow: node.write(ofh)
+	BeginIf: node.value == -1
+		CanThrow: await writeTree(node.left!, ofh)
+		CanThrow: await writeTree(node.right!, ofh)
+	EndIf
+EndFunction
+
+BeginComment:
+Reads a Huffman tree written by writeTree.
+
+The function reads one 16-bit value and makes a node from it. If the value
+is 65535 the node is internal, and its left and right subtrees are read
+recursively. Frequencies are not stored, so all nodes get frequency 0.
+
+Arguments:
+  ifh - the binary input file, positioned at the start of the tree
+Returns: The root node of the tree that was read.
+Throws: io_exception when the file cannot be read.
+EndComment
+BeginFunction: async ≤Node≥ readTree(<ifilehandleBinary> ifh) throws <io_exception>
+	UserTypeDecl: ≤Node≥ node
+	CanThrow: node = new Node(await getInt(ifh), 0)
+	BeginIf: node.value == 65535
+		CanThrow: node.left = await readTree(ifh)
+		CanThrow: node.right = await readTree(ifh)
+	EndIf
+	Return: node
+EndFunction
+
+ScalarDecl: <int> partialByte = 0
+ScalarDecl: <int> partialBits = 0
+
+BeginComment:
+Adds one bit to the output, writing a byte when 8 bits have been collected.
+
+Uses and changes the global variables partialByte and partialBits, which
+hold the bits collected so far. The bit is shifted into the low end of
+partialByte, so bits are stored with the first bit in the highest position.
+
+Arguments:
+  b - the bit to write (true for 1, false for 0)
+  ofh - the binary output file
+Throws: io_exception when the file cannot be written.
+EndComment
+BeginFunction: void putBit(<bool> b, <ofilehandleBinary> ofh) throws <io_exception>
+	Statement: global(partialByte)
+	Statement: global(partialBits)
+	Assign: partialByte <<= 1
+	BeginIf: b
+		Assign: partialByte |= 1
+	EndIf
+	Assign: partialBits += 1
+	BeginIf: (partialBits == 8)
+		Statement: putbyte(partialByte, ofh)
+		Assign: partialByte = 0
+		Assign: partialBits = 0
+	EndIf
+EndFunction
+
+BeginComment:
+Writes the Huffman code of a byte value to the output, one bit at a time.
+
+Uses the global map huffmanCodes, which holds a pair (code bits, code
+length) for each byte value. The bits are written starting with the highest
+bit of the code. The byte value must have a code in the map.
+
+Arguments:
+  c - the byte value (0 to 255) to encode
+  ofh - the binary output file
+Throws: io_exception when the file cannot be written.
+EndComment
+BeginFunction: void putCode(<int> c, <ofilehandleBinary> ofh) throws <io_exception>
+	Statement: global(huffmanCodes)
+	Precondition: mapContains(huffmanCodes, c)
+	TupleDecl: final «<int>|<int>» code = huffmanCodes{c}!
+	ScalarDecl: <int> mask = 1 << (code«2» - 1)
+	BeginFor: auto i_ in XRANGE(0, code«2»)
+		ScalarDecl: final <bool> b = (code«1» & mask) != 0
+		CanThrow: putBit(b, ofh)
+		Assign: mask >>= 1
+	EndFor
+EndFunction
+
+BeginComment:
+Decodes bits from one more compressed byte and writes the decoded bytes.
+
+Uses and changes the global variables partialByte and partialBits, which
+hold bits that have been read but not yet decoded, and the global tree,
+symbolCount and decodedCount.
+The 8 bits of c are added to the pending bits. Then, repeatedly, the
+function starts at the root of the tree and follows the pending bits
+(0 for left, 1 for right, starting with the highest) until it reaches a
+leaf, writes the leaf's byte value, and removes the bits it used. If the
+pending bits run out before a leaf is reached, it returns and waits for
+more bits from the next call. Nothing more is written once decodedCount
+reaches symbolCount, so padding bits at the end of the data are ignored.
+
+Arguments:
+  c - the next byte (0 to 255) of the compressed data
+  ofh - the binary output file for the decompressed data
+Throws: io_exception when the file cannot be written.
+EndComment
+BeginFunction: void lookupCode(<int> c, <ofilehandleBinary> ofh) throws <io_exception>
+	Statement: global(partialByte)
+	Statement: global(partialBits)
+	Statement: global(tree)
+	Statement: global(symbolCount)
+	Statement: global(decodedCount)
+	Assign: partialByte <<= 8
+	Assign: partialByte |= Int(c)
+	Assign: partialBits += 8
+	BeginWhile: partialBits > 0 && decodedCount < symbolCount
+		ScalarDecl: <int> mask = 1 << (partialBits - 1)
+		UserTypeDecl: ≤Node≥ node = tree[0]
+		ScalarDecl: <int> outputPath = 0
+		ScalarDecl: <int> bitsUsed = 0
+		BeginWhile: node.value == 65535
+			BeginIf: mask == 0
+				Return:
+			EndIf
+			Assign: outputPath <<= 1
+			BeginIf: (partialByte & mask) == 0
+				Assign: node = node.left!
+			Else
+				Assign: node = node.right!
+				Assign: outputPath |= 1
+			EndIf
+			Assign: bitsUsed += 1
+			Assign: mask >>= 1
+		EndWhile
+		Statement: putbyte(node.value, ofh)
+		Assign: decodedCount += 1
+		Assign: partialBits -= bitsUsed
+		Assign: partialByte &= ~(outputPath << partialBits)
+	EndWhile
+EndFunction
+
+BeginComment:
+Builds the table of Huffman codes by walking the tree recursively.
+
+At each internal node the code so far is extended with a 0 bit going left
+and a 1 bit going right. When a leaf is reached its code is stored in the
+global map huffmanCodes under the leaf's byte value.
+
+Arguments:
+  node - the root of the tree or subtree to process
+  code - pair (bits, length) giving the code that leads to node; the
+    tree's root is called with (0, 0)
+EndComment
+BeginFunction: void constructHuffmanCodes(≤Node≥ node, «<int>|<int>» code)
+	Statement: global(huffmanCodes)
+	BeginIf: node.value == -1
+		TupleDecl: «<int>|<int>» newCode = tuple(code«1» << 1, code«2» + 1)
+		Statement: constructHuffmanCodes(node.left!, newCode)
+		Assign: newCode = tuple((code«1» << 1) | 1, code«2» + 1)
+		Statement: constructHuffmanCodes(node.right!, newCode)
+	Else
+		Assign: huffmanCodes{node.value} = code
+	EndIf
+EndFunction
+
+BeginComment:
+Builds the Huffman tree from the byte frequencies.
+
+Uses the global map frequencies and stores the result in the global list
+tree. First a leaf node is created for each byte value. Then, until only
+one node is left, the list is sorted with bubbleSortReverse, the two nodes
+with the smallest frequency are removed, and a new internal node with
+those two as children and the sum of their frequencies is added. Afterward
+tree[0] is the root of the Huffman tree. If there was only one distinct byte
+value, the root is given that leaf as its left child and a dummy leaf with
+the same value as its right child, so every code is at least 1 bit long.
+The function must not be called when frequencies is empty.
+EndComment
+BeginFunction: void buildTree()
+	Statement: global(frequencies)
+	Statement: global(tree)
+	BeginForEach: auto k in mapkeys(frequencies)
+		Statement: push(tree, new Node(k, frequencies{k}!))
+	EndForEach
+	ScalarDecl: <int> treeSize = listsize(tree)
+	BeginWhile: treeSize > 1
+		Statement: bubbleSortReverse(&tree)
+		UserTypeDecl: final ≤Node≥ newNode = new Node(-1, 0)
+		Assign: newNode.right = pop(tree)
+		Assign: newNode.left = pop(tree)
+		Assign: newNode.frequency = newNode.left!.frequency + newNode.right!.frequency
+		Statement: push(tree, newNode)
+		Assign: treeSize = listsize(tree)
+	EndWhile
+	BeginIf: listsize(tree) == 1 && tree[0].value != -1
+		Comment: Only one distinct byte value: add a dummy right sibling so the code is 1 bit long.
+		UserTypeDecl: final ≤Node≥ onlyLeaf = tree[0]
+		UserTypeDecl: final ≤Node≥ root = new Node(-1, onlyLeaf.frequency)
+		Assign: root.left = onlyLeaf
+		Assign: root.right = new Node(onlyLeaf.value, 0)
+		Assign: tree[0] = root
+	EndIf
+EndFunction
+
+BeginComment:
+Counts one occurrence of a byte value.
+
+Adds 1 to the count for the byte value in the global map frequencies
+(starting from 0 the first time the value is seen) and adds 1 to the global
+variable symbolCount.
+
+Arguments:
+  b - the byte value (0 to 255) that was read
+EndComment
+BeginFunction: void countByte(<int> b)
+	Statement: global(frequencies)
+	Statement: global(symbolCount)
+	ScalarDecl: <int> count = 0
+	BeginIf: mapContains(frequencies, b)
+		Assign: count = frequencies{b}!
+	EndIf
+	Assign: frequencies{b} = count + 1
+	Assign: symbolCount += 1
+EndFunction
+
+BeginComment:
+Counts how many times each byte value occurs in a file.
+
+Reads the whole file and stores the counts in the global map frequencies,
+where the key is the byte value (0 to 255) and the value is its count.
+Only byte values that occur are in the map. The total number of bytes read
+is stored in the global variable symbolCount.
+
+Arguments:
+  fromFilespec - path of the file to read
+Throws: io_exception when the file cannot be opened or closed.
+EndComment
+BeginFunction: async void computeFrequencies(<string> fromFilespec) throws <io_exception>
+BeginEval: language =~ m/cpp|java|js|py|swift/
+	ScalarDecl: Const <ifilehandleBinary>? ifh = openBinaryFileRead(fromFilespec)
+BeginEval: language =~ m/cpp|js|swift/
+	BeginIf: isBad(ifh)
+		Throw: <io_exception> : "Problem opening input file!"
+	EndIf
+EndEval
+ElseIfEval: language =~ m/pl/
+	ScalarDecl: <ifilehandle>? ifh
+	ScalarDecl: <bool> isGood = openBinaryFileRead(ifh, fromFilespec)
+	BeginIf: !isGood
+		Throw: <io_exception> : "Problem opening input file!"
+	EndIf
+EndEval
+	Statement: binmode(ifh)
+	ScalarDecl: <getbyte_t>? c
+###############################################################################
+# Python and Swift don't have assignment operators usually
+# used in this type of input loop so we have to assign separately.
+###############################################################################
+BeginEval: language =~ m/py|swift/
+	BeginFor: getbyte(c, ifh!); c != EOF; getbyte(c, ifh!)
+		Statement: countByte(Int(c!))
+	EndFor
+ElseEval
+	BeginWhile: getbyte(c, ifh)
+		Statement: countByte(c)
+	EndWhile
+EndEval
+	CanThrow: close(ifh!)
+EndFunction
+
+BeginComment:
+Writes the compressed form of a file.
+
+Uses the global variables tree and symbolCount and the code table built from it. The output
+file receives the byte count (two 16-bit values), the tree (see writeTree,
+omitted for an empty input file), then the Huffman code of every byte of the
+input file, and finally enough zero bits to fill the last byte. Both files are closed afterward.
+
+Arguments:
+  fromFilespec - path of the file to compress
+  toFilespec - path of the compressed file to create
+Throws: io_exception when either file cannot be opened or closed, or
+  the output cannot be written.
+EndComment
+BeginFunction: async void compressFile(<string> fromFilespec, <string> toFilespec) throws <io_exception>
+	Statement: global(tree)
+	Statement: global(symbolCount)
+BeginEval: language =~ m/cpp|java|js|py|swift/
+	Statement: createFile(toFilespec)
+	ScalarDecl: Const <ofilehandleBinary>? ofh = openBinaryFileWrite(toFilespec)
+BeginEval: language =~ m/cpp|js|swift/
+	BeginIf: isBad(ofh)
+		Throw: <io_exception> : "Problem opening output file!"
+	EndIf
+EndEval
+ElseIfEval: language =~ m/pl/
+	ScalarDecl: <ofilehandle>? ofh
+	ScalarDecl: <bool> isGood = openBinaryFileWrite(ofh, toFilespec)
+	BeginIf: !isGood
+		Throw: <io_exception> : "Problem opening output file!"
+	EndIf
+EndEval
+	Statement: binmode(ofh)
+	CanThrow: await putInt((symbolCount >> 16) & 0xffff, ofh!)
+	CanThrow: await putInt(symbolCount & 0xffff, ofh!)
+	BeginIf: symbolCount > 0
+		CanThrow: await writeTree(tree[0], ofh!)
+	EndIf
+#    PrintLine: treeToString(tree[0])
+
+BeginEval: language =~ m/cpp|java|js|py|swift/
+	ScalarDecl: Const <ifilehandleBinary>? ifh = openBinaryFileRead(fromFilespec)
+BeginEval: language =~ m/cpp|js|swift/
+	BeginIf: isBad(ifh)
+		Throw: <io_exception> : "Problem opening input file!"
+	EndIf
+EndEval
+ElseIfEval: language =~ m/pl/
+	ScalarDecl: <ifilehandle>? ifh
+	Assign: isGood = openBinaryFileRead(ifh, fromFilespec)
+	BeginIf: !isGood
+		Throw: <io_exception> : "Problem opening input file!"
+	EndIf
+EndEval
+	Statement: binmode(ifh)
+	ScalarDecl: <getbyte_t>? c
+###############################################################################
+# Python and Swift don't have assignment operators usually
+# used in this type of input loop so we have to assign separately.
+###############################################################################
+BeginEval: language =~ m/py|swift/
+	BeginFor: getbyte(c, ifh!); c != EOF; getbyte(c, ifh!)
+		CanThrow: putCode(Int(c!), ofh!)
+	EndFor
+ElseEval
+	BeginWhile: getbyte(c, ifh)
+		CanThrow: putCode(c, ofh)
+	EndWhile
+EndEval
+	BeginWhile: partialBits != 0
+		CanThrow: putBit(false, ofh!)
+	EndWhile
+	CanThrow: close(ofh!)
+	CanThrow: close(ifh!)
+EndFunction
+
+BeginComment:
+Restores the original file from a compressed file.
+
+Reads the byte count into the global variable symbolCount and the tree
+(if the count is not 0) into the global variable tree, and then passes each remaining byte to lookupCode, which
+decodes it and writes the original bytes. Both files are closed afterward.
+
+Arguments:
+  fromFilespec - path of the compressed file to read
+  toFilespec - path of the file to create with the original contents
+Throws: io_exception when either file cannot be opened, read, written or closed.
+EndComment
+BeginFunction: async void decompressFile(<string> fromFilespec, <string> toFilespec) throws <io_exception>
+	Statement: global(tree)
+	Statement: global(symbolCount)
+BeginEval: language =~ m/cpp|java|js|py|swift/
+	ScalarDecl: Const <ifilehandleBinary>? ifh = openBinaryFileRead(fromFilespec)
+BeginEval: language =~ m/cpp|js|swift/
+	BeginIf: isBad(ifh)
+		Throw: <io_exception> : "Problem opening input file!"
+	EndIf
+EndEval
+ElseIfEval: language =~ m/pl/
+	ScalarDecl: <ifilehandle>? ifh
+	ScalarDecl: <bool> isGood = openBinaryFileRead(ifh, fromFilespec)
+	BeginIf: !isGood
+		Throw: <io_exception> : "Problem opening input file!"
+	EndIf
+EndEval
+	Statement: binmode(ifh)
+
+BeginEval: language =~ m/cpp|java|js|py|swift/
+	Statement: createFile(toFilespec)
+	ScalarDecl: Const <ofilehandleBinary>? ofh = openBinaryFileWrite(toFilespec)
+BeginEval: language =~ m/cpp|js|swift/
+	BeginIf: isBad(ofh)
+		Throw: <io_exception> : "Problem opening output file!"
+	EndIf
+EndEval
+ElseIfEval: language =~ m/pl/
+	ScalarDecl: <ofilehandle>? ofh
+	Assign: isGood = openBinaryFileWrite(ofh, toFilespec)
+	BeginIf: !isGood
+		Throw: <io_exception> : "Problem opening output file!"
+	EndIf
+EndEval
+	Statement: binmode(ofh)
+
+	ScalarDecl: <int> countHigh = 0
+	ScalarDecl: <int> countLow = 0
+	CanThrow: countHigh = await getInt(ifh!)
+	CanThrow: countLow = await getInt(ifh!)
+	Assign: symbolCount = (countHigh << 16) | countLow
+	BeginIf: symbolCount > 0
+		Assign: tree = list(await try readTree(ifh!))
+	EndIf
+#	PrintLine: treeToString(tree[0])
+
+	ScalarDecl: <getbyte_t>? c
+###############################################################################
+# Python and Swift don't have assignment operators usually
+# used in this type of input loop so we have to assign separately.
+###############################################################################
+BeginEval: language =~ m/py|swift/
+	BeginFor: getbyte(c, ifh!); c != EOF; getbyte(c, ifh!)
+		CanThrow: lookupCode(Int(c!), ofh!)
+	EndFor
+ElseEval
+	BeginWhile: getbyte(c, ifh)
+		CanThrow: lookupCode(c, ofh)
+	EndWhile
+EndEval
+	CanThrow: close(ofh!)
+	CanThrow: close(ifh!)
+EndFunction
+
+BeginMain:
+	BeginIf: program_args_not_equal(3)
+		PrintLine: "Syntax: ", PROGRAM_NAME, " {fromFilespec} {toFilespec} {C|D}"
+		Statement: exit(1)
+	EndIf
+	ScalarDecl: <string> fromFilespec = program_arg(1)
+	ScalarDecl: <string> toFilespec = program_arg(2)
+	ScalarDecl: <string> mode = program_arg(3)
+	
+	BeginTry:
+		BeginIf: mode eq "C"
+			CanThrow: await computeFrequencies(fromFilespec)
+			BeginIf: symbolCount > 0
+				Statement: buildTree()
+				TupleDecl: final «<int>|<int>» startCode = tuple(0,0)
+				Statement: constructHuffmanCodes(tree[0], startCode)
+			EndIf
+			CanThrow: await compressFile(fromFilespec, toFilespec)
+		ElseIf: mode eq "D"
+			CanThrow: await decompressFile(fromFilespec, toFilespec)
+		Else
+			PrintLine: "Bad mode. Only C|D allowed."
+		EndIf
+	Catch: <io_exception> ex
+		PrintLine: "Error: ", exception_msg(ex)
+	Catch: ...
+		PrintLine: "Error: unexpected problem while processing the files."
+	EndTry
+EndMain
+EndProgram

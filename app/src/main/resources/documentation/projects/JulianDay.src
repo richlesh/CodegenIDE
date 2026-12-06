@@ -1,0 +1,69 @@
+BeginComment:
+Julian Day Number Calculator
+
+This program computes the Julian Day Number (JDN) of a date in the
+Gregorian calendar. The JDN is a count of days used by astronomers
+and programmers to make date arithmetic easy: the difference of two JDNs
+is the number of days between the dates.
+
+The function julianDayNumber applies an integer-arithmetic formula from
+Wikipedia (see the link in the function comment). The formula uses only
+integer multiplication and integer division (//) and no tables of month lengths. The
+function checks its inputs with preconditions and checks that the result
+is not negative with a postcondition. The main program reads the month,
+day and year from the command line, calls the function and prints the result.
+The example demonstrates functions, command line arguments, integer division, and
+assertions (preconditions and postconditions). Negative years are used for BCE
+dates (year -4713 is 4714 BCE).
+
+Usage: JulianDay <month> <day> <year>
+  month - month number, 1 to 12
+  day   - day of the month, 1 to 31 (not checked against the month)
+  year  - year, -4713 or later
+Input: None (uses command line arguments). Arguments that are not integers
+are read as 0, which then fail the preconditions.
+Output: One line such as "1/1/2000 = 2451545 Julian". If the number of arguments is
+not 3 the program prints a syntax message and exits with status 1.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+BeginProgram: JulianDay
+
+BeginComment:
+Computes the Julian Day Number, the number of days since November 24, -4713
+(4714 BCE) in the proleptic Gregorian calendar.
+Source: https://en.wikipedia.org/wiki/Julian_day#Converting_Gregorian_calendar_date_to_Julian_Day_Number
+
+Arguments:
+  M - month, 1 to 12 (precondition)
+  D - day of the month, 1 to 31 (precondition; not checked against the month)
+  Y - year, -4713 or later (precondition); negative years are BCE
+Returns: The Julian Day Number as an int (postcondition: it is not negative).
+EndComment
+BeginFunction: <int> julianDayNumber(<int> M, <int> D, <int> Y)
+	Precondition: M >= 1 && M <= 12
+	Precondition: D >= 1 && D <= 31
+	Precondition: Y >= -4713
+	ScalarDecl: final <int> jdn = (1461*(Y + 4800+(M - 14)//12))//4+(367*(M - 2 - 12*((M - 14)//12)))//12 - (3*((Y + 4900 + (M - 14)//12)//100))//4 + D - 32075
+	Postcondition: jdn >= 0
+	Return: jdn
+EndFunction
+
+BeginMain:
+	ScalarDecl: <int> month = 0
+	ScalarDecl: <int> day = 0
+	ScalarDecl: <int> year = 0
+	BeginIf: program_args_equal(3)
+		Assign: month = stoi_w_default(program_arg(1), 0)
+		Assign: day = stoi_w_default(program_arg(2), 0)
+		Assign: year = stoi_w_default(program_arg(3), 0)
+	Else:
+		PrintLine: format("Syntax: {0:s} month day year", PROGRAM_NAME)
+		Statement: exit(1)
+	EndIf
+	
+	ScalarDecl: <int> jdn = julianDayNumber(month, day, year)
+	PrintLine: format("{0:d}/{1:d}/{2:d} = {3:d} Julian", month, day, year, jdn)
+EndMain
+EndProgram

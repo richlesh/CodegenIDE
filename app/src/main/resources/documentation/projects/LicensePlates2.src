@@ -1,0 +1,94 @@
+BeginComment:
+License Plate Generator (Recursive Pattern)
+
+This program prints every license plate that matches a pattern given on the
+command line and then the number of plates.
+
+In the pattern a letter stands for any letter from "ABCDEFGHJKLMNPQRTUVWXYZ"
+(I, O and S are not used), a digit stands for any digit from 0 to 9, and any
+other character, such as a dash or space, stands for itself. For example the
+pattern "AB-12" prints 23 * 23 * 10 * 10 = 52,900 plates. The recursive
+function expandPattern looks at the first character of the pattern, finds
+its set of choices, and for each choice appends it to the prefix built so far
+and recurses on the rest of the pattern. When the pattern is used up, the
+completed plate is printed and counted. A pattern character that is a letter
+not in the allowed list (I, O or S) is treated as a literal. The example
+demonstrates recursion, string functions, a global counter and command line
+arguments.
+
+Usage: LicensePlates2 <pattern>
+  pattern - characters describing the plate, for example "ABC 123"
+Output: One line per matching plate, then "Total: " and the count. If the
+  argument count is wrong, a syntax message is printed and the program
+  exits with status 1.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+BeginProgram: LicensePlates2
+
+ScalarDecl: final <string> letters = "ABCDEFGHJKLMNPQRTUVWXYZ"
+ScalarDecl: final <string> digits = "0123456789"
+ScalarDecl: <long> plateCount = 0
+
+BeginComment:
+Finds the set of characters that one pattern character can stand for.
+
+Arguments:
+  which - a one-character string taken from the pattern
+Returns: The string of all allowed letters if which is one of them, the
+  string of all digits if which is a digit, or which itself otherwise.
+EndComment
+BeginFunction: <string> getChoices(<string> which)
+	BeginIf: find(letters, which) != STRING_NOT_FOUND
+		Return: letters
+	ElseIf: find(digits, which) != STRING_NOT_FOUND
+		Return: digits
+	Else
+		Return: which
+	EndIf
+EndFunction
+
+BeginComment:
+Prints every plate that matches a pattern, building it one character at a time.
+
+Each call handles the first character of pattern, trying each possible
+choice in turn. If that was the last character the finished plate is printed
+and the global plateCount is increased; otherwise the function calls itself
+with the extended prefix and the rest of the pattern.
+
+Arguments:
+  prefix - the part of the plate chosen so far (empty on the first call)
+  pattern - the characters still to be expanded
+EndComment
+BeginFunction: void expandPattern(<string> prefix, <string> pattern)
+BeginEval: language =~ m/py/
+	Statement: global(plateCount)
+EndEval
+	ScalarDecl: final <string> choices = getChoices(substr(pattern, 0, 1))
+	ScalarDecl: final <string> remainingPattern = right_tail(pattern, 1)
+	ScalarDecl: final <bool> isLast = isempty(remainingPattern)
+	BeginForEach: auto c in choices
+		ScalarDecl: final <string> newPrefix = prefix &&& c
+		BeginIf: isLast
+			PrintLine: newPrefix
+			Assign: plateCount += 1
+		Else
+			Statement: expandPattern(newPrefix, remainingPattern)
+		EndIf
+	EndForEach
+EndFunction
+
+BeginMain:
+	ScalarDecl: <string> pattern = "ABC 123"
+	BeginIf: program_args_equal(1)
+		Assign: pattern = program_arg(1)
+	Else:
+		PrintLine: format("Syntax: {0:s} pattern", PROGRAM_NAME)
+		Statement: exit(1)
+	EndIf
+	
+	Statement: expandPattern("", pattern)
+	PrintLine: "Total: ", plateCount
+EndMain
+EndProgram

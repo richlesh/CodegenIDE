@@ -1,0 +1,30 @@
+BeginComment:
+Hexadecimal Literals
+
+This program shows that integer constants can be written in hexadecimal
+(base 16) by starting them with 0x.
+
+Each literal is printed with PrintLine, which shows the value in decimal.
+Hexadecimal uses the digits 0 to 9 and a to f (10 to 15), and each position is worth
+16 times the one to its right, so 0x146 is 1 * 256 + 4 * 16 + 6 = 326.
+A negative sign can be placed before the literal.
+
+Usage: HexadecimalLiterals
+Output: The values 0, 8, 15, 326, 43981, 439041101 and -326 on separate
+lines.
+
+Copyright © 2016 Richard Lesh.  All rights reserved.
+EndComment
+
+BeginProgram: HexadecimalLiterals
+
+BeginMain:
+	PrintLine: 0x0
+	PrintLine: 0x8
+	PrintLine: 0xf
+	PrintLine: 0x146
+	PrintLine: 0xabcd
+	PrintLine: 0x1a2b3c4d
+	PrintLine: -0x146
+EndMain
+EndProgram

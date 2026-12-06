@@ -1,0 +1,74 @@
+BeginComment:
+Alouette Lyrics
+
+This program prints the lyrics of the French children's song Alouette,
+in which a lark is plucked one body part at a time.
+
+See: https://en.wikipedia.org/wiki/Alouette_(song)
+
+The body parts are stored in a list. Each verse names one part, repeats
+the line twice, and then counts back through all the earlier parts,
+ending with the first one. A shared refrain is printed before the first
+verse and after every verse. The program demonstrates lists, functions,
+parameters, loops (including a loop that counts down) and Unicode text.
+
+Usage: AlouetteLyrics
+Output: The refrain, followed by eight verses, each ending with the
+refrain.
+
+Copyright © 2016 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: AlouetteLyrics
+
+ListDecl: const [<string>] phrases := 
+	"la tête",
+	"le bec",
+	"les yeux",
+	"le cou",
+	"les ailes",
+	"les pattes",
+	"la queue",
+	"le dos"
+EndListDecl
+
+BeginComment:
+Prints the two-line refrain of the song followed by a blank line.
+EndComment
+BeginFunction: void print_refrain()
+	PrintLine: "Alouette, gentille alouette,"
+	PrintLine: "Alouette, je te plumerai."
+	PrintLine:
+EndFunction
+
+BeginComment:
+Prints one verse of the song. The verse sings the body part
+phrases[num - 1] twice, then lists that part and every earlier part
+in the list in reverse order, each as "Et ...! Et ...!". It ends with
+the lines "Alouette! Alouette!" and "A-a-a-ah" and then prints the refrain.
+
+Arguments:
+  num - verse number from 1 to the number of body parts (8); selects the
+        body part in the list at position num - 1
+EndComment
+BeginFunction: void print_verse(<int> num)
+	PrintLine: "Je te plumerai ", phrases[num - 1], "."
+	PrintLine: "Je te plumerai ", phrases[num - 1], "."
+	BeginFor: <int> i in IRANGE(num - 1, 0, -1)
+		PrintLine: "Et ", phrases[i], "! Et ", phrases[i], "!"
+	EndFor
+	PrintLine: "Alouette! Alouette!"
+	PrintLine: "A-a-a-ah"
+	Expression: print_refrain()
+EndFunction
+
+BeginMain:
+	Statement: print_refrain()
+	BeginFor: <int> i in IRANGE(1, listsize(phrases))
+		Statement: print_verse(i)
+	EndFor
+EndMain
+
+EndProgram

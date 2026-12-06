@@ -1,0 +1,182 @@
+BeginComment:
+Temperature Class
+
+This program demonstrates a Temperature class that stores a temperature and
+reads or sets it in any of four scales: Celsius, Kelvin, Fahrenheit or Rankine.
+
+The class keeps one private value, the temperature in Celsius. Each getter
+converts from Celsius, and each setter converts to Celsius, passing through
+the other scales as needed: Kelvin = Celsius + 273.15, Rankine = Kelvin * 1.8
+and Fahrenheit = Rankine - 459.67. Each setter checks the value in the
+scale it is given, so absolute zero (-273.15 C, 0 K, -459.67 F, 0 R) is accepted
+exactly and anything below it is rejected with a message and exit(1). Checking
+in the given scale avoids round-off from the conversions. A new Temperature starts at absolute zero. The main program
+creates an object, prints it in all four scales, then sets it using Celsius
+100, Fahrenheit -40, Kelvin 373.15 and Rankine 671.67 and prints it after each
+change. The example demonstrates classes, constructors, private data,
+getters and setters, class constants (static final) and validating input.
+
+Input: None
+Output: Five groups of four lines giving Celsius, Kelvin, Fahrenheit and
+Rankine.
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+
+BeginProgram: TemperatureClass
+
+BeginClass: Temperature
+Private:
+Comment: Internal representation for Temperature is in Celsius
+	ScalarDecl: <double> temperatureInCelsius = 0.0
+	ScalarDecl: static final <double> CELSIUS_TO_KELVIN = 273.15
+	ScalarDecl: static final <double> FAHRENHEIT_TO_RANKINE = 459.67
+	ScalarDecl: static final <double> KELVIN_TO_RANKINE = 1.8
+
+Public:
+	BeginComment:
+Constructor. Creates a Temperature set to absolute zero (-273.15 degrees Celsius).
+	EndComment
+	BeginFunction: void __INIT()
+		Assign: temperatureInCelsius = -CELSIUS_TO_KELVIN
+	EndFunction
+
+	BeginComment:
+Gets the temperature in degrees Celsius.
+
+Returns: The stored temperature in Celsius.
+	EndComment
+	BeginFunction: <double> getCelsius()
+		Return: temperatureInCelsius
+	EndFunction
+
+	BeginComment:
+Sets the temperature from a value in degrees Celsius. This method changes the
+object's stored temperature and is the only method that does.
+
+Arguments:
+  temperatureInCelsius - the new temperature in Celsius; it must be at least
+    absolute zero (-273.15), otherwise a message is printed and the program exits
+	EndComment
+	BeginFunction: void setCelsius(<double> temperatureInCelsius)
+		BeginIf: temperatureInCelsius < -CELSIUS_TO_KELVIN
+			PrintLine: "Temperature below absolute zero: ", temperatureInCelsius, " Celsius"
+			Statement: exit(1)
+		EndIf
+		Assign: this.temperatureInCelsius = temperatureInCelsius
+	EndFunction
+
+	BeginComment:
+Gets the temperature in Kelvin.
+
+Returns: Celsius plus 273.15.
+	EndComment
+	BeginFunction: <double> getKelvin()
+		Return: getCelsius() + CELSIUS_TO_KELVIN
+	EndFunction
+
+	BeginComment:
+Sets the temperature from a value in Kelvin by converting it to Celsius.
+The temperature must be at least absolute zero, so k must be 0 or more;
+otherwise a message is printed and the program exits.
+
+Arguments:
+  k - the new temperature in Kelvin
+	EndComment
+	BeginFunction: void setKelvin(<double> k)
+		BeginIf: k < 0.0
+			PrintLine: "Temperature below absolute zero: ", k, " Kelvin"
+			Statement: exit(1)
+		EndIf
+		Statement: setCelsius(k - Temperature::CELSIUS_TO_KELVIN)
+	EndFunction
+
+	BeginComment:
+Gets the temperature in degrees Rankine.
+
+Returns: Kelvin times 1.8.
+	EndComment
+	BeginFunction: <double> getRankine()
+		Return: this.getKelvin() * Temperature::KELVIN_TO_RANKINE
+	EndFunction
+
+	BeginComment:
+Sets the temperature from a value in degrees Rankine by converting it to Kelvin.
+The temperature must be at least absolute zero, so r must be 0 or more;
+otherwise a message is printed and the program exits.
+
+Arguments:
+  r - the new temperature in Rankine
+	EndComment
+	BeginFunction: void setRankine(<double> r)
+		BeginIf: r < 0.0
+			PrintLine: "Temperature below absolute zero: ", r, " Rankine"
+			Statement: exit(1)
+		EndIf
+		Statement: setKelvin(r / KELVIN_TO_RANKINE)
+	EndFunction
+
+	BeginComment:
+Gets the temperature in degrees Fahrenheit.
+
+Returns: Rankine minus 459.67.
+	EndComment
+	BeginFunction: <double> getFahrenheit()
+		Return: this.getRankine() - FAHRENHEIT_TO_RANKINE
+	EndFunction
+
+	BeginComment:
+Sets the temperature from a value in degrees Fahrenheit by converting it to Rankine.
+The temperature must be at least absolute zero, so f must be -459.67 or more;
+otherwise a message is printed and the program exits.
+
+Arguments:
+  f - the new temperature in Fahrenheit
+	EndComment
+	BeginFunction: void setFahrenheit(<double> f)
+		BeginIf: f < -FAHRENHEIT_TO_RANKINE
+			PrintLine: "Temperature below absolute zero: ", f, " Fahrenheit"
+			Statement: exit(1)
+		EndIf
+		Statement: setRankine(f + Temperature::FAHRENHEIT_TO_RANKINE)
+	EndFunction
+EndClass
+
+BeginMain:
+	UserTypeDecl: ≤Temperature≥ t = new Temperature()
+	PrintLine: format("Celsius: {0:.2f}", t.getCelsius())
+	PrintLine: format("Kelvin: {0:.2f}", t.getKelvin())
+	PrintLine: format("Fahrenheit: {0:.2f}", t.getFahrenheit())
+	PrintLine: format("Rankine: {0:.2f}", t.getRankine())
+	PrintLine:
+
+	Statement: t.setCelsius(100.)
+	PrintLine: format("Celsius: {0:.2f}", t.getCelsius())
+	PrintLine: format("Kelvin: {0:.2f}", t.getKelvin())
+	PrintLine: format("Fahrenheit: {0:.2f}", t.getFahrenheit())
+	PrintLine: format("Rankine: {0:.2f}", t.getRankine())
+	PrintLine:
+
+	Statement: t.setFahrenheit(-40.)
+	PrintLine: format("Celsius: {0:.2f}", t.getCelsius())
+	PrintLine: format("Kelvin: {0:.2f}", t.getKelvin())
+	PrintLine: format("Fahrenheit: {0:.2f}", t.getFahrenheit())
+	PrintLine: format("Rankine: {0:.2f}", t.getRankine())
+	PrintLine:
+
+	Statement: t.setKelvin(373.15)
+	PrintLine: format("Celsius: {0:.2f}", t.getCelsius())
+	PrintLine: format("Kelvin: {0:.2f}", t.getKelvin())
+	PrintLine: format("Fahrenheit: {0:.2f}", t.getFahrenheit())
+	PrintLine: format("Rankine: {0:.2f}", t.getRankine())
+	PrintLine:
+
+	Statement: t.setRankine(671.67)
+	PrintLine: format("Celsius: {0:.2f}", t.getCelsius())
+	PrintLine: format("Kelvin: {0:.2f}", t.getKelvin())
+	PrintLine: format("Fahrenheit: {0:.2f}", t.getFahrenheit())
+	PrintLine: format("Rankine: {0:.2f}", t.getRankine())
+	PrintLine:
+EndMain
+EndProgram

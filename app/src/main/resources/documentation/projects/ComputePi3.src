@@ -1,0 +1,32 @@
+BeginComment:
+Computing Pi
+
+Demonstrates a function that computes the value of pi and compares it with the library's built-in value.
+
+Since the cosine of pi/2 is 0, the arc cosine of 0 is pi/2, and so twice acos(0.0) is pi. The function calcpi returns this value. The program prints it with 15 digits after the decimal point and then prints the absolute difference from the library constant pi() in scientific notation with 10 digits. It demonstrates functions with return values, constants, math library functions and formatted output.
+
+Usage: ComputePi3
+Output: The line "PI: " followed by the computed value, and the line "abs(PI - π): " followed by the (very small) difference.
+
+Copyright © 2017 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: ComputePi3
+
+BeginComment:
+Computes pi as twice the arc cosine of 0.
+
+Returns: the value of pi as a double
+EndComment
+BeginFunction: <double> calcpi()
+	Return: 2.0 * acos(0.0)
+EndFunction
+
+BeginMain:
+	ScalarDecl: const <double> PI = calcpi()
+	PrintLine: format("PI: {0:.15f}", PI)
+	PrintLine: format("abs(PI - π): {0:.10e}", fabs(PI - pi()))
+EndMain
+EndProgram

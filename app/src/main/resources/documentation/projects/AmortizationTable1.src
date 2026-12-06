@@ -1,0 +1,54 @@
+BeginComment:
+Loan Amortization Table
+
+This program prints a month-by-month amortization table for a fixed-rate
+loan, showing how each payment is split between interest and principal.
+
+The monthly interest rate is the annual rate divided by 12 and the number of
+payments is the term in years times 12. The constant monthly payment is
+computed from the standard annuity formula:
+  payment = rate * amount / (1 - (1 + rate) ** -periods)
+Each month the interest is the current balance times the monthly rate, the
+principal paid is the payment minus the interest, and the balance is reduced
+by the principal. The example demonstrates command line arguments, constants,
+a counted for loop, and formatted output with tab-separated columns.
+If an argument cannot be parsed as a number, a default is used instead
+(amount 0, rate 0.05, term 30 years).
+
+Usage: AmortizationTable1 <loan_amount> <rate_per_annum> <term_in_years>
+  loan_amount - amount borrowed, in currency units (for example 200000)
+  rate_per_annum - annual interest rate as a decimal fraction (0.05 means 5%)
+  term_in_years - length of the loan in years (whole number)
+Output: A header line, a line showing the starting balance, and then one
+  tab-separated line per month with the month number, payment, principal,
+  interest and remaining balance. If the argument count is wrong, a syntax
+  message is printed and the program exits with status 1.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUtils
+
+BeginProgram: AmortizationTable1
+
+BeginMain:
+	BeginIf: program_args_not_equal(3)
+		PrintLine: format("Syntax: {0:s} loan_amount rate_per_annum term_in_years", PROGRAM_NAME)
+		Statement: exit(1)
+	EndIf
+
+	ScalarDecl: <double> balance = stod_w_default(program_arg(1), 0.0)
+	ScalarDecl: const <double> interestRate = stod_w_default(program_arg(2), 0.05) / 12.0
+	ScalarDecl: const <int> periods = stoi_w_default(program_arg(3), 30) * 12
+	ScalarDecl: const <double> payment = interestRate * balance / (1.0 - pow(1.0 + interestRate, -periods))
+
+	PrintLine: "Month\tPayment\tPrincipal\tInterest\tBalance"
+	PrintLine: format("0\t\t\t\t{0:.2f}", balance)
+	BeginFor: <int> i in XRANGE(0, periods)
+		ScalarDecl: const <double> interest = balance * interestRate
+		ScalarDecl: const <double> principal = payment - interest
+		Assign: balance -= principal
+		PrintLine: format("{0:d}\t{1:.2f}\t{2:.2f}\t{3:.2f}\t{4:.2f}", i + 1, payment, principal, interest, balance)
+	EndFor
+EndMain
+EndProgram

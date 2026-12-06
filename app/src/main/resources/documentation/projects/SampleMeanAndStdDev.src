@@ -1,0 +1,53 @@
+BeginComment:
+Sample Mean and Standard Deviation
+
+This program generates a number of random values between 0 and 1 and prints
+their mean (average) and standard deviation.
+
+The sample size is given on the command line (10 if it is not a valid
+integer). A loop stores that many random numbers in a list while adding them to a
+total. The mean is the total divided by the sample size. The variance is the
+average of the squared differences of each sample from the mean (it is divided by the
+sample size, not by one less), and the standard deviation is its square root.
+For uniform random numbers the mean is near 0.5 and the standard deviation is
+near 0.2887. The example demonstrates command line arguments, lists, loops,
+math functions and formatted output.
+
+Usage: SampleMeanAndStdDev <sample_size>
+  sample_size - number of random values to generate (should be positive)
+Input: None (uses command line arguments).
+Output: Two lines, "Sample mean: x" and "Sample std. dev.: x", each with 6
+decimal places. If the number of arguments is not 1 the program prints a syntax
+message and exits with status 1.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+BeginProgram: SampleMeanAndStdDev
+
+BeginMain:
+	BeginIf: program_args_not_equal(1)
+		PrintLine: "Syntax: ", PROGRAM_NAME, " sample_size"
+		Statement: exit(1)
+	EndIf
+	ScalarDecl: <int> sampleSize = stoi_w_default(program_arg(1), 10)
+
+	ListDecl: [<double>] samples
+	ScalarDecl: <double> sum = 0.0
+BeginEval: language =~ m/cpp/
+	Statement: srand()
+EndEval
+	BeginFor: <int> i in XRANGE(0, sampleSize)
+		Statement: push(samples, random())
+		Assign: sum += samples[i]
+	EndFor
+	ScalarDecl: <double> mean = sum / Double(sampleSize)
+	ScalarDecl: <double> variance = 0.0
+	BeginFor: <int> i in XRANGE(0, sampleSize)
+		Assign: variance += pow(samples[i] - mean, 2.0)
+	EndFor
+	Assign: variance /= Double(sampleSize)
+	PrintLine: format("Sample mean: {0:.6f}", mean)
+	PrintLine: format("Sample std. dev.: {0:.6f}", sqrt(variance))
+EndMain
+EndProgram

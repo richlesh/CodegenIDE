@@ -1,0 +1,27 @@
+BeginComment:
+Light-Year Distance
+
+This program computes the distance in meters that light travels in one
+light-year.
+
+The distance is the speed of light (299,792,458 meters per second) times
+the number of seconds in a year, which the program calculates as
+60 * 60 * 24 * 365.25 (seconds per minute, minutes per hour, hours per day
+and days per Julian year). The result is about 9.46e15 meters. The program
+demonstrates a constant, floating-point arithmetic and printing a calculated
+value.
+
+Usage: LightYearDistance
+Output: A line "Light-Year: " followed by the distance and " m". The
+number format depends on the language.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+BeginProgram: LightYearDistance
+
+ScalarDecl: final <double> speedOfLight = 299,792,458.
+BeginMain:
+	PrintLine: "Light-Year: ", speedOfLight * 60. * 60. * 24. * 365.25, " m"
+EndMain
+EndProgram

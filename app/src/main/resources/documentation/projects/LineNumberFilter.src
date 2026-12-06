@@ -1,0 +1,48 @@
+BeginComment:
+Line Number Filter
+
+This program copies standard input to standard output, putting a line
+number in front of each line.
+
+It reads the input line by line. For each line it removes trailing
+whitespace, prints the line number in a field 5 characters wide followed by
+a colon and a space and then the line, and then adds one to the counter. It
+demonstrates a filter program, reading until end of input and formatted
+output. Python and Swift use a for loop for the input because they cannot
+assign a value inside a loop condition.
+
+Usage: LineNumberFilter < input.txt
+Input: Lines of text.
+Output: Each input line preceded by its number, starting at 1, in the form
+"    1: text".
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+Pragma: UseUtils
+
+BeginProgram: LineNumberFilter
+
+BeginMain:
+	ScalarDecl: <string>? line
+###############################################################################
+# Python and Swift don't have assignment operators usually
+# used in this type of input loop so we have to assign separately.
+###############################################################################
+	ScalarDecl: <int> lineNumber = 1
+BeginEval: language =~ m/py|swift/
+	BeginFor: getline(line); line != EOF; getline(line)
+		Assign: line = rtrim(line!)
+		PrintLine: format("{0:5d}: {1:s}", lineNumber, line!)
+		Assign: lineNumber += 1
+	EndFor
+ElseEval:
+	BeginWhile: getline(line)
+		Assign: line = rtrim(line!)
+		PrintLine: format("{0:5d}: {1:s}", lineNumber, line!)
+		Assign: lineNumber += 1
+	EndWhile
+EndEval
+EndMain
+EndProgram

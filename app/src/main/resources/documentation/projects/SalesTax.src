@@ -1,0 +1,30 @@
+BeginComment:
+Sales Tax Calculator
+
+Computes the sales tax and total amount due on a purchase of $125.00 at
+a sales tax rate of 8%.
+
+The tax is the sales amount times the rate, and the total is the sales amount
+plus the tax. Demonstrates named constants, arithmetic with floating point
+numbers and formatted output with two decimal places.
+
+Output: Three lines giving the sales amount, the sales tax and the total
+  amount in dollars.
+
+Copyright © 2016 Richard Lesh.  All rights reserved.
+EndComment
+
+BeginProgram: SalesTax
+
+ScalarDecl: final <double> TAX_RATE = 0.08
+
+BeginMain:
+	ScalarDecl: final <double> salesAmount = 125.
+	ScalarDecl: final <double> salesTax = salesAmount * TAX_RATE
+	ScalarDecl: final <double> total = salesAmount + salesTax
+	
+	PrintLine: format("Sales Amount: ${0:.2f}", salesAmount)
+	PrintLine: format("Sales Tax: ${0:.2f}", salesTax)
+	PrintLine: format("Total Amount: ${0:.2f}", total)
+EndMain
+EndProgram

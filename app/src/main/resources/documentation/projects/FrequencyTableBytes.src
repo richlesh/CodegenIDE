@@ -1,0 +1,60 @@
+BeginComment:
+Byte Frequency Table
+
+Reads all bytes from standard input and prints how many times each byte
+value (0-255) occurred and what fraction of the input it represents.
+
+A list of 256 counters is created, one for each possible byte value. Each
+input byte is used as an index into the list and its counter is
+incremented. After the end of input a table is printed for every byte
+value that occurred at least once. Demonstrates binary input, lists used
+as counting tables, loops and formatted output.
+
+Input: Any bytes from standard input.
+Output: A tab-delimited table with columns Dec (byte value), Hex (two
+  digit hexadecimal), Count and Freq (count divided by total bytes, with
+  four decimal places).
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+Pragma: UseUtils
+
+BeginProgram: FrequencyTableBytes
+
+BeginMain:
+	ScalarDecl: <int> totalCount = 0
+	ListDecl: [<int>] countTable[256]
+
+	BeginFor: auto x in IRANGE(0,255)
+		Assign: countTable[x] = 0
+	EndFor
+
+	Statement: binmode(STDIN)
+	ScalarDecl: <getbyte_t>? c
+###############################################################################
+# Python and Swift don't have assignment operators usually
+# used in this type of input loop so we have to assign separately.
+###############################################################################
+BeginEval: language =~ m/py|swift/
+	BeginFor: getbyte(c); c != EOF; getbyte(c)
+		Assign: countTable[Int(c!)] += 1
+		Assign: totalCount += 1
+	EndFor
+ElseEval
+	BeginWhile: getbyte(c)
+		Assign: countTable[c] = countTable[c] + 1
+		Assign: totalCount += 1
+	EndWhile
+EndEval
+
+	PrintLine: "Dec\tHex\tCount\tFreq"
+	BeginFor: auto x in IRANGE(0,255)
+		BeginIf: countTable[x] > 0
+			ScalarDecl: final <double> freq = double(countTable[x]) / double(totalCount)
+			PrintLine: format("{0:d}\t{0:02x}\t{1:d}\t{2:.4f}", x, countTable[x], freq)
+		EndIf
+	EndFor
+EndMain
+EndProgram

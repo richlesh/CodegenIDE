@@ -1,0 +1,71 @@
+BeginComment:
+Loan Amortization Table
+
+Prints a month-by-month amortization schedule for a fixed-rate loan, showing
+how each monthly payment is split between interest and repayment of the
+loan balance.
+
+The loan amount, annual interest rate and term are read from the command
+line. The annual rate is divided by 12 to get a monthly rate, and the term
+in years is multiplied by 12 to get the number of monthly payments. All
+money is held in whole cents in a long integer (the loan amount in whole
+currency units is multiplied by 100) to avoid accumulating floating point
+error. The level monthly payment comes from the standard annuity formula
+payment = r * balance / (1 - (1 + r)^-n), where r is the monthly rate and n
+is the number of payments, rounded to the nearest cent. In each month the
+interest is the current balance times r (rounded to a cent), the rest of the
+payment reduces the balance, and the final payment is adjusted so the
+balance ends at exactly zero. Demonstrates command line arguments, default
+values for bad input, integer versus floating point arithmetic, for loops
+and formatted output.
+
+Usage: AmortizationTable2 <loan_amount> <rate_per_annum> <term_in_years>
+  loan_amount - amount borrowed in whole currency units (for example 200000)
+  rate_per_annum - annual interest rate as a decimal fraction (0.05 is 5%)
+  term_in_years - length of the loan in years
+Output: A tab-delimited table with columns Month, Payment, Principal,
+  Interest and Balance, one row per month. Month 0 shows only the starting
+  balance. Exits with status 1 and a syntax message if the argument count
+  is wrong. Unparsable arguments default to a loan amount of 0, a rate
+  of 0.05 and a term of 30 years.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUtils
+
+BeginProgram: AmortizationTable2
+
+BeginMain:
+	BeginIf: program_args_not_equal(3)
+		PrintLine: format("Syntax: {0:s} loan_amount rate_per_annum term_in_years", PROGRAM_NAME)
+		Statement: exit(1)
+	EndIf
+
+	ScalarDecl: <long> balance = stol_w_default(program_arg(1), 0) * 100
+	ScalarDecl: <double> interestRate = stod_w_default(program_arg(2), 0.05)
+	Assign: interestRate /= 12.0
+	ScalarDecl: <int> periods = stoi_w_default(program_arg(3), 30)
+	Assign: periods *= 12
+BeginEval: language eq "swift"
+	ScalarDecl: const <double> divisor = 1.0 - pow(1.0 + interestRate, -periods)
+	ScalarDecl: <long> payment = long(interestRate * Double(balance) / divisor + 0.5)
+ElseEval:
+	ScalarDecl: <long> payment = long(interestRate * balance / (1.0 - pow(1.0 + interestRate, -periods)) + 0.5)
+EndEval
+
+	PrintLine: "Month\tPayment\tPrincipal\tInterest\tBalance"
+	PrintLine: format("0\t\t\t\t{0:.2f}", Double(balance) / 100.0)
+	BeginFor: <int> i in XRANGE(0, periods)
+		ScalarDecl: const <long> interest = long(Double(balance) * interestRate + 0.5)
+		ScalarDecl: <long> principal = payment - interest
+		Assign: balance -= principal
+		BeginIf: i == periods - 1
+			Assign: payment += balance
+			Assign: principal += balance
+			Assign: balance = 0
+		EndIf
+		PrintLine: format("{0:d}\t{1:.2f}\t{2:.2f}\t{3:.2f}\t{4:.2f}", i + 1, Double(payment) / 100.0, Double(principal) / 100.0, Double(interest) / 100.0, Double(balance) / 100.0)
+	EndFor
+EndMain
+EndProgram

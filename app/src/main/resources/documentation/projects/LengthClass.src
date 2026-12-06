@@ -1,0 +1,218 @@
+BeginComment:
+Length Class
+
+This program demonstrates a class that represents a length and converts
+it between metric (SI) and English units, so lengths given in different
+units can be added, subtracted, scaled and printed in either system.
+
+The Length class stores its value in meters. Its constructor is private, so
+objects are created with the static factory method, which converts a value
+in any Unit (millimeter, centimeter, meter, kilometer, inch, foot, yard or
+mile) to meters. The getValue method converts the stored meters back into
+any Unit. The toString method chooses a sensible unit for the size of the
+length (mm, cm, m or km for the SI system and in, ft, yd or mi for the English
+system) and formats it with 3 decimal places. The add, sub, mult and div
+methods do arithmetic and return new Length objects, leaving the originals
+unchanged. The example demonstrates classes, private data, a factory method,
+enumerations, switch statements and objects that are never modified (immutable).
+
+The main program adds 2 feet and 1.5 meters, multiplies 2 feet by 10000,
+and divides 1.5 meters by 10000, printing each result in both systems. The
+division lines show 1.5 meters, the length that is divided.
+
+Input: None
+Output: Six lines showing the arithmetic in SI and in English units.
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+Pragma: UseUtils
+
+BeginProgram: LengthClass
+BeginEnum: static UnitSystem := SI, English
+BeginEnum: static Unit := millimeter, centimeter, meter, kilometer, inch, foot, yard, mile
+
+BeginClass: Length
+Private:
+	Comment: Internal representation is in meters
+	ScalarDecl: <double> value
+
+Private:
+	BeginComment:
+Constructor. Creates a Length object whose internal value is the given number of meters.
+It is private; use the factory method to create a Length from other units.
+
+Arguments:
+  value - the length in meters
+	EndComment
+	BeginFunction: void __INIT(<double> value)
+		Assign: this.value = value
+	EndFunction
+
+Public:
+	BeginComment:
+Creates a Length from a value expressed in any supported unit.
+
+Arguments:
+  value - the numeric length in the given unit
+  unit - the Unit that value is expressed in
+Returns: A new Length holding the equivalent number of meters.
+	EndComment
+	BeginFunction: static ≤Length≥ factory(<double> value, ≤Unit≥ unit)
+		ScalarDecl: <double> valueInMeters = 0
+		BeginSwitch: unit
+			Case: Unit::millimeter
+				Assign: valueInMeters = value / 1000
+			Case: Unit::centimeter
+				Assign: valueInMeters = value / 100
+			Case: Unit::meter
+				Assign: valueInMeters = value
+			Case: Unit::kilometer
+				Assign: valueInMeters = value * 1000
+			Case: Unit::inch
+				Assign: valueInMeters = value * 0.0254
+			Case: Unit::foot
+				Assign: valueInMeters = value * 0.3048
+			Case: Unit::yard
+				Assign: valueInMeters = value * 0.9144
+			Case: Unit::mile
+				Assign: valueInMeters = value * 1609.344
+		EndSwitch
+		Return: new Length(valueInMeters)
+	EndFunction
+	
+	BeginComment:
+Gets the length expressed in the requested unit.
+
+Arguments:
+  unit - the Unit to convert to
+Returns: The length in the given unit. The object is not changed.
+	EndComment
+	BeginFunction: <double> getValue(≤Unit≥ unit)
+		ScalarDecl: <double> result = 0
+		BeginSwitch: unit
+			Case: Unit::millimeter
+				Assign: result = value * 1000
+			Case: Unit::centimeter
+				Assign: result = value * 100
+			Case: Unit::meter
+				Assign: result = value
+			Case: Unit::kilometer
+				Assign: result = value / 1000
+			Case: Unit::inch
+				Assign: result = value / 0.0254
+			Case: Unit::foot
+				Assign: result = value / 0.3048
+			Case: Unit::yard
+				Assign: result = value / 0.9144
+			Case: Unit::mile
+				Assign: result = value / 1609.344
+		EndSwitch
+		Return: result
+	EndFunction
+
+	BeginComment:
+Formats the length as text, choosing a unit that gives a readable number.
+For the SI system the unit is mm below 1 cm, cm below 1 m, m below 1000 m and
+km otherwise. For the English system it is in below 1 ft, ft below 1 yd, yd below 1 mile and mi
+otherwise. The number is shown with 3 decimal places.
+
+Arguments:
+  system - UnitSystem::SI or UnitSystem::English
+Returns: A string such as "0.610 m". The object is not changed.
+	EndComment
+	BeginFunction: <string> toString(≤UnitSystem≥ system)
+		ScalarDecl: <double> finalValue = 0
+		ScalarDecl: <string> finalUnit = ""
+		BeginIf: system == UnitSystem::SI
+			BeginIf: value < 0.01
+				Assign: finalValue = getValue(Unit::millimeter)
+				Assign: finalUnit = "mm"
+			ElseIf: value < 1.0
+				Assign: finalValue = getValue(Unit::centimeter)
+				Assign: finalUnit = "cm"
+			ElseIf: value < 1000.
+				Assign: finalValue = getValue(Unit::meter)
+				Assign: finalUnit = "m"
+			Else
+				Assign: finalValue = getValue(Unit::kilometer)
+				Assign: finalUnit = "km"
+			EndIf
+		Else
+			BeginIf: value < 0.3048
+				Assign: finalValue = getValue(Unit::inch)
+				Assign: finalUnit = "in"
+			ElseIf: value < 0.9144
+				Assign: finalValue = getValue(Unit::foot)
+				Assign: finalUnit = "ft"
+			ElseIf: value < 1609.344
+				Assign: finalValue = getValue(Unit::yard)
+				Assign: finalUnit = "yd"
+			Else
+				Assign: finalValue = getValue(Unit::mile)
+				Assign: finalUnit = "mi"
+			EndIf
+		EndIf
+		Return: format("{0:.3f} {1:s}", finalValue, finalUnit)
+	EndFunction
+	
+	BeginComment:
+Adds another length to this one.
+
+Arguments:
+  x - the Length to add
+Returns: A new Length equal to this length plus x.
+	EndComment
+	BeginFunction: ≤Length≥ add(≤Length≥ x)
+		Return: factory(value + x.value, Unit::meter)
+	EndFunction
+	
+	BeginComment:
+Subtracts another length from this one.
+
+Arguments:
+  x - the Length to subtract
+Returns: A new Length equal to this length minus x.
+	EndComment
+	BeginFunction: ≤Length≥ sub(≤Length≥ x)
+		Return: factory(value - x.value, Unit::meter)
+	EndFunction
+	
+	BeginComment:
+Multiplies this length by a number.
+
+Arguments:
+  x - the scale factor
+Returns: A new Length equal to this length times x.
+	EndComment
+	BeginFunction: ≤Length≥ mult(<double> x)
+		Return: factory(value * x, Unit::meter)
+	EndFunction
+	
+	BeginComment:
+Divides this length by a number.
+
+Arguments:
+  x - the divisor (not checked for zero)
+Returns: A new Length equal to this length divided by x.
+	EndComment
+	BeginFunction: ≤Length≥ div(<double> x)
+		Return: factory(value / x, Unit::meter)
+	EndFunction
+EndClass
+
+BeginMain:
+	UserTypeDecl: ≤Length≥ len1 = Length::factory(2., Unit::foot)
+	UserTypeDecl: ≤Length≥ len2 = Length::factory(1.5, Unit::meter)
+	UserTypeDecl: ≤Length≥ len3 = len1.add(len2)
+	PrintLine: format("{0:s} + {1:s} = {2:s}", len1.toString(UnitSystem::SI), len2.toString(UnitSystem::SI), len3.toString(UnitSystem::SI))
+	PrintLine: format("{0:s} + {1:s} = {2:s}", len1.toString(UnitSystem::English), len2.toString(UnitSystem::English), len3.toString(UnitSystem::English))
+	Assign: len3 = len1.mult(10000.)
+	PrintLine: format("{0:s} * {1:.0f} = {2:s}", len1.toString(UnitSystem::SI), 10000., len3.toString(UnitSystem::SI))
+	PrintLine: format("{0:s} * {1:.0f} = {2:s}", len1.toString(UnitSystem::English), 10000., len3.toString(UnitSystem::English))
+	Assign: len3 = len2.div(10000.)
+	PrintLine: format("{0:s} / {1:.0f} = {2:s}", len2.toString(UnitSystem::SI), 10000., len3.toString(UnitSystem::SI))
+	PrintLine: format("{0:s} / {1:.0f} = {2:s}", len2.toString(UnitSystem::English), 10000., len3.toString(UnitSystem::English))
+EndMain
+EndProgram

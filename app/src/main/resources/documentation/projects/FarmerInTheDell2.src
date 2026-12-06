@@ -1,0 +1,85 @@
+BeginComment:
+The Farmer in the Dell (Map Version)
+
+Prints the lyrics to the children's song "The Farmer in the Dell".
+
+In the song each character takes the next one: the farmer takes a wife, the
+wife takes a child, and so on until the mouse takes the cheese. This program
+stores those relationships in a map (dictionary) whose keys are characters
+and whose values are the characters they take. printSong prints the
+opening verse, then starts with "farmer" and repeatedly prints a verse for
+the current character and looks up the next one in the map, until it reaches
+"cheese". It ends with the "cheese stands alone" verse. The example
+demonstrates maps, a global constant, functions that call other functions,
+and a while loop that follows links through data.
+
+Output: The complete song, with a blank line between verses.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: FarmerInTheDell2
+
+MapDecl: const {<string>|<string>} people := 
+	"farmer" => "wife", 
+	"wife" => "child", 
+	"child" => "nurse",
+	"nurse" => "cow",
+	"cow" => "dog",
+	"dog" => "cat",
+	"cat" => "mouse",
+	"mouse" => "cheese"
+
+BeginComment:
+Prints one verse of the song for a character.
+
+The verse says "The <who> takes the <other>" three times, with the line
+"Hi-ho, the derry-o..." between the second and third, followed by a blank line.
+The character taken is looked up in the global map people.
+
+Arguments:
+  who - a key of the people map: farmer, wife, child, nurse, cow, dog, cat
+        or mouse
+EndComment
+BeginFunction: void printVerse(<string> who)
+	ScalarDecl: const <string> otherPerson = people{who}
+	PrintLine: "The ", who, " takes the ", otherPerson
+	PrintLine: "The ", who, " takes the ", otherPerson
+	PrintLine: "Hi-ho, the derry-o..."
+	PrintLine: "The ", who, " takes the ", otherPerson
+	PrintLine:
+EndFunction
+
+BeginComment:
+Prints the whole song.
+
+It prints the opening verse about the farmer, then one verse for each
+character in the chain from "farmer" to "mouse" by calling printVerse and
+following the people map, and finally the verse "The cheese stands alone".
+EndComment
+BeginFunction: void printSong()
+	ScalarDecl: <string> person = "farmer"
+	
+	PrintLine: "The farmer in the dell"
+	PrintLine: "The farmer in the dell"
+	PrintLine: "Hi-ho, the derry-o..."
+	PrintLine: "The farmer in the dell"
+	PrintLine:
+
+	BeginWhile: person ne "cheese"
+		Statement: printVerse(person)
+		Assign: person = people{person}
+	EndWhile
+	
+	PrintLine: "The cheese stands alone"
+	PrintLine: "The cheese stands alone"
+	PrintLine: "Hi-ho, the derry-o..."
+	PrintLine: "The cheese stands alone"
+EndFunction
+
+BeginMain:
+	Statement: printSong()
+EndMain
+EndProgram

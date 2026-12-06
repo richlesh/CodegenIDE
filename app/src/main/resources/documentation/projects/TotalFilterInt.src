@@ -1,0 +1,52 @@
+BeginComment:
+Integer Total Filter
+
+Reads integers from standard input, one per line, and prints their sum.
+
+Each line is trimmed and converted to an integer. If the conversion fails, the exception is caught: a message "Can't parse input: " and the line are printed, unless the line is empty, in which case it is skipped silently. Valid values are added to the total, which is printed after all input is read. The program demonstrates input until end of file, try/catch exception handling and accumulating a total.
+
+Usage: TotalFilterInt
+Input: Integers on standard input, one per line.
+Output: A message for each line that is not an integer, then one line with the total.
+
+Copyright © 2016 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUtils
+
+BeginProgram: TotalFilterInt
+
+BeginMain:
+	ScalarDecl: <string>? line
+	ScalarDecl: <int> d
+	ScalarDecl: <int> total = 0
+
+BeginEval: language =~ m/py|swift/
+	BeginFor: getline(line); line != EOF; getline(line)
+		Assign: line = trim(line!)
+		BeginTry:
+			CanThrow: d = stoi(line!)
+			Assign: total += d
+		Catch: ...
+			BeginIf: strlen(line!) > 0
+				PrintLine: "Can't parse input: ", line!
+			EndIf
+		EndTry
+	EndFor
+ElseEval
+	BeginWhile: getline(line)
+		Assign: line = trim(line!)
+		BeginTry:
+			CanThrow: d = stoi(line!)
+			Assign: total += d
+		Catch: ...
+			BeginIf: strlen(line!) > 0
+				PrintLine: "Can't parse input: ", line!
+			EndIf
+		EndTry
+	EndWhile
+EndEval
+	
+	PrintLine: format("{0:d}", total)
+EndMain
+EndProgram

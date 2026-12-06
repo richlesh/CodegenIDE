@@ -1,0 +1,41 @@
+BeginComment:
+Right Triangle Checker
+
+This program asks for the lengths of the three sides of a triangle and
+reports whether it is a right triangle.
+
+By the Pythagorean theorem, a triangle is a right triangle when the square
+of the hypotenuse (the longest side) equals the sum of the squares of the
+two legs. The program reads the three sides as text, converts them to
+doubles (an entry that is not a number counts as 0), and compares
+hypotenuse * hypotenuse with leg1 * leg1 + leg2 * leg2 using exact
+equality. Because floating point numbers are not always exact, a triangle
+with non-integer sides may be reported as not right even if it is nearly
+so. The program does not check that the first side is the longest. The
+example demonstrates prompts, string to number conversion, boolean
+variables and the conditional operator.
+
+Usage: PythagoreanTheorem
+Input: Three numbers entered at prompts: the hypotenuse, leg 1 and leg 2.
+Output: "Triangle is a right triangle!" or "Triangle is NOT a right
+  triangle!"
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: PythagoreanTheorem
+
+BeginMain:
+	ScalarDecl: final <string> hypotenuseStr = prompt("Hypotenuse: ")
+	ScalarDecl: final <string> leg1Str = prompt("Leg #1: ")
+	ScalarDecl: final <string> leg2Str = prompt("Leg #2: ")
+	ScalarDecl: final <double> hypotenuse = stod_w_default(hypotenuseStr, 0.)
+	ScalarDecl: final <double> leg1 = stod_w_default(leg1Str, 0.)
+	ScalarDecl: final <double> leg2 = stod_w_default(leg2Str, 0.)
+	
+	ScalarDecl: final <bool> isRightTriangle = hypotenuse * hypotenuse == leg1 * leg1 + leg2 * leg2
+	PrintLine: "Triangle is ", (isRightTriangle ? "" : "NOT "), "a right triangle!"
+EndMain
+EndProgram

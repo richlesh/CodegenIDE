@@ -1,0 +1,30 @@
+BeginComment:
+Ferengi Currency Conversion
+
+This program converts an amount of Ferengi currency given in bars into
+slips, the smallest unit.
+
+There are 100 slips per strip and 20 strips per bar, as given by the two
+constants. The number of slips in 500 bars is computed as
+bars * STRIPS_PER_BAR * SLIPS_PER_STRIP and printed. The example demonstrates
+constants and arithmetic.
+
+Input: None
+Output: One line of the form "500 bars = N slips".
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: FerengiCurrencyConversion
+
+ScalarDecl: final <int> SLIPS_PER_STRIP = 100
+ScalarDecl: final <int> STRIPS_PER_BAR = 20
+
+BeginMain:
+	ScalarDecl: <int> bars = 500
+	ScalarDecl: <int> slips = bars * STRIPS_PER_BAR * SLIPS_PER_STRIP
+	PrintLine: bars, " bars = ", slips, " slips"
+EndMain
+EndProgram

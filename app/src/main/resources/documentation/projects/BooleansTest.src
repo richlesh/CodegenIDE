@@ -1,0 +1,22 @@
+BeginComment:
+Boolean Values
+
+Prints the two boolean values, true and false, to show how a boolean
+is displayed as text. The output may differ slightly between the
+generated languages (for example True versus true).
+
+Output: Two lines, "True is " followed by the true value and
+  "False is " followed by the false value.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: BooleansTest
+
+BeginMain:
+	PrintLine: "True is ", true
+	PrintLine: "False is ", false
+EndMain
+EndProgram

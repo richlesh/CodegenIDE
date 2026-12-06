@@ -1,0 +1,106 @@
+BeginComment:
+Vigenere Cipher
+
+This filter program encrypts or decrypts text with a Vigenere cipher. It reads
+standard input and writes the result to standard output. Only the printable
+ASCII characters (space through tilde) are changed.
+
+In a Vigenere cipher each character of the text is shifted by an amount that
+depends on the matching character of a repeating password. Here the alphabet is
+the 95 printable ASCII characters from space to tilde, and the shift for a password
+character is its position in that alphabet (space is 0, "!" is 1, and so on). To
+encrypt, a text character's position is moved forward by the shift, and to decrypt
+it is moved backward, wrapping around the end of the alphabet. The password
+position advances by one for every character read, including characters that are
+not in the alphabet (such as a newline), which are copied unchanged. The function shiftChar
+does the shift for one character. The example demonstrates filters, constants,
+string searching, the remainder operator for wrap-around, functions and
+command line arguments.
+
+Usage: VigenereCipher <password> <e|d>
+  password - the key; it must not be empty and its characters should be from the alphabet
+  e|d - "e" to encrypt; any other value decrypts
+Input: Text from standard input.
+Output: The encrypted or decrypted text on standard output. If the number of
+arguments is not 2 the program prints a syntax message and exits with status 1.
+If the password is empty it prints an error message and exits with status 1.
+
+Copyright © 2017 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: VigenereCipher
+
+ScalarDecl: final <string> alphabet = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~"
+ScalarDecl: final <int> alphabetLen = strlen(alphabet)
+
+BeginComment:
+Shifts one character forward or backward within the alphabet of printable ASCII characters.
+
+Arguments:
+  cp - the code point to shift
+  shift - the number of positions to shift, 0 to the alphabet length minus 1
+  encrypt - true to shift forward (encrypt), false to shift backward (decrypt)
+Returns: The shifted character, or cp unchanged if cp is not in the alphabet.
+EndComment
+BeginFunction: <codepoint_t> shiftChar(<codepoint_t> cp, <int> shift, <bool> encrypt)
+BeginEval: language =~ m/py/
+	Statement: global(alphabet)
+	Statement: global(alphabetLen)
+EndEval
+	ScalarDecl: <codepoint_t> newCp = cp
+	ScalarDecl: <int> pos = find(alphabet, cp)
+	BeginIf: pos != STRING_NOT_FOUND
+		BeginIf: encrypt
+			Assign: pos = (pos + shift) % alphabetLen
+		Else
+			Assign: pos = (pos - shift + alphabetLen) % alphabetLen
+		EndIf
+		Assign: newCp = codepoint_at(alphabet, pos)
+	EndIf
+	Return: newCp
+EndFunction
+
+BeginMain:
+	BeginIf: program_args_not_equal(2)
+		PrintLine: "Syntax: ", PROGRAM_NAME, " password e|d"
+		Statement: exit(1)
+	EndIf
+	ScalarDecl: <string> password = program_arg(1)
+	BeginIf: strlen(password) == 0
+		PrintLine: "Error: the password must not be empty."
+		Statement: exit(1)
+	EndIf
+	ScalarDecl: <bool> encrypt = (program_arg(2) eq "e")
+	ScalarDecl: <int> passwordPos = 0
+	ScalarDecl: <int> passwordLen = strlen(password)
+
+	ScalarDecl: <codepoint_t>? c
+###############################################################################
+# Python and Swift don't have assignment operators usually
+# used in this type of input loop so we have to assign separately.
+###############################################################################
+BeginEval: language =~ m/py|swift/
+	BeginFor: getcodepoint(c); c != EOF; getcodepoint(c)
+		ScalarDecl: <codepoint_t> pwdCP = codepoint_at(password, passwordPos % passwordLen)
+		ScalarDecl: <int> shift = find(alphabet, pwdCP)
+		BeginIf: shift != STRING_NOT_FOUND
+			Assign: c = shiftChar(c!, shift, encrypt)
+		EndIf
+		Statement: putcodepoint(c!)
+		Assign: passwordPos += 1
+	EndFor
+ElseEval
+	BeginWhile: getcodepoint(c)
+		ScalarDecl: <codepoint_t> pwdCP = codepoint_at(password, passwordPos % passwordLen)
+		ScalarDecl: <int> shift = find(alphabet, pwdCP)
+		BeginIf: shift != STRING_NOT_FOUND
+			Assign: c = shiftChar(c!, shift, encrypt)
+		EndIf
+		Statement: putcodepoint(c!)
+		Assign: passwordPos += 1
+	EndWhile
+EndEval
+EndMain
+EndProgram

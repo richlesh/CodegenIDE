@@ -1,0 +1,45 @@
+BeginComment:
+Punch Card Message
+
+This program prints the bit patterns of a message as a single punched
+card picture.
+
+The message is taken from the command line. The program prints 8 rows, from the
+most significant bit (value 128) down to the least significant bit (value
+1). In each row it prints a half block under every character whose bit
+is set and a space if it is clear, so each column shows the binary code
+of one character. It demonstrates bit masks, shifting, loops and Unicode
+output.
+
+Usage: PunchcardMessage <message>
+  message - the text to show (one argument, so quote it if it contains spaces)
+Output: 8 lines, one per bit, with a column for each character. Prints a
+syntax message and exits with status 1 if the argument count is not one.
+
+Copyright © 2016 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: PunchcardMessage
+
+ScalarDecl: final <char> LEFT_HALF_BLOCK = '\u{258c}'
+
+BeginMain:
+	ScalarDecl: <string> message = ""
+	BeginIf: program_args_equal(1)
+		Assign: message = program_arg(1)
+	Else:
+		PrintLine: format("Syntax: {0:s} message", PROGRAM_NAME)
+		Statement: exit(1)
+	EndIf
+
+	BeginFor: <int> mask = 128; mask > 0; mask >>>= 1
+		BeginForEach: auto c in message
+			ScalarDecl: final <char> c2 = (ord(c) & mask) != 0 ? LEFT_HALF_BLOCK : ' '
+			Print: c2
+		EndForEach
+		PrintLine:
+	EndFor
+EndMain
+EndProgram

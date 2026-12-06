@@ -1,0 +1,134 @@
+BeginComment:
+UTF-32 to UTF-16 Converter
+
+This program reads a UTF-32 Unicode file (big-endian, without a byte order mark)
+and writes the same text as UTF-16 (big-endian, with a byte order mark).
+
+UTF-32 stores every code point in four bytes. UTF-16 stores code points up to
+U+FFFF in one 16-bit unit and larger ones in two units called a surrogate pair. The
+function first writes the big-endian BOM (FE FF). It then reads four bytes at
+a time and combines them into a code point using shifts and or. Code points
+below U+D800 or from U+E000 to U+FFFF are written as their low two bytes. For code
+points from U+10000 to U+10FFFF, 0x10000 is subtracted and the remaining 20 bits
+are split into two 10-bit halves, which are added to D800 (leading surrogate)
+and DC00 (trailing surrogate) and written as four bytes. Anything else, such as a
+code point in the surrogate range, is an error. The example demonstrates binary
+file input and output, bit operations, exceptions and the way UTF-16 works.
+
+Usage: UTF32_2_UTF16 <fromFilespec> <toFilespec>
+  fromFilespec - path of the UTF-32 input file; its size should be a multiple of 4 bytes
+  toFilespec   - path of the UTF-16 output file to create
+Input: The binary UTF-32 file.
+Output: The binary UTF-16 file. Errors, such as an illegal code point or a file that can't
+be opened, are reported as a line starting with "Error: ". If the number of
+arguments is not 2 the program prints a syntax message and exits with status 1.
+
+Copyright © 2024 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+Pragma: UseUtils
+Pragma: UseCmdArgs
+
+BeginProgram: UTF32_2_UTF16
+
+BeginComment:
+Converts a UTF-32 big-endian file with no byte order mark to a UTF-16 big-endian file with a byte order mark.
+The files are read and written in binary mode and both are closed at the end.
+
+Arguments:
+  input_file_V - path of the UTF-32 input file
+  output_file_V - path of the UTF-16 output file; it is created if needed
+Throws: io_exception when a file can't be opened, when a code point is not a
+legal character ("Illegal code point"), or when closing a file fails.
+EndComment
+BeginFunction: async void UTF32_To_UTF16_F(<string> input_file_V, <string> output_file_V) throws <io_exception>
+BeginEval: language !~ m/pl/
+	ScalarDecl: <ifilehandleBinary>? ifh = openBinaryFileRead(input_file_V)
+BeginEval: language =~ m/cpp|js|swift/
+	BeginIf: isBad(ifh)
+		Throw: <io_exception> : "Problem opening input file!"
+	EndIf
+EndEval
+ElseEval
+	ScalarDecl: <ifilehandle>? ifh
+	ScalarDecl: <bool> is_good_v  = openBinaryFileRead(ifh, input_file_V)
+	BeginIf: !is_good_v 
+		Throw: <io_exception> : "Problem opening input file!"
+	EndIf
+EndEval
+	Statement: binmode(ifh)
+
+BeginEval: language !~ m/pl/
+	Statement: createFile(output_file_V)
+	ScalarDecl: <ofilehandleBinary>? ofh = openBinaryFileWrite(output_file_V)
+BeginEval: language =~ m/cpp|js|swift/
+	BeginIf: isBad(ofh)
+		Throw: <io_exception> : "Problem opening output file!"
+	EndIf
+EndEval
+ElseEval
+	ScalarDecl: <ofilehandle>? ofh
+	Assign: is_good_v = openBinaryFileWrite(ofh, output_file_V)
+	BeginIf: !is_good_v 
+		Throw: <io_exception> : "Problem opening output file!"
+	EndIf
+EndEval
+	Statement: binmode(ofh)
+
+	ScalarDecl: <byte_buffer> buffer_v = new byte_buffer(4)
+	ScalarDecl: <int32> code_point_v = 0
+
+    ScalarDecl: <long> file_size_v = filesize(input_file_V)
+    ScalarDecl: <uint> count_v
+	Comment: Output BOM for Big-Endian
+	Statement: putbyte(0xFE, ofh)
+	Statement: putbyte(0xFF, ofh)
+	BeginWhile: file_size_v > 0
+		Assign: count_v = fread(buffer_v, 4, ifh)
+		Assign: file_size_v -= Int64(count_v)
+		Assign: code_point_v = buffer_get(buffer_v, 0)
+		Assign: code_point_v = (code_point_v << 8) | buffer_get(buffer_v, 1)
+		Assign: code_point_v = (code_point_v << 8) | buffer_get(buffer_v, 2)
+		Assign: code_point_v = (code_point_v << 8) | buffer_get(buffer_v, 3)
+#PrintLine: "Code Unit: ", tohex(code_point_v)
+		BeginIf: code_point_v <= 0xD7FF || code_point_v >= 0xE000 && code_point_v <= 0xFFFF
+			Statement: putbyte(buffer_get(buffer_v, 2), ofh)
+			Statement: putbyte(buffer_get(buffer_v, 3), ofh)
+		ElseIf: code_point_v >= 0x10000 && code_point_v <= 0x10FFFF
+			Assign: code_point_v -= 0x10000
+			ScalarDecl: <int16> leading_surrogate_v = 0xD800
+			ScalarDecl: <int16> trailing_surrogate_v = 0xDC00
+			Assign: leading_surrogate_v = leading_surrogate_v | ((code_point_v >> 10) & 0x3FF)
+			Assign: trailing_surrogate_v = trailing_surrogate_v | (code_point_v & 0x3FF)
+#PrintLine: "Leading: ", tohex(leading_surrogate_v)
+#PrintLine: "Trailing: ", tohex(trailing_surrogate_v)
+			Statement: putbyte((leading_surrogate_v >> 8) & 0xFF, ofh)
+			Statement: putbyte(leading_surrogate_v & 0xFF, ofh)
+			Statement: putbyte((trailing_surrogate_v >> 8) & 0xFF, ofh)
+			Statement: putbyte(trailing_surrogate_v & 0xFF, ofh)
+		Else:
+			Throw: <io_exception> : "Illegal code point"
+		EndIf
+	EndWhile
+	CanThrow: close(ofh!)
+	CanThrow: close(ifh!)
+EndFunction
+
+BeginMain:
+	BeginIf: program_args_not_equal(2)
+		PrintLine: "Syntax: ", PROGRAM_NAME, " {fromFilespec} {toFilespec}"
+		Statement: exit(1)
+	EndIf
+	ScalarDecl: <string> from_filespec_v = ref(program_arg(1))
+	ScalarDecl: <string> to_filespec_v = ref(program_arg(2))
+	
+	BeginTry:
+		CanThrow: await UTF32_To_UTF16_F(from_filespec_v, to_filespec_v)
+	Catch: <io_exception> ex
+		PrintLine: "Error: ", exception_msg(ex)
+	Catch: ...
+		PrintLine: "Unknown Exception"
+	EndTry
+EndMain
+EndProgram

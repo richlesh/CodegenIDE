@@ -330,6 +330,29 @@ macro_rules! enum_str {
             }
         }
     };
+    // Same, but each variant carries the name it had in the Codegen source
+    (enum $name:ident {
+        $($variant:ident = $val:expr => $text:expr),*,
+    }) => {
+        #[derive(Debug, Eq, PartialEq, IntoPrimitive, TryFromPrimitive, Copy, Clone)]
+        #[repr(isize)]
+        enum $name {
+            $($variant = $val),*
+        }
+
+        impl $name {
+            fn name(&self) -> &'static str {
+                match self {
+                    $($name::$variant => $text),*
+                }
+            }
+        }
+        impl utils::ElementFormatter for $name {
+            fn format(&self) -> String {
+                format!("{}", self.name())
+            }
+        }
+    };
 }
 
 pub fn regex_search(pattern: Regex, text: &str) -> bool {

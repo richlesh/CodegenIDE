@@ -1,0 +1,160 @@
+BeginComment:
+UTF-16 to UTF-32 Converter
+
+This program reads a UTF-16 Unicode file that starts with a byte order mark
+(BOM) and writes the same text as UTF-32, big-endian, without a BOM.
+
+UTF-16 stores most characters in one 16-bit code unit, and characters above
+U+FFFF in two units called a surrogate pair. UTF-32 stores every code point in
+four bytes. The function reads the first two bytes as the BOM: FE FF means
+big-endian and FF FE means little-endian, in which case each pair of bytes is
+swapped after it is read. Then it reads one 16-bit unit at a time. A unit
+whose first byte is outside D8 to DF is a character by itself and is written
+after two zero bytes. A leading surrogate (first byte D8 to DB) contributes its
+low 10 bits and is held until the trailing surrogate (first byte DC to DF)
+arrives; the two are combined, 0x10000 is added and the 4 byte code point is
+written. The example demonstrates binary file input and output, bit
+operations (shifts, masks, and, or), exceptions and the way UTF-16 works.
+
+Usage: UTF16_2_UTF32 <fromFilespec> <toFilespec>
+  fromFilespec - path of the UTF-16 input file, which must start with a BOM
+  toFilespec   - path of the UTF-32 output file to create
+Input: The binary UTF-16 file.
+Output: The binary UTF-32 file. Errors, such as a missing BOM or a file that can't
+be opened, are reported as a line starting with "Error: ". If the number of
+arguments is not 2 the program prints a syntax message and exits with status 1.
+
+Copyright © 2024 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+Pragma: UseUtils
+Pragma: UseCmdArgs
+
+BeginProgram: UTF16_2_UTF32
+
+BeginComment:
+Converts a UTF-16 file with a byte order mark to a UTF-32 big-endian file with no byte order mark.
+The files are read and written in binary mode and both are closed at the end.
+
+Arguments:
+  input_file_V - path of the UTF-16 input file
+  output_file_V - path of the UTF-32 output file; it is created if needed
+Throws: io_exception when a file can't be opened, when the input does not
+start with a byte order mark, when a non-surrogate unit appears between a
+leading and a trailing surrogate ("Illegal non-surrogate"), or when a trailing
+surrogate has no leading one ("Illegal trailing surrogate"); also when closing a file fails.
+EndComment
+BeginFunction: async void UTF16_To_UTF32_F(<string> input_file_V, <string> output_file_V) throws <io_exception>
+BeginEval: language !~ m/pl/
+	ScalarDecl: <ifilehandleBinary>? ifh = openBinaryFileRead(input_file_V)
+BeginEval: language =~ m/cpp|js|swift/
+	BeginIf: isBad(ifh)
+		Throw: <io_exception> : "Problem opening input file!"
+	EndIf
+EndEval
+ElseEval
+	ScalarDecl: <ifilehandle>? ifh
+	ScalarDecl: <bool> is_good_v  = openBinaryFileRead(ifh, input_file_V)
+	BeginIf: !is_good_v 
+		Throw: <io_exception> : "Problem opening input file!"
+	EndIf
+EndEval
+	Statement: binmode(ifh)
+
+BeginEval: language !~ m/pl/
+	Statement: createFile(output_file_V)
+	ScalarDecl: <ofilehandleBinary>? ofh = openBinaryFileWrite(output_file_V)
+BeginEval: language =~ m/cpp|js|swift/
+	BeginIf: isBad(ofh)
+		Throw: <io_exception> : "Problem opening output file!"
+	EndIf
+EndEval
+ElseEval
+	ScalarDecl: <ofilehandle>? ofh
+	Assign: is_good_v = openBinaryFileWrite(ofh, output_file_V)
+	BeginIf: !is_good_v 
+		Throw: <io_exception> : "Problem opening output file!"
+	EndIf
+EndEval
+	Statement: binmode(ofh)
+
+	ScalarDecl: <byte_buffer> buffer_v = new byte_buffer(2)
+	ScalarDecl: <int32> code_point_v = -1
+
+    ScalarDecl: <long> file_size_v = filesize(input_file_V)
+    ScalarDecl: <uint> count_v
+    ScalarDecl: <bool> swap_bytes_v
+    Comment: Read Byte-Order Mark U+FEFF
+	Assign: count_v = fread(buffer_v, 2, ifh)
+	Assign: file_size_v -= Int64(count_v)
+	BeginIf: buffer_get(buffer_v, 0) == 0xFE && buffer_get(buffer_v, 1) == 0xFF
+		Assign: swap_bytes_v = false
+	ElseIf: buffer_get(buffer_v, 1) == 0xFE && buffer_get(buffer_v, 0) == 0xFF
+		Assign: swap_bytes_v = true
+	Else:
+		Throw: <io_exception> : "Byte order mark is missing!"
+	EndIf
+	BeginWhile: file_size_v > 0
+		Assign: count_v = fread(buffer_v, 2, ifh)
+#PrintLine: "buffer: ", tohex(buffer_get(buffer_v, 0)), tohex(buffer_get(buffer_v, 1))
+		Assign: file_size_v -= Int64(count_v)
+		BeginIf: swap_bytes_v
+			ScalarDecl: <byte> b = buffer_get(buffer_v, 0)
+			Statement: buffer_set(buffer_v, 0, buffer_get(buffer_v, 1))
+			Statement: buffer_set(buffer_v, 1, b)
+		EndIf
+		BeginIf: buffer_get(buffer_v, 0) <= 0xD7 || buffer_get(buffer_v, 0) >= 0xE0
+			BeginIf: code_point_v != -1
+				Throw: <io_exception> : "Illegal non-surrogate"
+			EndIf
+			Statement: putbyte(0, ofh)
+			Statement: putbyte(0, ofh)
+			Statement: fwrite(buffer_v, count_v, ofh)
+			Assign: code_point_v = -1
+		Else
+			Comment: leading surrogate
+			ScalarDecl: <int> surrogate_type_v = buffer_get(buffer_v, 0) & 0xFC
+			BeginIf: surrogate_type_v >= 0xD8 && surrogate_type_v < 0xDC
+#PrintLine: "Leading: ", tohex(buffer_get(buffer_v, 0)), tohex(buffer_get(buffer_v, 1))
+				Assign: code_point_v = ((buffer_get(buffer_v, 0) & 0x3) << 8) | buffer_get(buffer_v, 1)
+			EndIf
+			Comment: trailing surrogate
+			BeginIf: surrogate_type_v >= 0xDC
+				BeginIf: code_point_v == -1
+					Throw: <io_exception> : "Illegal trailing surrogate"
+				EndIf
+#PrintLine: "Trailing: ", tohex(buffer_get(buffer_v, 0)), tohex(buffer_get(buffer_v, 1))
+				Assign: code_point_v = (code_point_v << 2) | (buffer_get(buffer_v, 0) & 3) 
+				Assign: code_point_v = (code_point_v << 8) | buffer_get(buffer_v, 1)
+				Assign: code_point_v += 0x10000
+#PrintLine: "Code Unit: ", tohex(code_point_v)
+				Statement: putbyte((code_point_v >> 24) & 0xFF, ofh)
+				Statement: putbyte((code_point_v >> 16) & 0xFF, ofh)
+				Statement: putbyte((code_point_v >> 8) & 0xFF, ofh)
+				Statement: putbyte(code_point_v & 0xFF, ofh)
+				Assign: code_point_v = -1
+			EndIf
+		EndIf
+	EndWhile
+	CanThrow: close(ofh!)
+	CanThrow: close(ifh!)
+EndFunction
+
+BeginMain:
+	BeginIf: program_args_not_equal(2)
+		PrintLine: "Syntax: ", PROGRAM_NAME, " {fromFilespec} {toFilespec}"
+		Statement: exit(1)
+	EndIf
+	ScalarDecl: <string> from_filespec_v = ref(program_arg(1))
+	ScalarDecl: <string> to_filespec_v = ref(program_arg(2))
+	
+	BeginTry:
+		CanThrow: await UTF16_To_UTF32_F(from_filespec_v, to_filespec_v)
+	Catch: <io_exception> ex
+		PrintLine: "Error: ", exception_msg(ex)
+	Catch: ...
+		PrintLine: "Unknown Exception"
+	EndTry
+EndMain
+EndProgram

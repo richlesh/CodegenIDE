@@ -1,0 +1,35 @@
+BeginComment:
+FICA Tax Calculator
+
+Computes the monthly Social Security and Medicare (FICA) taxes and net pay
+for a fixed annual salary of $60,000.
+
+Monthly gross pay is the annual salary divided by 12. The Social Security
+tax is 6.2% of gross pay and the Medicare tax is 1.45% of gross pay. Net
+pay is the gross pay minus both taxes. Demonstrates named constants,
+floating point arithmetic and formatted output with two decimal places.
+
+Output: Four lines giving the gross pay, Social Security tax, Medicare tax
+  and net pay in dollars.
+
+Copyright © 2017, 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+BeginProgram: FICA1
+
+ScalarDecl: const <double> SS_TAX_RATE = 0.062
+ScalarDecl: const <double> MEDICARE_TAX_RATE = 0.0145
+ScalarDecl: const <double> ANNUAL_SALARY = 60000.0
+
+BeginMain:
+	ScalarDecl: const <double> grossPay = ANNUAL_SALARY / 12.0
+	ScalarDecl: const <double> ssTax = grossPay * SS_TAX_RATE
+	ScalarDecl: const <double> medicareTax = grossPay * MEDICARE_TAX_RATE
+	ScalarDecl: const <double> netPay = grossPay - ssTax - medicareTax
+	
+	PrintLine: format("Gross Pay: ${0:.2f}", grossPay)
+	PrintLine: format("Social Security Tax: ${0:.2f}", ssTax)
+	PrintLine: format("Medicare Tax: ${0:.2f}", medicareTax)
+	PrintLine: format("Net Pay: ${0:.2f}", netPay)
+EndMain
+EndProgram

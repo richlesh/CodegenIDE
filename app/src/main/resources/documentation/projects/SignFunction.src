@@ -1,0 +1,35 @@
+BeginComment:
+Sign Function
+
+Defines and tests a function that returns the sign of an integer.
+
+The function sign returns -1 for a negative number, 1 for a positive number
+and 0 for zero, using nested conditional (ternary) operators. The main
+program tests it with 5, -5 and 0. The example demonstrates writing a
+function, the return statement, and the conditional operator.
+
+Output: Three lines showing the result of sign for each test value.
+
+Copyright © 2017 Richard Lesh.  All rights reserved.
+EndComment
+
+BeginProgram: SignFunction
+
+BeginComment:
+Returns the sign of an integer.
+
+Arguments:
+  a - the integer to examine
+Returns: -1 if a is negative, 1 if a is positive, 0 if a is zero
+EndComment
+BeginFunction: <int> sign(<int> a)
+	Return: a < 0 ? -1 : a > 0 ? 1 : 0
+EndFunction
+
+BeginMain:
+	Comment: Test Cases
+	PrintLine: "sign(5) : ", sign(5)
+	PrintLine: "sign(-5) : ", sign(-5)
+	PrintLine: "sign(0) : ", sign(0)
+EndMain
+EndProgram

@@ -1,0 +1,65 @@
+BeginComment:
+Aligning Integers with printf
+
+Demonstrates how printf-style format specifications control the width, justification and zero padding of integers printed in decimal and hexadecimal.
+
+Six constants are declared: three 32-bit values (an ordinary positive number, the most negative 32-bit integer, and a positive number) and three 64-bit values (including the most negative value shown and the largest 64-bit integer). Each value is printed three times in a pair of columns separated by vertical bars: a decimal and a hexadecimal field. "%11d" right-justifies in a field of 11 characters, "%-11d" left-justifies, and "%011d" pads with leading zeros. The 64-bit values use wider fields. In C-like languages 64-bit conversions use the "l" length modifier (%ld, %lx). The bars show exactly where each field starts and ends. Negative numbers printed in hexadecimal show their two's complement bit pattern.
+
+The program uses BeginEval blocks to choose language-specific code: Java and JavaScript do not need the "l" modifier, and JavaScript's sprintf cannot handle integers wider than 32 bits, so the 64-bit lines are omitted in JavaScript.
+
+Usage: AligningIntegersWithPrintf
+Output: Nine lines for the 32-bit values and nine lines for the 64-bit values (except JavaScript), each showing a decimal field and a hexadecimal field between vertical bars.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: AligningIntegersWithPrintf
+
+ScalarDecl: <int> a32 = 106276
+ScalarDecl: <int> b32 = -2147483648
+ScalarDecl: <int> c32 = 4080400
+ScalarDecl: <long> a64 = 11294588176
+ScalarDecl: <long> b64 = -4294967296
+ScalarDecl: <long> c64 = 9223372036854775807
+
+BeginMain:
+	Statement: printf("|%11d|%9x|\N", a32, a32)
+	Statement: printf("|%-11d|%-9x|\N", a32, a32)
+	Statement: printf("|%011d|%09x|\N", a32, a32)
+	Statement: printf("|%11d|%9x|\N", b32, b32)
+	Statement: printf("|%-11d|%-9x|\N", b32, b32)
+	Statement: printf("|%011d|%09x|\N", b32, b32)
+	Statement: printf("|%11d|%9x|\N", c32, c32)
+	Statement: printf("|%-11d|%-9x|\N", c32, c32)
+	Statement: printf("|%011d|%09x|\N", c32, c32)
+BeginEval: language =~ m/java|js/
+BeginEval: language =~ m/js/
+BeginComment:
+JavaScript sprintf() doesn't work for integers larger
+than 32-bits.
+EndComment
+EndEval
+	PrintLine: sprintf("|%20d|%17x|", a64, a64)
+	PrintLine: sprintf("|%-20d|%-17x|", a64, a64)
+	PrintLine: sprintf("|%020d|%017x|", a64, a64)
+	PrintLine: sprintf("|%20d|%17x|", b64, b64)
+	PrintLine: sprintf("|%-20d|%-17x|", b64, b64)
+	PrintLine: sprintf("|%020d|%017x|", b64, b64)
+	PrintLine: sprintf("|%20d|%17x|", c64, c64)
+	PrintLine: sprintf("|%-20d|%-17x|", c64, c64)
+	PrintLine: sprintf("|%020d|%017x|", c64, c64)
+ElseEval
+	PrintLine: sprintf("|%20ld|%17lx|", a64, a64)
+	PrintLine: sprintf("|%-20ld|%-17lx|", a64, a64)
+	PrintLine: sprintf("|%020ld|%017lx|", a64, a64)
+	PrintLine: sprintf("|%20ld|%17lx|", b64, b64)
+	PrintLine: sprintf("|%-20ld|%-17lx|", b64, b64)
+	PrintLine: sprintf("|%020ld|%017lx|", b64, b64)
+	PrintLine: sprintf("|%20ld|%17lx|", c64, c64)
+	PrintLine: sprintf("|%-20ld|%-17lx|", c64, c64)
+	PrintLine: sprintf("|%020ld|%017lx|", c64, c64)
+EndEval
+EndMain
+EndProgram

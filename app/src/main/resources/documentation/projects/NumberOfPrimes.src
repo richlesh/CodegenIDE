@@ -1,0 +1,154 @@
+BeginComment:
+Prime Counting Function
+
+This program computes the prime counting function pi(x), the number of
+primes less than or equal to x, for x equal to each power of 2 from 2 to
+2^30.
+
+The program first reads a data file of prime numbers, one per line, into a
+list. To find pi(x) it uses a binary search to locate x in the list:
+the position of the largest prime not greater than x, plus one, is the
+count. If x is larger than every prime in the file the count is
+estimated with the approximation x / (ln(x) - 1). It demonstrates file
+input, lists, binary search, exceptions, Unicode function names and
+the approximation of a function from number theory.
+
+Usage: NumberOfPrimes
+Input: The file ../../data/text/primes1M.txt, with one prime per line.
+Output: A message that the file is being read, then 30 lines of the
+form pi(x) = count. If the file cannot be read, prints
+"Error reading input file!".
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+Pragma: UseUtils
+
+BeginProgram: NumberOfPrimes
+
+ScalarDecl: static final <string> PRIME_FILE = "../../data/text/primes1M.txt"
+ListDecl: static [<int>] primes
+
+BeginComment:
+Reads prime numbers from a text file into the global list primes. Each
+line is converted to an integer; lines that do not convert to a non-zero
+integer are skipped. Prints a message first.
+
+Arguments:
+  filename - path of the text file to read
+Throws: io_exception when the file cannot be opened
+EndComment
+BeginFunction: async void readPrimes(<string> filename) throws <io_exception>
+	PrintLine: "Reading prime file ", filename, "..."
+BeginEval: language =~ m/cpp|java|js|py|swift/
+	ScalarDecl: Const <ifilehandle>? ifh = openFileRead(filename)
+BeginEval: language =~ m/cpp|js|swift/
+	BeginIf: isBad(ifh)
+		Throw: <io_exception> : "Problem opening input file!"
+	EndIf
+EndEval
+ElseIfEval: language =~ m/pl/
+	ScalarDecl: <ifilehandle> ifh
+	ScalarDecl: <bool> isGood = openFileRead(ifh, filename)
+	BeginIf: !isGood
+		Throw: <io_exception> : "Problem opening input file!"
+	EndIf
+EndEval
+	Statement: utf8mode(ifh)
+	ScalarDecl: <string>? line
+###############################################################################
+# Python and Swift don't have assignment operators usually
+# used in this type of input loop so we have to assign separately.
+###############################################################################
+BeginEval: language =~ m/py|swift/
+	BeginFor: getline(line, ifh!); line != EOF; getline(line, ifh!)
+		ScalarDecl: final <int> p = stoi_w_default(line!, 0)
+		BeginIf: p != 0
+			Statement: push(primes, p)
+		EndIf
+	EndFor
+ElseEval
+	BeginWhile: await getline(line, ifh)
+BeginEval: language eq "pl"
+		Statement: chomp(line)
+EndEval
+		ScalarDecl: <int> p = stoi_w_default(line, 0)
+		BeginIf: p != 0
+			Statement: push(primes, p)
+		EndIf
+	EndWhile
+EndEval
+	Statement: close(ifh!)
+EndFunction
+
+BeginComment:
+Finds the position of a value among the sorted primes. Returns early using
+the global list primes (not the argument) when the value is outside the
+range of the table.
+
+Arguments:
+  list - the sorted list of primes to search
+  value - the number to look for
+Returns: -1 if value is less than the first prime; the size of the prime
+list if value is greater than the last prime; the index of the match plus
+one if value is in the list; otherwise the index where value would be
+inserted. The result is the number of primes less than or equal to value.
+EndComment
+BeginFunction: <int> binarySearch([<int>] list, <int> value)
+	BeginIf: value < front(primes)
+		Return: -1
+	EndIf
+	BeginIf: value > back(primes)
+		Return: listsize(primes)
+	EndIf
+    ScalarDecl: <int> left = 0
+    ScalarDecl: <int> right = listsize(list) - 1
+    BeginWhile: left <= right
+		ScalarDecl: final <int> m = (left + right) // 2
+		BeginIf: list[m] < value
+			Assign: left = m + 1
+        ElseIf: list[m] > value
+            Assign: right = m - 1
+        Else
+            Return: m + 1
+        EndIf
+    EndWhile
+    Return: left
+EndFunction
+
+BeginComment:
+Computes the number of primes less than or equal to x. Uses the table of
+primes when x is within it, and otherwise estimates the count with
+x / (ln(x) - 1). If the table has not been loaded the estimate is used.
+
+Arguments:
+  x - the limit, an integer of at least 2
+Returns: the number of primes not greater than x (an estimate rounded to
+an integer when x is beyond the table)
+EndComment
+BeginFunction: <long> π(<int> x)
+	ScalarDecl: <int> pos = listsize(primes)
+	BeginIf: pos != 0
+		Assign: pos = binarySearch(primes, x)
+	EndIf
+	BeginIf: pos == listsize(primes)
+		Return: Long(round(x / (log(Double(x)) - 1)))
+	Else
+		Return: Long(pos)
+	EndIf
+EndFunction
+
+BeginMain:
+	BeginTry:
+		CanThrow: await readPrimes(PRIME_FILE)
+		ScalarDecl: <int> x = 1
+		BeginFor: <int> i_ in IRANGE(1, 30)
+			Assign: x *= 2
+			PrintLine: format("π({0:d}) = {1:d}", x, π(x))
+		EndFor
+	Catch: <basic_exception> ex_
+		PrintLine: "Error reading input file!"
+	EndTry
+EndMain
+EndProgram

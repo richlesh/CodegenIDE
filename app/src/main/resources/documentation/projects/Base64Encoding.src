@@ -1,0 +1,168 @@
+BeginComment:
+Base64 Encoder
+
+Converts the contents of a file to Base64 text, written to the console.
+Base64 represents arbitrary binary data using only 64 printable
+characters, which makes it safe to embed in text such as email.
+
+The file is read one byte at a time and each byte is passed to
+outputBase64. Every 3 input bytes (24 bits) become 4 output characters
+(6 bits each), chosen from the table A-Z, a-z, 0-9, + and /. Because the
+6-bit groups do not line up with the 8-bit bytes, the program keeps the
+bits left over from the previous byte and combines them with the next one,
+using shifts and masks (bitwise operators). When the input ends, the
+remaining 1 or 2 bytes are padded with "=" characters so the output
+length is a multiple of 4. Output lines are wrapped at 76 characters.
+Demonstrates binary file input, bitwise operators, switch statements,
+module-level state variables and exceptions.
+
+Usage: Base64Encoding <filename>
+  filename - path of the file to encode
+Input: The binary contents of the named file.
+Output: The Base64 text on standard output. If the file cannot be opened
+  an error message is printed.
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseCmdArgs
+Pragma: UseUtils
+
+BeginProgram: Base64Encoding
+
+ScalarDecl: <string> base64Codes = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+ScalarDecl: static <int> inputCount = 0
+ScalarDecl: static <int> outputCount = 0
+ScalarDecl: static <bool> hasLeftoverBits = false
+ScalarDecl: static <int> leftoverBits = 0
+
+BeginComment:
+Encodes one input byte as part of the Base64 output, or finishes the
+output. The function keeps its state in the module-level variables
+inputCount (bytes seen so far), outputCount (characters written so far,
+used to wrap lines), leftoverBits (bits carried over from earlier bytes)
+and hasLeftoverBits (set but never read). The position of the byte within its group of 3
+decides how many characters are printed: the 1st byte prints one
+character, the 2nd prints one, and the 3rd prints two. A newline is
+printed after every 76 output characters. When called with -1 the
+function prints the final character plus "==" or "=" padding if the input
+length was not a multiple of 3, then ends the last line.
+
+Arguments:
+  c - the next input byte (0-255), or -1 to signal the end of the input
+EndComment
+BeginFunction: async void outputBase64(<int> c)
+BeginEval: language =~ m/py/
+	Statement: global(inputCount)
+	Statement: global(outputCount)
+	Statement: global(hasLeftoverBits)
+	Statement: global(leftoverBits)
+EndEval
+	ScalarDecl: final <int> whichPosition = inputCount % 3
+	ScalarDecl: <int> sixBitCode = 0
+	
+	BeginIf: c < 0
+		BeginSwitch: inputCount % 3
+			Case: 1
+				Assign: sixBitCode = (leftoverBits << 4)
+				Print: char_at(base64Codes, sixBitCode)
+				Print: "=="
+			Case: 2
+				Assign: sixBitCode = (leftoverBits << 2)
+				Print: char_at(base64Codes, sixBitCode)
+				Print: "="
+			Default:
+				Comment: No padding needed
+BeginEval: language =~ m/swift/
+				Break:
+EndEval
+		EndSwitch
+		BeginIf: outputCount % 76 != 0
+			PrintLine:
+		EndIf
+		Return:
+	EndIf
+
+	BeginSwitch: whichPosition
+		Case: 0
+			Assign: sixBitCode = (c >> 2) & 0x3f
+			Assign: leftoverBits = c & 0x3
+			Assign: hasLeftoverBits = true
+			Print: char_at(base64Codes, sixBitCode)
+		Case: 1
+			Assign: sixBitCode = (leftoverBits << 4) | ((c >> 4) & 0xf)
+			Assign: leftoverBits = c & 0xf
+			Assign: hasLeftoverBits = true
+			Print: char_at(base64Codes, sixBitCode)
+		Case: 2
+			Assign: sixBitCode = (leftoverBits << 2) | ((c >> 6) & 0x3)
+			Assign: leftoverBits = c & 0x3f
+			Print: char_at(base64Codes, sixBitCode)
+			Print: char_at(base64Codes, leftoverBits)
+			Assign: leftoverBits = 0
+			Assign: hasLeftoverBits = false
+			Assign: outputCount += 1
+	EndSwitch
+	Assign: inputCount += 1
+	Assign: outputCount += 1
+	BeginIf: outputCount % 76 == 0
+		PrintLine:
+	EndIf
+EndFunction
+
+BeginComment:
+Reads the named file as bytes and prints its Base64 encoding to standard
+output by passing every byte to outputBase64, then passing -1 to finish.
+The file is closed afterwards.
+
+Arguments:
+  filespec - path of the file to read
+Throws: io_exception when the file cannot be opened (or closed)
+EndComment
+BeginFunction: async void convertBinaryFile(<string> filespec) throws <io_exception>
+BeginEval: language =~ m/cpp|java|js|py|swift/
+	ScalarDecl: Const <ifilehandleBinary>? ifh = openBinaryFileRead(filespec)
+BeginEval: language =~ m/cpp|js|swift/
+	BeginIf: isBad(ifh)
+		Throw: <io_exception> : "Problem opening input file!"
+	EndIf
+EndEval
+ElseIfEval: language =~ m/pl/
+	ScalarDecl: <ifilehandle>? ifh
+	ScalarDecl: <bool> isGood = openBinaryFileRead(ifh, filespec)
+	BeginIf: !isGood
+		Throw: <io_exception> : "Problem opening input file!"
+	EndIf
+EndEval
+	Statement: binmode(ifh)
+	ScalarDecl: <getbyte_t>? c
+###############################################################################
+# Python and Swift don't have assignment operators usually
+# used in this type of input loop so we have to assign separately.
+###############################################################################
+BeginEval: language =~ m/py|swift/
+	BeginFor: getbyte(c, ifh!); c != EOF; getbyte(c, ifh!)
+		Statement: await outputBase64(Int(c!))
+	EndFor
+ElseEval
+	BeginWhile: getbyte(c, ifh)
+		Statement: await outputBase64(c)
+	EndWhile
+EndEval
+	Statement: await outputBase64(-1)
+	CanThrow: close(ifh!)
+EndFunction
+
+BeginMain:
+	BeginIf: program_args_not_equal(1)
+		PrintLine: "Syntax: ", PROGRAM_NAME, " {filename}"
+		Statement: exit(1)
+	EndIf
+	ScalarDecl: <string> filespec = program_arg(1)
+	BeginTry:
+		CanThrow: await convertBinaryFile(filespec)
+	Catch: <io_exception> ex
+		PrintLine: "Error: ", exception_msg(ex)
+	EndTry
+EndMain
+EndProgram

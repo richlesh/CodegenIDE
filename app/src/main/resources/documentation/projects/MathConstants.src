@@ -1,0 +1,34 @@
+BeginComment:
+Math Constants
+
+This program prints the values of four important mathematical constants:
+π (pi), ℯ (Euler's number), φ (the golden ratio) and ln2 (the natural
+logarithm of 2).
+
+Each constant is declared with the final keyword so its value cannot
+change, and is given as a floating point literal with 15 or 16 significant digits, the
+precision of a double. Codegen allows Unicode letters such as π, ℯ and φ in names.
+The main program prints the name and value of each constant.
+
+Input: None
+Output: Four lines of the form "name: value".
+
+Copyright © 2016 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: MathConstants
+
+ScalarDecl: final <double> π = 3.141592653589793
+ScalarDecl: final <double> ℯ = 2.718281828459045
+ScalarDecl: final <double> φ = 1.618033988749895
+ScalarDecl: final <double> ln2 = 0.693147180559945
+
+BeginMain:
+	PrintLine: "π: ", π
+	PrintLine: "ℯ: ", ℯ
+	PrintLine: "φ: ", φ
+	PrintLine: "ln2: ", ln2
+EndMain
+EndProgram

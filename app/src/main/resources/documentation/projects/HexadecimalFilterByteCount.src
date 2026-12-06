@@ -1,0 +1,64 @@
+BeginComment:
+Hexadecimal Filter (Byte Count)
+
+This program is a filter that dumps the bytes of standard input as
+hexadecimal, 16 bytes per line, like a simple version of the hexdump or
+xxd utilities.
+
+Standard input is switched to binary mode and read one byte at a time until
+the end of input. At the start of every line the program prints the number of
+bytes read so far as a six digit hexadecimal offset followed by a colon.
+Each byte is then printed as a space and two hexadecimal digits. After every 16th
+byte a newline is printed. The example demonstrates binary input, loops,
+counters, the remainder operator and formatted output. Python and Swift cannot
+assign a value inside a loop condition, so for those languages the read is
+done in the header of a for loop.
+
+Usage: HexadecimalFilterByteCount < input_file
+Input: Bytes from standard input.
+Output: Lines such as "000000: 48 65 6c ..." with 16 bytes per line. If the
+input length is not a multiple of 16 the last line is not ended with a newline.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUtils
+
+BeginProgram: HexadecimalFilterByteCount
+
+BeginMain:
+	Statement: binmode(STDIN)
+	ScalarDecl: <getbyte_t>? c
+	ScalarDecl: <string> hex
+	ScalarDecl: <int> count = 0
+###############################################################################
+# Python and Swift don't have assignment operators usually
+# used in this type of input loop so we have to assign separately.
+###############################################################################
+BeginEval: language =~ m/py|swift/
+	BeginFor: getbyte(c); c != EOF; getbyte(c)
+		BeginIf: count % 16 == 0
+			Print: format("{0:06x}:", count)
+		EndIf
+		Assign: count += 1
+		Assign: hex = format(" {0:02x}", c!)
+		Print: hex
+		BeginIf: count % 16 == 0
+			PrintLine:
+		EndIf
+	EndFor
+ElseEval:
+	BeginWhile: getbyte(c)
+		BeginIf: count % 16 == 0
+			Print: format("{0:06x}:", count)
+		EndIf
+		Assign: count += 1
+		Assign: hex = format(" {0:02x}", c!)
+		Print: hex
+		BeginIf: count % 16 == 0
+			PrintLine:
+		EndIf
+	EndWhile
+EndEval
+EndMain
+EndProgram

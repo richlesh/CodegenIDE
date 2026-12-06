@@ -1,0 +1,50 @@
+BeginComment:
+Credit Card Number Masker
+
+This program hides most of a credit card number so that only the last four
+digits are shown, as is done on receipts.
+
+Each number is a string of four groups of four digits separated by spaces.
+The function replaces every group of exactly four digits that is followed by
+a space with "XXXX " using a global regular expression replacement. The last
+group has no space after it, so it is left unchanged. The example
+demonstrates lists of strings, a for each loop, regular expressions and
+string replacement. A number written without spaces (or with dashes) would
+not be masked.
+
+Usage: CreditCardMask
+Output: One masked line for each of the three built-in test numbers, for
+  example XXXX XXXX XXXX 3456.
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUtils
+
+BeginEval: language =~ m/py|swift/
+EndEval
+
+BeginProgram: CreditCardMask
+
+ListDecl: final [<string>] testCases := "1234 5678 9012 3456",
+	"4893 8573 0203 1929", "6992 2839 4929 3902"
+
+BeginComment:
+Masks all but the last group of four digits of a card number.
+
+Arguments:
+  cardNumber - card number written as groups of four digits separated by
+    single spaces, for example "1234 5678 9012 3456"
+Returns: A copy of the number in which each group of four digits that is
+  followed by a space is replaced by "XXXX ".
+EndComment
+BeginFunction: <string> maskCreditCard(<string> cardNumber)
+	Return: replaceAll(cardNumber, qr/\d{4,4} /g, "XXXX ")
+EndFunction
+
+BeginMain:
+	BeginForEach: auto s in testCases
+		PrintLine: maskCreditCard(s)
+	EndForEach
+EndMain
+EndProgram

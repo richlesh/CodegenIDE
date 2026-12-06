@@ -1,0 +1,48 @@
+BeginComment:
+Alphabetic Only Filter
+
+This program is a filter that copies standard input to standard output,
+removing every character that is not a letter.
+
+The program reads one Unicode code point at a time until the end of input.
+If the code point is alphabetic (tested with isalpha) it is written
+to the output, otherwise it is discarded. Digits, punctuation, spaces and
+newlines are all removed, so the output is one unbroken run of letters. The
+example demonstrates loops, conditionals, character classification and
+reading input a character at a time. Python and Swift cannot assign a value inside
+a loop condition, so for those languages the read is written in the
+loop header of a for loop instead of a while loop.
+
+Usage: AlphabeticOnlyFilter < input_file
+Input: Text from standard input.
+Output: Only the alphabetic characters of the input, with no line breaks added.
+
+Copyright © 2017 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: AlphabeticOnlyFilter
+
+BeginMain:
+
+	ScalarDecl: <codepoint_t>? cp
+###############################################################################
+# Python and Swift don't have assignment operators usually
+# used in this type of input loop so we have to assign separately.
+###############################################################################
+BeginEval: language =~ m/py|swift/
+	BeginFor: getcodepoint(cp); cp != EOF; getcodepoint(cp)
+		BeginIf: isalpha(cp!)
+			Statement: putcodepoint(cp!)
+		EndIf
+	EndFor
+ElseEval
+	BeginWhile: getcodepoint(cp)
+		BeginIf: isalpha(cp)
+			Statement: putcodepoint(cp)
+		EndIf
+	EndWhile
+EndEval
+EndMain
+EndProgram

@@ -1,0 +1,48 @@
+BeginComment:
+Random Integer Generator
+
+Prints a given number of random integers, one per line, each chosen
+uniformly from a range.
+
+Each value is min plus a random integer from 0 up to the size of the range
+(max - min + 1), so both min and max can occur. Demonstrates command line
+arguments, preconditions, loops and random numbers.
+
+Usage: RandomIntegers <min> <max> <count>
+  min - the smallest value, from -2147483647 to 2147483647
+  max - the largest value, in the same limits and greater than min
+  count - how many integers to print
+Output: count integers, one per line. If the argument count is not 3 a
+  syntax message is printed and the program exits with status 1.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: RandomIntegers
+
+BeginMain:
+	BeginIf: program_args_not_equal(3)
+		PrintLine: "Syntax: ", PROGRAM_NAME, " min max count"
+		Statement: exit(1)
+	EndIf
+	ScalarDecl: <int> min = stoi_w_default(program_arg(1), 0)
+	ScalarDecl: <int> max = stoi_w_default(program_arg(2), 0)
+	ScalarDecl: <int> count = stoi_w_default(program_arg(3), 0)
+	ScalarDecl: <int> diff = max - min + 1
+	
+	Precondition: min >= -0x7fffffff && min <= 0x7fffffff
+	Precondition: max >= -0x7fffffff && max <= 0x7fffffff
+	Precondition: max > min
+
+BeginEval: language =~ m/cpp/
+	Statement: srand()
+EndEval
+	ScalarDecl: <int> x
+	BeginFor: <int> i_ in XRANGE(0, count)
+		Assign: x = min + irandom(diff)
+		PrintLine: x
+	EndFor
+EndMain
+EndProgram

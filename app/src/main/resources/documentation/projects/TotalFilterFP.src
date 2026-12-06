@@ -1,0 +1,60 @@
+BeginComment:
+Floating Point Total Filter
+
+This program reads numbers from standard input, one per line, and prints
+their sum.
+
+Each line is stripped of white space and converted to a double. If the
+conversion fails an exception is thrown and caught, and if the line is not
+empty the program prints a message with the unreadable text and goes on with
+the next line. Blank lines are skipped silently. When the input ends the
+total is printed using the general (%g) format, which shows about six
+significant digits. The example demonstrates reading until end of input,
+accumulating a total, exceptions for bad data and formatted output.
+
+Usage: TotalFilterFP
+Input: Lines on standard input, each normally containing one number.
+Output: A line "Can't parse input: " and the text for each bad line, and
+  finally the total of the valid numbers.
+
+Copyright © 2016 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUtils
+
+BeginProgram: TotalFilterFP
+
+BeginMain:
+	ScalarDecl: <string>? line
+	ScalarDecl: <double> d
+	ScalarDecl: <double> total = 0
+
+BeginEval: language =~ m/py|swift/
+	BeginFor: getline(line); line != EOF; getline(line)
+		Assign: line = trim(line!)
+		BeginTry:
+			CanThrow: d = stod(line!)
+			Assign: total += d
+		Catch: ...
+			BeginIf: strlen(line!) > 0
+				PrintLine: "Can't parse input: ", line!
+			EndIf
+		EndTry
+	EndFor
+ElseEval
+	BeginWhile: getline(line)
+		Assign: line = trim(line!)
+		BeginTry:
+			CanThrow: d = stod(line!)
+			Assign: total += d
+		Catch: ...
+			BeginIf: strlen(line!) > 0
+				PrintLine: "Can't parse input: ", line!
+			EndIf
+		EndTry
+	EndWhile
+EndEval
+	
+	PrintLine: format("{0:g}", total)
+EndMain
+EndProgram

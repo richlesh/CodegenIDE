@@ -1,0 +1,217 @@
+BeginComment:
+Currency Conversion Class
+
+Defines a Currency class that holds an amount of money and can report it
+in any of 11 currencies (AUD, CAD, CNY, EUR, GBP, INR, JPY, MXN, RUB, USD
+and XBT, which is Bitcoin) formatted the way that currency is usually
+written. The main program tests the class.
+
+The class stores a single value in US dollars. The constructor divides the
+amount given in some currency by that currency's conversion rate (units of
+the currency per US dollar) to get dollars, and get multiplies the dollar
+value by a rate to get an amount in any currency. Conversion rates are
+shared by all objects, so they are held in a static map that is set once with
+the static method setConversionRates. Other static maps give each currency's
+symbol and its thousands and decimal separators (for example EUR writes
+1.234,56 where USD writes 1,234.56). getString builds the display text,
+placing the symbol before or after the number and inserting thousands
+separators. Demonstrates classes, constructors, private and public members,
+static members, maps, regular expressions and exceptions.
+
+Output: First the line "Today's currency rates set." Then for 1.0 USD, and
+  then for 1234.56 EUR, one line for each currency code (in sorted order) of
+  the form "USD to <code>: <amount in USD> = <amount in that currency>". If an
+  error occurs an error message is printed.
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+Pragma: UseUtils
+
+BeginProgram: CurrencyClass
+
+BeginClass: Currency
+Private:
+Comment: Internal representation is in USD
+	ScalarDecl: <double> value = 0.0
+	ScalarDecl: static <codepoint_t> nonbreakingSpace = 0xA0
+	MapDecl: static {<string>|<double>} conversionRates
+	MapDecl: static {<string>|<string>} currencySymbols:= 
+		"AUD" => "$\u{A0}",
+		"CAD" => "$\u{A0}",
+		"CNY" => "¥\u{A0}",
+		"EUR" => "\u{A0}€",
+		"GBP" => "£\u{A0}",
+		"INR" => "₹\u{A0}",
+		"JPY" => "¥\u{A0}",
+		"MXN" => "$\u{A0}",
+		"RUB" => "\u{A0}₽",
+		"USD" => "$",
+		"XBT" => "\u{A0}BTC"
+	MapDecl: static {<string>|<string>} currencySeparators:= 
+		"AUD" => ",.",
+		"CAD" => ",.",
+		"CNY" => ",.",
+		"EUR" => ".,",
+		"GBP" => ",.",
+		"INR" => ",.",
+		"JPY" => ",.",
+		"MXN" => ",.",
+		"RUB" => ".,",
+		"USD" => ",.",
+		"XBT" => ",."
+
+Public:
+Comment: List of legal currency codes.
+	ListDecl: static [<string>] currencyCodes
+	BeginComment:
+Constructs a Currency object. The given amount is converted to US dollars
+(by dividing by the conversion rate of its currency) and stored in the
+private value field.
+
+Arguments:
+  value - the amount of money, expressed in the currency given by currencyCode
+  currencyCode - the three letter code of the currency of value, such as
+    "EUR". It must be one of the codes known to setConversionRates.
+Throws: runtime_exception when currencyCode is not a known currency code
+	EndComment
+	BeginFunction: void __INIT(<double> value, <string> currencyCode) throws <runtime_exception>
+		ScalarDecl: <double> conversionRate = 1.0
+		BeginIf: mapContains(conversionRates, currencyCode)
+			Assign: conversionRate = conversionRates{currencyCode}
+		Else
+			Throw: <runtime_exception> : "Illegal currency code: " &&& currencyCode
+		EndIf
+		Assign: this.value = value / conversionRate
+	EndFunction
+
+	BeginComment:
+Returns the amount held by this object in the requested currency, by
+multiplying the stored US dollar value by that currency's conversion rate.
+
+Arguments:
+  currencyCode - the three letter code of the currency wanted, such as "JPY"
+Returns: the amount in the requested currency
+Throws: runtime_exception when currencyCode is not a known currency code
+	EndComment
+	BeginFunction: <double> get(<string> currencyCode) throws <runtime_exception>
+		ScalarDecl: <double> conversionRate = 1.0
+		BeginIf: mapContains(conversionRates, currencyCode)
+			Assign: conversionRate = conversionRates{currencyCode}
+		Else
+			Throw: <runtime_exception> : "Illegal currency code: " &&& currencyCode
+		EndIf
+		Return: value * conversionRate
+	EndFunction
+
+	BeginComment:
+Formats a number with two decimal places and inserts thousands separators.
+The separators are chosen by the caller, since currencies differ. The
+integer part is repeatedly searched with a regular expression for a place
+where three digits are followed by the rest of the number, and a thousands
+separator is inserted there.
+
+Arguments:
+  d - the number to format
+  sep - a two character string: the thousands separator followed by the
+    decimal separator, for example ",." for 1,234.56 or ".," for 1.234,56
+Returns: the formatted number, such as "1,234.56"
+	EndComment
+	BeginFunction: <string> addSeparators(<double> d, <string> sep)
+		ScalarDecl: final <string> s = format("{0:.2f}", d)
+		ScalarDecl: final <char> comma = char_at(sep, 0)
+		ScalarDecl: final <char> period = char_at(sep, 1)
+		ListDecl: final [<string>] parts = split(s, qr/\./)
+		ScalarDecl: <string> dollars = parts[0] &&& period
+		ListDecl: [<string>] matches
+BeginEval: language =~ qr/pl/
+# Perl doesn't capture the whole match as the first subgroup unless you add extra ()
+		ScalarDecl: final <regex> pattern = qr/((\d+?)(\d{3,3}[,.].*))/
+ElseEval
+		ScalarDecl: final <regex> pattern = qr/(\d+?)(\d{3,3}[,.].*)/
+EndEval
+		Assign: matches = findFirst(dollars, pattern)
+		BeginWhile: listsize(matches) != 0
+			Assign: dollars = matches[1] &&& comma &&& matches[2]
+			Assign: matches = findFirst(dollars, pattern)
+		EndWhile
+		Return: dollars &&& parts[1]
+	EndFunction
+
+	BeginComment:
+Returns the amount held by this object in the requested currency as text,
+with the currency symbol and separators for that currency. Most symbols come
+before the number, but a symbol that starts with a non-breaking space (such
+as the euro, ruble and Bitcoin symbols) is placed after the number.
+
+Arguments:
+  currencyCode - the three letter code of the currency wanted, such as "GBP"
+Returns: the formatted amount, for example "£ 1,234.56" or "1.234,56 €" (with a non-breaking space)
+Throws: runtime_exception when currencyCode is not a known currency code
+	EndComment
+	BeginFunction: <string> getString(<string> currencyCode) throws <runtime_exception>
+		ScalarDecl: <string> currencySymbol = "$"
+		ScalarDecl: <string> currencySeparator = ",."
+		BeginIf: mapContains(currencySymbols, currencyCode)
+			Assign: currencySymbol = currencySymbols{currencyCode}
+			Assign: currencySeparator = currencySeparators{currencyCode}
+		EndIf
+		ScalarDecl: <string> formatStr = ""
+		Comment: If non-breaking space is first in symbol then it goes at end
+		BeginIf: strlen(currencySymbol) > 1 && find(currencySymbol, nonbreakingSpace) == 0
+			Assign: formatStr = "{1:s}{0:s}"
+		Else
+			Assign: formatStr = "{0:s}{1:s}"
+		EndIf
+		ScalarDecl: final <string> currencyValue = try addSeparators(get(currencyCode), currencySeparator)
+		Return: format(formatStr, currencySymbol, currencyValue)
+	EndFunction
+	
+	BeginComment:
+Sets the conversion rates shared by all Currency objects and rebuilds the
+sorted list of legal currency codes (currencyCodes) from the map keys.
+This static method belongs to the class, so it is called as
+Currency::setConversionRates and no object is needed.
+
+Arguments:
+  rates - map from three letter currency code to the number of units of that
+    currency equal to one US dollar. Replaces any earlier rates.
+	EndComment
+	BeginFunction: static void setConversionRates({<string>|<double>} rates)
+		Assign: conversionRates = rates
+		Assign: currencyCodes = sortedKeys(conversionRates)
+	EndFunction
+EndClass
+
+BeginMain:
+	MapDecl: {<string>|<double>} todaysRates := 
+		"AUD" => 1.26,
+		"CAD" => 1.26,
+		"CNY" => 6.47,
+		"EUR" => 0.82,
+		"GBP" => 0.71,
+		"INR" => 72.49,
+		"JPY" => 105.07,
+		"MXN" => 20.68,
+		"RUB" => 74.29,
+		"USD" => 1.0,
+		"XBT" => 0.00001900
+	Statement: Currency::setConversionRates(todaysRates)
+	PrintLine: "Today's currency rates set."
+	BeginTry:
+		UserTypeDecl: ≤Currency≥ c = try new Currency(1.0, "USD")
+		BeginForEach: auto code in Currency::currencyCodes
+			PrintLine: format("{0:s} to {1:s}: {2:s} = {3:s}", "USD", code, try c.getString("USD"), try c.getString(code))
+		EndForEach
+		PrintLine:
+
+		Assign: c = try new Currency(1234.56, "EUR")
+		BeginForEach: auto code in Currency::currencyCodes
+			PrintLine: format("{0:s} to {1:s}: {2:s} = {3:s}", "USD", code, try c.getString("USD"), try c.getString(code))
+		EndForEach
+	Catch: <runtime_exception> ex
+		PrintLine: "Error: ", exception_msg(ex)
+	EndTry
+EndMain
+EndProgram

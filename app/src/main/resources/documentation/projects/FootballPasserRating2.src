@@ -1,0 +1,75 @@
+BeginComment:
+Football Passer Rating Calculator
+
+Computes a quarterback's passer rating using either the NFL or the NCAA
+formula, from statistics typed in by the user.
+
+The program prompts for the number of pass attempts, completions, touchdown
+passes, interceptions and passing yards, and then for 1 (NFL) or 2 (NCAA).
+The NFL rating combines four per-attempt statistics: completion percentage,
+yards per attempt, touchdown percentage and interception percentage, as
+a = (completions/attempts - 0.3) * 5, b = (yards/attempts - 3) * 0.25,
+c = touchdowns/attempts * 20 and d = 2.375 - interceptions/attempts * 25. The
+rating is (a + b + c + d) / 6 * 100. The NCAA rating is
+(8.4 * yards + 330 * touchdowns + 100 * completions - 200 * interceptions)
+divided by attempts. Any choice other than 1 selects the NCAA formula.
+Everything is inside a try block: text that is not an integer throws a
+number format exception, which is caught and reported. The example
+demonstrates input, string to number conversion, exceptions, if/else and
+formulas.
+
+Input: Six lines from the user, each an integer (see the prompts).
+Output: The rating with one decimal, or "Bad input!" with the error message
+if an entry is not an integer.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: FootballPasserRating2
+
+BeginMain:
+	BeginTry:
+		ScalarDecl: <string> inputStr
+		ScalarDecl:	<int> attempts
+		Assign:		inputStr = prompt("Number of attempts: ")
+		CanThrow:	attempts = stoi(inputStr)
+		ScalarDecl:	<int> completions
+		Assign:		inputStr = prompt("Number of completions: ")
+		CanThrow:	completions = stoi(inputStr)
+		ScalarDecl:	<int> touchdownPasses
+		Assign:		inputStr = prompt("Number of touchdown passes: ")
+		CanThrow:	touchdownPasses = stoi(inputStr)
+		ScalarDecl:	<int> interceptions
+		Assign:		inputStr = prompt("Number of interceptions: ")
+		CanThrow:	interceptions = stoi(inputStr)
+		ScalarDecl:	<int> passingYards
+		Assign:		inputStr = prompt("Number of passing yards: ")
+		CanThrow:	passingYards = stoi(inputStr)
+		ScalarDecl:	<int> which
+		Assign:		inputStr = prompt("1 for NFL or 2 for NCAA: ")
+		CanThrow:	which = stoi(inputStr)
+
+		BeginIf: which == 1
+			ScalarDecl: final <double> a = (completions / attempts - 0.3) * 5.
+			ScalarDecl: final <double> b = (passingYards / attempts - 3.) * 0.25
+			ScalarDecl: final <double> c = touchdownPasses / attempts * 20.
+			ScalarDecl: final <double> d = 2.375 - (interceptions / attempts * 25.)
+			ScalarDecl: final <double> rating = (a + b + c + d) / 6. * 100.
+			PrintLine: format("NFL Passer rating: {0:.1f}", rating)
+		Else
+			ScalarDecl: final <double> a = 8.4 * Double(passingYards)
+			ScalarDecl: final <double> b = 330. * Double(touchdownPasses)
+			ScalarDecl: final <double> c = 100. * Double(completions)
+			ScalarDecl: final <double> d = 200. * Double(interceptions)
+			ScalarDecl: final <double> rating = (a + b + c - d) / Double(attempts)
+			PrintLine: format("NCAA Passer rating: {0:.1f}", rating)
+		EndIf
+	Catch:	<number_format_exception> ex
+		PrintLine: "Bad input! " &&& exception_msg(ex)
+	Catch: ...
+		PrintLine: "Don't know what went wrong!"
+	EndTry
+EndMain
+EndProgram

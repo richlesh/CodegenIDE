@@ -1,0 +1,68 @@
+BeginComment:
+Number Guessing Game
+
+A game in which the computer picks a secret number and the player guesses it with hints.
+
+The program asks for the maximum value; a value below 3 prints a message and is replaced by 10, and text that is not a number also becomes 10. The secret number is a random integer from 1 to the maximum. The program then loops: it prompts for a guess, converts the text to an integer, and tells the player whether the guess was too low or too high. The loop ends when the guess matches, and the number of attempts is reported. Text that is not an integer prints a message and is not counted as an attempt. A guess of 0 is ignored without a message, since 0 is also the value used when the text cannot be converted. The program demonstrates input prompts, random numbers, while loops with break, exceptions (try/catch) and string conversion.
+
+Usage: NumberGuessingGame
+Input: The maximum value, then guesses, one per prompt, from standard input.
+Output: Prompts and hints. If the DEBUG pragma is enabled, the secret number is also printed.
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUtils
+#Pragma: DEBUG
+
+BeginProgram: NumberGuessingGame
+
+BeginMain:
+
+	Comment: Get the maximum number.
+	ScalarDecl: <string> inputStr = prompt("Maximum for value: ")
+	ScalarDecl: <int> max = stoi_w_default(inputStr, 10)
+	BeginIf: max < 3
+		PrintLine: "That is too easy, using 10 instead."
+		Assign: max = 10
+	EndIf
+
+BeginEval: language =~ m/cpp/
+	Comment: Seed the pseudo-random number generator.
+	Statement: srand()
+	Statement: rand()
+	Statement: rand()
+	Statement: rand()
+	Statement: rand()
+	Statement: rand()
+EndEval
+	Comment: Compute a pseudo-random match value.
+	ScalarDecl: <int> matchValue = irandom(max) + 1
+	Debug: true : "Don't tell anyone but it is " &&& matchValue
+	PrintLine: "Try to guess the number I'm thinking of between 1 and ", max
+	
+	Comment: Loop allowing the user to guess.
+	ScalarDecl: <int> attempts = 1
+	BeginWhile: true
+		ScalarDecl: const <string> promptMsg = "Guess #" &&& attempts &&& ": "
+		Assign: inputStr = prompt(promptMsg)
+		ScalarDecl: <int> guess = 0
+		BeginTry:
+			CanThrow: guess = stoi(inputStr)
+		Catch: <number_format_exception> ex_
+			PrintLine: "Your input makes no sense to me!"
+		EndTry
+		BeginIf: guess != 0
+			BeginIf: guess == matchValue
+				PrintLine: "You guessed my number in ", attempts, " attempts!"
+				Break:
+			ElseIf: guess < matchValue
+				PrintLine: "Your guess is too low."
+			Else:
+				PrintLine: "Your guess is too high."
+			EndIf
+			Assign: attempts += 1
+		EndIf
+	EndWhile
+EndMain
+EndProgram

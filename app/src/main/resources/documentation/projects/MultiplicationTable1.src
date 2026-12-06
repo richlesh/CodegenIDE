@@ -1,0 +1,39 @@
+BeginComment:
+Multiplication Table for 12
+
+This program prints the multiplication table for 12, from 0 times 12 up to
+12 times 12.
+
+Each line is a separate print statement with the product already worked
+out, so the program has no loop or arithmetic. This is the simplest form of
+the program and shows the amount of repetition that loops and variables are
+later used to remove. The multiplication sign is written with the Unicode
+escape for code point D7. The example demonstrates print statements and
+Unicode escapes.
+
+Usage: MultiplicationTable1
+Output: Thirteen lines such as "7 × 12 = 84".
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: MultiplicationTable1
+
+BeginMain:
+	PrintLine: "0 \u{D7} 12 = 0"
+	PrintLine: "1 \u{D7} 12 = 12"
+	PrintLine: "2 \u{D7} 12 = 24"
+	PrintLine: "3 \u{D7} 12 = 36"
+	PrintLine: "4 \u{D7} 12 = 48"
+	PrintLine: "5 \u{D7} 12 = 60"
+	PrintLine: "6 \u{D7} 12 = 72"
+	PrintLine: "7 \u{D7} 12 = 84"
+	PrintLine: "8 \u{D7} 12 = 96"
+	PrintLine: "9 \u{D7} 12 = 108"
+	PrintLine: "10 \u{D7} 12 = 120"
+	PrintLine: "11 \u{D7} 12 = 132"
+	PrintLine: "12 \u{D7} 12 = 144"
+EndMain
+EndProgram

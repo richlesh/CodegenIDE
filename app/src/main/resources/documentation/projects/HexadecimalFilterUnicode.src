@@ -1,0 +1,56 @@
+BeginComment:
+Hexadecimal Filter (Unicode)
+
+This program is a filter that reads UTF-8 text from standard input and
+prints the Unicode code point of each character in hexadecimal.
+
+The program reads one code point at a time until the end of input. Each
+code point is printed as six hexadecimal digits followed by a space, and a
+newline is printed after every 10 code points. The example demonstrates
+loops, counters, the remainder operator, Unicode code points and formatted
+output. Python and Swift cannot assign a value inside a loop condition,
+so for those languages the read is done in the header of a for loop.
+
+Usage: HexadecimalFilterUnicode < input_file
+Input: Text from standard input.
+Output: Code points as 6 digit hexadecimal numbers, 10 per line. If the
+number of characters is not a multiple of 10 the last line is not ended with
+a newline.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+Pragma: UseUtils
+
+BeginProgram: HexadecimalFilterUnicode
+
+BeginMain:
+	ScalarDecl: <codepoint_t>? c
+	ScalarDecl: <string> hex
+	ScalarDecl: <int> count = 0
+###############################################################################
+# Python and Swift don't have assignment operators usually
+# used in this type of input loop so we have to assign separately.
+###############################################################################
+BeginEval: language =~ m/py|swift/
+	BeginFor: getcodepoint(c); c != EOF; getcodepoint(c)
+		Assign: count += 1
+		Assign: hex = format("{0:06x} ", c!)
+		Print: hex
+		BeginIf: count % 10 == 0
+			PrintLine:
+		EndIf
+	EndFor
+ElseEval:
+	BeginWhile: getcodepoint(c)
+		Assign: count += 1
+		Assign: hex = format("{0:06x} ", c!)
+		Print: hex
+		BeginIf: count % 10 == 0
+			PrintLine:
+		EndIf
+	EndWhile
+EndEval
+EndMain
+EndProgram

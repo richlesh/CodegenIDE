@@ -1,0 +1,61 @@
+BeginComment:
+Roman Numeral Converter
+
+Converts the integers from 0 to 2500 to Roman numerals and prints them.
+
+Two parallel lists hold the Roman symbols (I, IV, V, IX, X, XL, ... M) and
+their values (1, 4, 5, 9, 10, 40, ... 1000). The symbols for 4, 9, 40, 90,
+400 and 900 are included so subtractive forms such as IV and CM need no
+special case. The conversion is a greedy algorithm: starting with the largest
+value, it appends the symbol and subtracts its value from the number for as
+long as the number is at least that value, then moves to the next smaller
+value, until the number reaches 0. The example demonstrates parallel lists,
+a while loop, string concatenation and functions that return a string.
+
+Output: Lines of the form "14 = XIV" for every integer from 0 to 2500.
+The line for 0 has an empty Roman numeral because Roman numerals have no zero.
+
+Copyright © 2017 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: RomanNumerals
+
+ListDecl: [<string>] romanSymbol := "I","IV","V","IX","X","XL","L","XC","C","CD","D","CM","M"
+ListDecl: [<int>] values := 1, 4, 5, 9, 10, 40, 50, 90, 100, 400, 500, 900, 1000
+
+BeginComment:
+Converts a positive integer to its Roman numeral.
+
+The number is repeatedly reduced by the largest Roman value that fits, and
+that value's symbol is appended to the result.
+
+Arguments:
+  i - the integer to convert; 1 or more gives a numeral, 0 gives an empty
+      string. Values above 3999 work but use many M symbols. A negative
+      value gives an empty string.
+Returns: the Roman numeral as a string
+EndComment
+BeginFunction: <string> convertToRomanNumerals(<int> i)
+	ScalarDecl: <string> result = ""
+	ScalarDecl: <int> value = i
+
+	ScalarDecl: <int> currentPosition = listsize(values) - 1
+	BeginWhile: value > 0
+		BeginIf: value >= values[currentPosition]
+			Assign: result &&&= romanSymbol[currentPosition]
+			Assign: value -= values[currentPosition]
+		Else
+			Assign: currentPosition -= 1
+		EndIf
+	EndWhile
+	Return: result
+EndFunction
+
+BeginMain:
+	BeginFor: <int> i in IRANGE(0, 2500)
+		PrintLine: i, " = ", convertToRomanNumerals(i)
+	EndFor
+EndMain
+EndProgram

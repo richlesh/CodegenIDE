@@ -1,0 +1,233 @@
+BeginComment:
+Complex Number Class
+
+Defines a class for complex numbers (numbers of the form a + bi, where i is
+the square root of -1) and tests it with two sample values.
+
+A Complex object stores its real and imaginary parts as two private doubles.
+Public methods return new Complex objects for addition, subtraction,
+multiplication, reciprocal, division, square root, exponential and natural
+logarithm, and doubles for the magnitude (absolute value) and phase (angle).
+Objects are never modified after creation. The formulas used are the standard
+ones: (a+bi)(c+di) = (ac-bd) + (ad+bc)i, 1/(a+bi) = (a-bi)/(a*a+b*b),
+|z| = sqrt(a*a+b*b), and for z = r e^(i*phi), ln(z) = ln(r) + i*phi. The main
+program creates a = 1+1i and b = 3+4i and prints the result of every
+operation. The example demonstrates classes, private data, constructors,
+methods that return objects, preconditions, and the math library.
+
+Output: One labeled line for each operation, for example "a + b: " followed by the sum.
+The phase is shown as "φ(a)" and square root, exponential and logarithm as
+"sqrt", "exp" and "ln".
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+Pragma: UseUtils
+
+BeginProgram: ComplexNumberClass
+
+BeginClass: Complex
+BeginEval: language =~ m/pl/
+Statement: @@@use Math::Trig qw(atan)@@@
+EndEval
+Private:
+Comment: Internal representation for a complex number is two doubles
+	ScalarDecl: <double> real = 0.0
+	ScalarDecl: <double> imaginary = 0.0
+
+Public:
+	BeginComment:
+Constructor. Creates a complex number from its two parts.
+
+Arguments:
+  r - the real part
+  i - the imaginary part
+	EndComment
+	BeginFunction: void __INIT(<double> r, <double> i)
+		Assign: real = r
+		Assign: imaginary = i
+	EndFunction
+
+	BeginComment:
+Adds another complex number to this one.
+
+Arguments:
+  x - the number to add
+Returns: a new Complex equal to this + x
+	EndComment
+	BeginFunction: ≤Complex≥ add(≤Complex≥ x)
+		Return: new Complex(real + x.real, imaginary + x.imaginary)
+	EndFunction
+	
+	BeginComment:
+Subtracts another complex number from this one.
+
+Arguments:
+  x - the number to subtract
+Returns: a new Complex equal to this - x
+	EndComment
+	BeginFunction: ≤Complex≥ sub(≤Complex≥ x)
+		Return: new Complex(real - x.real, imaginary - x.imaginary)
+	EndFunction
+	
+	BeginComment:
+Multiplies this complex number by another.
+
+Arguments:
+  x - the number to multiply by
+Returns: a new Complex equal to this * x
+	EndComment
+	BeginFunction: ≤Complex≥ mul(≤Complex≥ x)
+		Return: new Complex(real * x.real - imaginary * x.imaginary, real * x.imaginary + imaginary * x.real)
+	EndFunction
+	
+	BeginComment:
+Computes the reciprocal 1 / this, which is the conjugate divided by the
+square of the magnitude.
+
+Returns: a new Complex equal to 1 / this
+Throws: a precondition failure if this is 0+0i (checked only when
+Pragma: DEBUG is on; otherwise dividing by zero gives an infinity or NaN)
+	EndComment
+	BeginFunction: ≤Complex≥ recip()
+		ScalarDecl: final <double> magSquared = real * real + imaginary * imaginary
+		Precondition: magSquared != 0. : "Can't compute reciprocal of 0+0i"
+		Return: new Complex(real / magSquared, - imaginary / magSquared)
+	EndFunction
+	
+	BeginComment:
+Divides this complex number by another, by multiplying by the reciprocal of x.
+
+Arguments:
+  x - the divisor; must not be 0+0i
+Returns: a new Complex equal to this / x
+Throws: a precondition failure from recip if x is 0+0i (only when
+Pragma: DEBUG is on)
+	EndComment
+	BeginFunction: ≤Complex≥ div(≤Complex≥ x)
+		Return: this.mul(x.recip())
+	EndFunction
+	
+	BeginComment:
+Computes the magnitude (absolute value, or distance from the origin) of this
+complex number.
+
+Returns: sqrt(real*real + imaginary*imaginary)
+	EndComment
+	BeginFunction: <double> abs()
+		ScalarDecl: final <double> magSquared = real * real + imaginary * imaginary
+		Return: sqrt(magSquared)
+	EndFunction
+	
+	BeginComment:
+Computes the phase (angle) of this complex number in radians, measured from
+the positive real axis.
+
+It uses the half-angle identity phase = 2 * atan(imaginary / (magnitude +
+real)). That expression is undefined on the negative real axis, so that case
+returns pi directly.
+
+Returns: the phase in radians, in the range greater than -pi and up to pi
+Throws: a precondition failure if this is 0+0i (only when Pragma: DEBUG is on)
+	EndComment
+	BeginFunction: <double> phase()
+		Precondition: real != 0. || imaginary != 0. : "Can't compute phase of 0+0i"
+		ScalarDecl: final <double> magnitude = this.abs()
+		BeginIf: real < 0. && imaginary == 0.
+			Return: pi()
+		EndIf
+		Return: 2. * atan(imaginary / (magnitude + real))
+	EndFunction
+	
+	BeginComment:
+Computes the principal square root of this complex number.
+
+The real part is sqrt((magnitude + real) / 2). The imaginary part is
+sqrt((magnitude - real) / 2), negated when the imaginary part of this number
+is negative. A zero imaginary part counts as positive, so the square root of
+a negative real number such as -4+0i is 0+2i.
+
+Returns: a new Complex that is the square root
+	EndComment
+	BeginFunction: ≤Complex≥ csqrt()
+		ScalarDecl: final <double> mag = this.abs()
+		ScalarDecl: final <double> r = sqrt((real + mag) / 2.)
+		ScalarDecl: <double> i = sqrt((-real + mag) / 2.)
+		BeginIf: imaginary < 0.
+			Assign: i = -i
+		EndIf
+		Return: new Complex(r, i)
+	EndFunction
+
+	BeginComment:
+Computes e raised to this complex number, using Euler's formula
+e^(a+bi) = e^a * (cos b + i sin b).
+
+Returns: a new Complex equal to e^this
+	EndComment
+	BeginFunction: ≤Complex≥ cexp()
+		ScalarDecl: final <double> mag = exp(real)
+		Return: new Complex(mag * cos(imaginary), mag * sin(imaginary))
+	EndFunction
+
+	BeginComment:
+Computes the natural logarithm of this complex number: the real part is the
+log of the magnitude and the imaginary part is the phase.
+
+Returns: a new Complex equal to ln(this)
+Throws: a precondition failure from phase if this is 0+0i (only when
+Pragma: DEBUG is on)
+	EndComment
+	BeginFunction: ≤Complex≥ clog()
+		ScalarDecl: final <double> mag = this.abs()
+		Return: new Complex(log(mag), phase())
+	EndFunction
+
+	BeginComment:
+Converts this complex number to text.
+
+Returns: "0.0" when both parts are 0, only the imaginary part followed by i
+when the real part is 0 (for example "2.5i"), only the real part when the
+imaginary part is 0, otherwise
+real part, then a sign, then the imaginary part and i (for example "1+1i" or
+"3-4i")
+	EndComment
+	BeginFunction: <string> toString()
+		BeginIf: real == 0.0 && imaginary == 0.0
+			Return: "0.0"
+		ElseIf: real == 0.0
+			Return: string(imaginary) &&& "i"
+		ElseIf: imaginary == 0.0
+			Return: string(real)
+		ElseIf: imaginary < 0
+			Return: string(real) &&& string(imaginary) &&& "i"
+		Else
+			Return: string(real) &&& "+" &&& string(imaginary) &&& "i"
+		EndIf
+	EndFunction
+EndClass
+
+BeginMain:
+	UserTypeDecl: ≤Complex≥ a = new Complex(1., 1.)
+	UserTypeDecl: ≤Complex≥ b = new Complex(3., 4.)
+	PrintLine: "a: ", a.toString()
+	PrintLine: "b: ", b.toString()
+	PrintLine: "a + b: ", a.add(b).toString()
+	PrintLine: "a - b: ", a.sub(b).toString()
+	PrintLine: "a * b: ", a.mul(b).toString()
+	PrintLine: "1 / a: ", a.recip().toString()
+	PrintLine: "1 / b: ", b.recip().toString()
+	PrintLine: "a / b: ", a.div(b).toString()
+	PrintLine: "|a|: ", a.abs()
+	PrintLine: "|b|: ", b.abs()
+	PrintLine: "φ(a): ", a.phase()
+	PrintLine: "φ(b): ", b.phase()
+	PrintLine: "sqrt(a): ", a.csqrt().toString()
+	PrintLine: "sqrt(b): ", b.csqrt().toString()
+	PrintLine: "exp(a): ", a.cexp().toString()
+	PrintLine: "exp(b): ", b.cexp().toString()
+	PrintLine: "ln(a): ", a.clog().toString()
+	PrintLine: "ln(b): ", b.clog().toString()
+EndMain
+EndProgram

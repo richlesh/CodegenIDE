@@ -1,0 +1,83 @@
+BeginComment:
+Unicode Test Page
+
+This program prints a test page of Unicode characters to check that your
+terminal and fonts display them properly in each language.
+
+For each block of characters (Basic Latin, Latin-1, Latin Extended-A and
+-B, Greek and Coptic, Cyrillic and a range of symbols labeled "Other") the
+program prints a heading and then loops over a range of code points, printing the
+character for each with chr(). A new line is started after each code point whose
+value has a remainder of 31 when divided by 32, so most rows hold 32 characters.
+The example demonstrates loops, ranges, character codes and the remainder operator.
+
+Input: None
+Output: The headings and characters of each block.
+
+Copyright © 2016 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: UnicodeTest
+
+BeginMain:
+	PrintLine: "Basic Latin"
+	BeginFor: <int> i in XRANGE(0x20, 0x7f)
+		Print: chr(i)
+		BeginIf: i % 32 == 31
+			PrintLine:
+		EndIf
+	EndFor
+	PrintLine:
+	PrintLine:
+	PrintLine: "Latin-1"
+	BeginFor: <int> i in IRANGE(0xa0, 0xff)
+		Print: chr(i)
+		BeginIf: i % 32 == 31
+			PrintLine:
+		EndIf
+	EndFor
+	PrintLine:
+	PrintLine: "Latin Extended-A"
+	BeginFor: <int> i in IRANGE(0x100, 0x17f)
+		Print: chr(i)
+		BeginIf: i % 32 == 31
+			PrintLine:
+		EndIf
+	EndFor
+	PrintLine:
+	PrintLine: "Latin Extended-B"
+	BeginFor: <int> i in IRANGE(0x180, 0x24f)
+		Print: chr(i)
+		BeginIf: i % 32 == 31
+			PrintLine:
+		EndIf
+	EndFor
+	PrintLine:
+	PrintLine:
+	PrintLine: "Greek and Coptic"
+	BeginFor: <int> i in IRANGE(0x374, 0x3ff)
+		Print: chr(i)
+		BeginIf: i % 32 == 31
+			PrintLine:
+		EndIf
+	EndFor
+	PrintLine:
+	PrintLine: "Cyrillic"
+	BeginFor: <int> i in IRANGE(0x400, 0x4ff)
+		Print: chr(i)
+		BeginIf: i % 32 == 31
+			PrintLine:
+		EndIf
+	EndFor
+	PrintLine:
+	PrintLine: "Other"
+	BeginFor: <int> i in IRANGE(0x2070, 0x26f0)
+		Print: chr(i)
+		BeginIf: i % 32 == 31
+			PrintLine:
+		EndIf
+	EndFor
+EndMain
+EndProgram

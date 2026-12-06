@@ -1,0 +1,127 @@
+BeginComment:
+Palindrome Search
+
+This program searches a text file, such as a dictionary or word list,
+and prints every line that is a palindrome.
+
+A line is cleaned by removing every character that is not a letter,
+digit or underscore and converting the rest to lowercase. A cleaned text of at least
+4 characters is a palindrome if each character equals its mirror image,
+comparing the first with the last, the second with the second to last, and
+so on, up to the middle. Matching lines are printed as they were
+in the file. The program demonstrates file input, regular expressions,
+strings, loops, early returns and exceptions. Python and Swift use a for
+loop for the input because they cannot assign a value inside a loop
+condition.
+
+Usage: PalindromeSearch <filename>
+  filename - path of a UTF-8 text file
+Input: The lines of the file.
+Output: The lines that are palindromes. An error message is printed if
+the file cannot be opened. Prints a syntax message and exits with status 1
+if the argument count is not one.
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+Pragma: UseUtils
+
+BeginProgram: PalindromeSearch
+
+
+BeginComment:
+Checks whether text reads the same forward and backward after removing
+non-word characters and converting the remaining text to lowercase.
+
+Arguments:
+  s - the text to check
+Returns: true if the cleaned text is at least four characters long and is
+a palindrome; false otherwise
+EndComment
+BeginFunction: <bool> isPalindrome(<string> s)
+    ScalarDecl: <string> s0 = replaceAll(s, qr/\W+/g, "")
+    Assign: s0 = tolower(s0)
+    ScalarDecl: const <int> sLen = strlen(s0)
+    BeginIf: sLen < 4
+        Return: false
+    EndIf
+    BeginFor: <int> x in IRANGE(0, (sLen - 1) // 2)
+        BeginIf: codepoint_at(s0, x) != codepoint_at(s0, sLen - 1 - x)
+            Return: false
+        EndIf
+    EndFor
+    Return: true
+EndFunction
+
+
+BeginComment:
+Reads a UTF-8 text file line by line and prints each palindrome line
+without changing its case or punctuation.
+
+Arguments:
+  filespec - the path of the input file
+Throws: io_exception when the input file cannot be opened
+EndComment
+BeginFunction: async void searchTextFile(<string> filespec) throws <io_exception>
+BeginEval: language =~ m/cpp|java|js|py|swift/
+    ScalarDecl: Const <ifilehandle>? ifh = openFileRead(filespec)
+BeginEval: language =~ m/cpp|js|swift/
+    BeginIf: isBad(ifh)
+        Throw: <io_exception> : "Problem opening input file!"
+    EndIf
+EndEval
+ElseIfEval: language =~ m/pl/
+    ScalarDecl: <ifilehandle> ifh
+    ScalarDecl: <bool> isGood = openFileRead(ifh, filespec)
+    BeginIf: !isGood
+        Throw: <io_exception> : "Problem opening input file!"
+    EndIf
+EndEval
+    Statement: utf8mode(ifh)
+    ScalarDecl: <string>? line
+###############################################################################
+# Python and Swift don't have assignment operators usually
+# used in this type of input loop so we have to assign separately.
+###############################################################################
+BeginEval: language =~ m/py|swift/
+    BeginFor: getline(line, ifh!); line != EOF; getline(line, ifh!)
+        BeginIf: isPalindrome(line!)
+            PrintLine: line!
+        EndIf
+    EndFor
+ElseEval
+    BeginWhile: getline(line, ifh)
+BeginEval: language eq "pl"
+        Statement: chomp(line)
+EndEval
+        BeginIf: isPalindrome(line)
+            PrintLine: line
+        EndIf
+    EndWhile
+EndEval
+    Statement: close(ifh!)
+EndFunction
+
+BeginComment:
+Runs the palindrome search and prints an error message if it catches 
+an I/O exception.
+
+Command-line argument: The path to the input file.
+Exit status: If the argument count is not one, prints usage and exits with 
+status 1.
+EndComment
+
+BeginMain:
+    BeginIf: program_args_not_equal(1)
+        PrintLine: "Syntax: ", PROGRAM_NAME, " {filename}"
+        Statement: exit(1)
+    EndIf
+    ScalarDecl: <string> filespec = program_arg(1)
+    BeginTry:
+        CanThrow: await searchTextFile(filespec)
+    Catch: <io_exception> ex
+        PrintLine: "Error: ", exception_msg(ex)
+    EndTry
+EndMain
+EndProgram

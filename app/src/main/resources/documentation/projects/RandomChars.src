@@ -1,0 +1,59 @@
+BeginComment:
+Random Unicode Character Generator
+
+Writes a given number of random Unicode characters, chosen uniformly from a
+range of code points. It is useful for producing test data for programs that
+handle Unicode text, such as FrequencyTableChars.
+
+Each character is a random code point from min to max inclusive, found by
+adding a random integer from 0 up to the size of the range to min. Control
+characters are skipped and do not count toward the total. The code points are
+written as characters in the output encoding. Demonstrates command line
+arguments, preconditions, loops, random numbers and Unicode output.
+
+Usage: RandomChars <min> <max> <count>
+  min - the smallest code point, 0 to 0x1ffff (decimal)
+  max - the largest code point, up to 0x1ffff and greater than min
+  count - how many characters to write
+Output: count random characters on one line, with no trailing newline. If the
+  argument count is not 3 a syntax message is printed and the program exits
+  with status 1.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: RandomChars
+
+BeginMain:
+	BeginIf: program_args_not_equal(3)
+		PrintLine: "Syntax: ", PROGRAM_NAME, " min max count"
+		Statement: exit(1)
+	EndIf
+	ScalarDecl: <int> min = stoi_w_default(program_arg(1), 0)
+	ScalarDecl: <int> max = stoi_w_default(program_arg(2), 0)
+	ScalarDecl: <int> count = stoi_w_default(program_arg(3), 0)
+	ScalarDecl: <int> diff = max - min + 1
+	
+	Precondition: min >= 0 && min <= 0x1ffff
+	Precondition: max >= 0 && max <= 0x1ffff
+	Precondition: max > min
+
+BeginEval: language =~ m/cpp/
+	Statement: srand()
+EndEval
+	ScalarDecl: <codepoint_t> c
+	ScalarDecl: <int> i = 0
+	BeginWhile: i < count
+		Assign: c = min + irandom(diff)
+		BeginIf: !(isctrl(c))
+			Statement: putcodepoint(c)
+			Assign: i += 1
+		EndIf
+	EndWhile
+BeginEval: language =~ m/cpp|java/
+	Statement: flush(STDOUT)
+EndEval
+EndMain
+EndProgram

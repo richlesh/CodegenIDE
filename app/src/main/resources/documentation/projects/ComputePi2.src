@@ -1,0 +1,48 @@
+BeginComment:
+Computing π with the Monte Carlo Method
+
+This program estimates the value of π using random numbers and reports how
+far the estimate is from the true value.
+
+Consider a unit square with a quarter circle of radius 1 inscribed in it.
+The quarter circle covers π/4 of the square's area. The program picks
+1,000,000 random points (x, y) with x and y between 0 and 1 and counts those
+with x * x + y * y <= 1, which lie inside the circle. The fraction of points
+inside, multiplied by 4, estimates π. More samples give a better estimate,
+but the error shrinks slowly (roughly in proportion to the square root of
+the number of samples), so the result is typically correct to only two or
+three digits. The example demonstrates constants, loops, random numbers, counting
+with an accumulator and formatted output. In the C++ version the random
+number generator is seeded from the clock so each run differs.
+
+Usage: ComputePi2
+Output: The estimate of π with 15 decimal places, and the absolute
+  difference between the estimate and the library value of π in
+  scientific notation.
+
+Copyright © 2017 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: ComputePi2
+
+ScalarDecl: const <int> MAX_SAMPLES = 1000000
+
+BeginMain:
+BeginEval: language =~ m/cpp/
+	Statement: srand(time(0))
+EndEval
+	ScalarDecl: <int> insideCount = 0
+	BeginFor: <int> i_ in XRANGE(0, MAX_SAMPLES)
+		ScalarDecl: const <double> x = random()
+		ScalarDecl: const <double> y = random()
+		BeginIf: x * x + y * y <= 1.0
+			Assign: insideCount += 1
+		EndIf
+	EndFor
+	ScalarDecl: const <double> pi = (double(insideCount) / double(MAX_SAMPLES)) * 4
+	PrintLine: format("pi: {0:.15f}", pi)
+	PrintLine: format("abs(pi - π): {0:.10e}", fabs(pi - pi()))
+EndMain
+EndProgram

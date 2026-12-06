@@ -1,0 +1,117 @@
+BeginComment:
+Merge Sort
+
+Demonstrates the merge sort algorithm by sorting a list of random integers and printing the list before and after.
+
+Merge sort uses divide and conquer with recursion. A list of zero or one elements is already sorted (the base case). Otherwise the list is split into a first half and a second half, each half is sorted by calling mergeSort recursively, and the two sorted halves are merged. Merging repeatedly takes the smaller of the front elements of the two lists, then copies whatever remains of the list that is not empty. When values are equal the left one is taken first, so the sort is stable. The original list is not changed by the sort function; a new list is returned. The program demonstrates recursion, lists and command line arguments.
+
+Usage: MergeSort <list_size> <max_int>
+  list_size - number of random integers to generate (default 10 if not a number)
+  max_int   - random values are 0 up to but not including max_int (default 100 if not a number)
+Output: "Random List", the unsorted list, "Sorted List", then the sorted list. If the number of arguments is wrong a syntax message is printed and the program exits with status 1.
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+BeginProgram: MergeSort
+
+BeginComment:
+Merges two lists that are already sorted in ascending order into one sorted list. The input lists are not modified.
+
+Arguments:
+  left - a sorted list of integers
+  right - a sorted list of integers
+Returns: a new sorted list containing all the elements of both lists
+EndComment
+BeginFunction: [<int>] merge([<int>] left, [<int>] right)
+    ListDecl: [<int>] result
+	ScalarDecl: <int> leftPtr = 0
+	ScalarDecl: <int> rightPtr = 0
+	ScalarDecl: final <int> leftSize = listsize(left)
+	ScalarDecl: final <int> rightSize = listsize(right)
+
+	BeginWhile: leftPtr < leftSize && rightPtr < rightSize
+		BeginIf: left[leftPtr] <= right[rightPtr]
+			Statement: push(result, left[leftPtr])
+			Assign: leftPtr += 1
+        Else
+ 			Statement: push(result, right[rightPtr])
+			Assign: rightPtr += 1
+		EndIf
+	EndWhile
+
+    Comment: Either left or right may have elements left; consume them.
+    Comment: (Only one of the following loops will actually be entered.)
+    BeginWhile: leftPtr < leftSize
+		Statement: push(result, left[leftPtr])
+		Assign: leftPtr += 1
+	EndWhile
+    BeginWhile: rightPtr < rightSize
+		Statement: push(result, right[rightPtr])
+		Assign: rightPtr += 1
+	EndWhile
+    Return: result
+EndFunction
+
+BeginComment:
+Sorts a list of integers using recursive merge sort. A list with at most one element is returned as is. Otherwise the list is split at the halfway point, each half is sorted recursively and the results are merged.
+
+Arguments:
+  list - the list of integers to sort (not modified)
+Returns: a list with the same values in ascending order
+EndComment
+BeginFunction: [<int>] mergeSort([<int>] list)
+	ScalarDecl: final <int> listSize = listsize(list)
+    Comment: Base case. A list of zero or one elements is sorted, by definition.
+    BeginIf: listSize <= 1
+		ListDecl: final [<int>] sortedList = list
+        Return: sortedList
+    EndIf
+
+    Comment:  Recursive case. First, divide the list into equal-sized sublists
+    Comment:  consisting of the first half and second half of the list.
+    Comment:  This assumes lists start at index 0.
+    ListDecl: [<int>] left
+    ListDecl: [<int>] right
+    ScalarDecl: final <int> halfwayPoint = listSize // 2
+    BeginFor: <int> i in XRANGE(0, listSize)
+        BeginIf: i < halfwayPoint
+        	Statement: push(left, list[i])
+		Else
+        	Statement: push(right, list[i])
+        EndIf
+	EndFor
+
+    Comment: Recursively sort both sublists.
+    Assign: left = mergeSort(left)
+    Assign: right = mergeSort(right)
+
+    Comment: Then merge the now-sorted sublists.
+    ListDecl: final [<int>] result = merge(left, right)
+    Return: result
+EndFunction
+
+BeginMain:
+	BeginIf: program_args_not_equal(2)
+		PrintLine: "Syntax: ", PROGRAM_NAME, " list_size max_int"
+		Statement: exit(1)
+	EndIf
+	ScalarDecl: final <int> listSize = stoi_w_default(program_arg(1), 10)
+	ScalarDecl: final <int> maxInt = stoi_w_default(program_arg(2), 100)
+
+	ListDecl: [<int>] listToSort
+BeginEval: language =~ m/cpp/
+	Statement: srand()
+EndEval
+	PrintLine: "Random List"
+	BeginFor: <int> i_ in XRANGE(0, listSize)
+		Statement: push(listToSort, irandom(maxInt))
+	EndFor
+	PrintLine: listToString(listToSort)
+
+	Assign: listToSort = mergeSort(listToSort)
+
+	PrintLine: "Sorted List"
+	PrintLine: listToString(listToSort)
+EndMain
+EndProgram

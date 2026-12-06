@@ -1,0 +1,40 @@
+BeginComment:
+Magic or Math?
+
+Performs a number trick with a random starting number. The final answer is
+always 5, which looks like magic but is just algebra.
+
+The program picks a random integer value from 0 to 99 and remembers it. It
+doubles the value, adds 10, divides by 2, and subtracts the original value.
+If the starting value is x, then (2x + 10) / 2 - x = x + 5 - x = 5. Each step
+is printed. For C++ the random number generator is seeded with srand() so
+that each run gives a different number. The example demonstrates random
+numbers, compound assignment operators, and a final constant.
+
+Output: The value after each step, and a closing line stating that the
+answer should be 5.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+BeginProgram: MagicOrMath
+
+
+BeginMain:
+BeginEval: language =~ m/cpp/
+	Statement: srand()
+EndEval
+	ScalarDecl: <int> value = irandom(100)
+	ScalarDecl: final <int> originalValue = value
+	PrintLine: "Value: ", value
+	Assign: value *= 2
+	PrintLine: "Double Value: ", value
+	Assign: value += 10
+	PrintLine: "Now add 10: ", value
+	Assign: value /= 2
+	PrintLine: "Cut in half: ", value
+	Assign: value -= originalValue
+	PrintLine: "Subtract Original Value: ", value
+	PrintLine: "Answer above should be 5"
+EndMain
+EndProgram

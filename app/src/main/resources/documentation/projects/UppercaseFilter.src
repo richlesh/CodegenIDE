@@ -1,0 +1,35 @@
+BeginComment:
+Uppercase Filter
+
+Copies standard input to standard output, converting every letter to upper case.
+
+The program reads one Unicode code point at a time until the end of input and writes the upper case version of each. Characters that have no upper case form are unchanged. Because Python and Swift cannot assign inside a loop condition, those versions use a for loop that reads in the loop header; other languages use a while loop whose condition does the reading. It demonstrates filters, standard input and output, and loops that read until end of input.
+
+Usage: UppercaseFilter
+Input: Text on standard input.
+Output: The same text with letters in upper case.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: UppercaseFilter
+
+BeginMain:
+	ScalarDecl: <codepoint_t>? c
+###############################################################################
+# Python and Swift don't have assignment operators usually
+# used in this type of input loop so we have to assign separately.
+###############################################################################
+BeginEval: language =~ m/py|swift/
+	BeginFor: getcodepoint(c); c != EOF; getcodepoint(c)
+		Statement: putcodepoint(toupper(c!))
+	EndFor
+ElseEval
+	BeginWhile: getcodepoint(c)
+		Statement: putcodepoint(toupper(c))
+	EndWhile
+EndEval
+EndMain
+EndProgram

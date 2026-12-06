@@ -1,0 +1,30 @@
+BeginComment:
+Dog Years Converter
+
+Converts an age in dog years to human years using the rule of thumb that
+one dog year equals 7 human years.
+
+The age is read from the command line, multiplied by the constant 7 and
+printed. Demonstrates constants, command line arguments with a default
+value, integer arithmetic and output.
+
+Usage: DogYearsCmdLine <dog_years>
+  dog_years - whole number of dog years; if missing or not an integer it
+    is treated as 0
+Output: One line such as "3 dog years = 21 human years".
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: DogYearsCmdLine
+
+ScalarDecl: final <int> HUMAN_YEARS_PER_DOG_YEAR = 7
+
+BeginMain:
+	ScalarDecl: <int> dogYears = stoi_w_default(program_arg(1), 0)
+	ScalarDecl: <int> humanYears = dogYears * HUMAN_YEARS_PER_DOG_YEAR
+	PrintLine: dogYears, " dog years = ", humanYears, " human years"
+EndMain
+EndProgram

@@ -1,0 +1,64 @@
+BeginComment:
+Bubble Sort
+
+Demonstrates the bubble sort algorithm by sorting a list of random integers and printing the list before and after.
+
+Bubble sort makes repeated passes over the list. On each pass, neighboring elements are compared and swapped if they are out of order, so the largest remaining value "bubbles" to the end. After a pass, the last position that was examined is in its final place, so each pass looks at one element fewer. If a pass makes no swaps the list is already sorted and the sort stops early. The program demonstrates lists, nested loops, swapping with a temporary variable, an inout parameter (the list is sorted in place), and command line arguments.
+
+Usage: BubbleSort <list_size> <max_int>
+  list_size - number of random integers to generate (default 10 if not a number)
+  max_int   - random values are 0 up to but not including max_int (default 100 if not a number)
+Output: "Random List", the unsorted list, "Sorted List", then the sorted list. If the number of arguments is wrong a syntax message is printed and the program exits with status 1.
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+BeginProgram: BubbleSort
+
+BeginComment:
+Sorts a list of integers into ascending order using bubble sort. The list is changed in place. The outer loop shortens the unsorted region by one each pass; the inner loop swaps neighbors that are out of order; the outer loop ends early when a pass makes no swaps.
+
+Arguments:
+  list - the list to sort; modified in place (inout)
+EndComment
+BeginFunction: void bubbleSort(inout [<int>] list)
+	BeginFor: <int> i in IRANGE(listsize(list) - 2, 0, -1)
+		ScalarDecl: <bool> hasSwap = false
+		BeginFor: <int> j in IRANGE(0, i)
+			BeginIf: list[j] > list[j + 1]
+				ScalarDecl: final <int> temp = list[j + 1]
+				Assign: list[j + 1] = list[j]
+				Assign: list[j] = temp
+				Assign: hasSwap = true
+			EndIf
+		EndFor
+		BeginIf: !hasSwap
+			Break:
+		EndIf
+	EndFor
+EndFunction
+
+BeginMain:
+	BeginIf: program_args_not_equal(2)
+		PrintLine: "Syntax: ", PROGRAM_NAME, " list_size max_int"
+		Statement: exit(1)
+	EndIf
+	ScalarDecl: final <int> listSize = stoi_w_default(program_arg(1), 10)
+	ScalarDecl: final <int> maxInt = stoi_w_default(program_arg(2), 100)
+
+	ListDecl: [<int>] listToSort
+BeginEval: language =~ m/cpp/
+	Statement: srand()
+EndEval
+	PrintLine: "Random List"
+	BeginFor: <int> i_ in XRANGE(0, listSize)
+		Statement: push(listToSort, irandom(maxInt))
+	EndFor
+	PrintLine: listToString(listToSort)
+
+	Statement: bubbleSort(&listToSort)
+
+	PrintLine: "Sorted List"
+	PrintLine: listToString(listToSort)
+EndMain
+EndProgram

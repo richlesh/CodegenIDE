@@ -1,0 +1,50 @@
+BeginComment:
+Aligning Floating-Point Numbers with format()
+
+This program demonstrates the floating-point conversions of format() by
+printing four real numbers: pi, e, Avogadro's number and the mass of an
+electron in kilograms.
+
+Each number is printed in three formats. General (g) chooses fixed or
+scientific notation depending on the magnitude, fixed (f) always shows
+digits after a decimal point, and scientific (e) shows a mantissa and a
+power of ten. For each format the number is shown with the default
+precision, with 2 digits of precision, and with 2 digits of precision
+right-aligned in a field 10 characters wide between vertical bars. The
+program also shows Unicode characters in strings.
+
+Usage: AligningFloatingPointWithFormat
+Output: Three groups of four lines, headed "General Format", "Fixed Format"
+and "Scientific Format". Each line has a symbol and the number in the three
+styles described above.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: AligningFloatingPointWithFormat
+
+ScalarDecl: final <double> avogadro = 6.0221412927e23
+ScalarDecl: final <double> electron_mass = 9.1093821545e-31
+	
+BeginMain:
+	PrintLine: "General Format"
+	PrintLine: format("π: {0:g} {0:.2g} |{0:10.2g}|", pi())
+	PrintLine: format("ℯ: {0:g} {0:.2g} |{0:10.2g}|", e())
+	PrintLine: format("N\u{2090}: {0:g} {0:.2g} |{0:10.2g}|", avogadro)
+	PrintLine: format("m\u{2091}: {0:g} {0:.2g} |{0:10.2g}|", electron_mass)
+
+	PrintLine: "Fixed Format"
+	PrintLine: format("π: {0:f} {0:.2f} |{0:10.2f}|", pi())
+	PrintLine: format("ℯ: {0:f} {0:.2f} |{0:10.2f}|", e())
+	PrintLine: format("N\u{2090}: {0:f} {0:.2f} |{0:10.2f}|", avogadro)
+	PrintLine: format("m\u{2091}: {0:f} {0:.2f} |{0:10.2f}|", electron_mass)
+
+	PrintLine: "Scientific Format"
+	PrintLine: format("π: {0:e} {0:.2e} |{0:10.2e}|", pi())
+	PrintLine: format("ℯ: {0:e} {0:.2e} |{0:10.2e}|", e())
+	PrintLine: format("N\u{2090}: {0:e} {0:.2e} |{0:10.2e}|", avogadro)
+	PrintLine: format("m\u{2091}: {0:e} {0:.2e} |{0:10.2e}|", electron_mass)
+EndMain
+EndProgram

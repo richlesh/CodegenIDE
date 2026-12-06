@@ -1,0 +1,82 @@
+BeginComment:
+Twelve Days of Christmas Lyrics
+
+This program prints the complete lyrics of the carol "The Twelve Days of
+Christmas".
+See: https://en.wikipedia.org/wiki/The_Twelve_Days_of_Christmas_(song)
+
+Two lists hold the data: phrases holds the gift for each day and ordinals holds the
+words "first" through "twelfth". The function printVerse prints one verse. It
+prints the opening line for the day, then counts down through the gifts from the
+day number to the second gift, then finishes with the partridge, adding "and"
+before it on every day except the first. The main program calls printVerse for
+days 1 through 12. The example demonstrates lists, a function with a parameter,
+loops that count down, and nested if statements.
+
+Input: None
+Output: Twelve verses, each followed by a blank line.
+
+Copyright © 2016 Richard Lesh.  All rights reserved.
+EndComment
+
+BeginProgram: TwelveDaysOfChristmasLyrics
+
+ListDecl: final [<string>] phrases :=
+	"a partridge in a pear tree!",
+	"two turtle doves",
+	"three french hens",
+	"four calling birds",
+	"five gold rings",
+	"six geese a-laying",
+	"seven swans a-swimming",
+	"eight maids a-milking",
+	"nine ladies dancing",
+	"ten lords a-leaping",
+	"eleven pipers piping",
+	"twelve drummers drumming"
+EndListDecl
+
+ListDecl: final [<string>] ordinals :=
+	"first",
+	"second",
+	"third",
+	"fourth",
+	"fifth",
+	"sixth",
+	"seventh",
+	"eighth",
+	"ninth",
+	"tenth",
+	"eleventh",
+	"twelfth"
+EndListDecl
+
+BeginComment:
+Prints one verse of the song.
+
+Arguments:
+  num - the day number, 1 to 12; there is no range check, so other values
+    index outside the lists
+EndComment
+BeginFunction: void printVerse(<int> num)
+	Print: "On the ", ordinals[num - 1], " day of Christmas "
+	PrintLine: "my true love sent to me,"
+	BeginFor: <int> i in IRANGE(num - 1, 0, -1)
+		BeginIf: i ==0
+			BeginIf: num != 1
+				Print: "and "
+			EndIf
+			PrintLine: phrases[0]
+		Else:
+			PrintLine: phrases[i], ","
+		EndIf
+	EndFor
+	PrintLine:
+EndFunction
+
+BeginMain:
+	BeginFor: <int> i in IRANGE(1, listsize(phrases))
+		Statement: printVerse(i)
+	EndFor
+EndMain
+EndProgram

@@ -1,0 +1,74 @@
+BeginComment:
+Federal Income Tax Calculator
+
+Computes United States federal income tax using progressive tax brackets for
+a single filer, a married couple filing jointly, or a head of household.
+The bracket limits are the 2020 tax year amounts.
+
+Income is taxed in layers. Each bracket has an upper limit and a rate (10%,
+12%, 22%, 24%, 32%, 35% and 37%). The part of the income inside a bracket is
+taxed at that bracket's rate, and the part above the last limit is taxed at
+the top rate of 37%. Three lists hold the bracket limits for the filing
+statuses, and one list holds the rates. The loop adds up the tax for each
+bracket in turn: if the income ends inside the bracket it adds the tax on
+the portion of income above the previous limit and stops with Break;
+otherwise it taxes the whole bracket and moves on. Any filing status other
+than H or M is treated as single. The example demonstrates lists,
+command-line arguments, loops with Break, and formatted output.
+
+Usage: IncomeTax3 <income> <status>
+  income - taxable income in dollars (a value that is not a number is 0)
+  status - S for single, M for married filing jointly, H for head of
+           household (case sensitive; anything else is treated as S)
+Output: One line with the tax in dollars with two decimals. If the number of
+arguments is not two, a "Syntax:" line is printed and the program exits with
+status 1.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseCmdArgs
+
+BeginProgram: IncomeTax3
+
+ListDecl: [<double>] taxRates := 0.10, 0.12, 0.22, 0.24, 0.32, 0.35, 0.37
+ListDecl: [<double>] singleBracketMax := 9875, 40125, 85525, 163300, 207350, 518400
+ListDecl: [<double>] marriedBracketMax := 19750, 80250, 171050, 326600, 414700, 622050
+ListDecl: [<double>] householdBracketMax := 14100, 53700, 85500, 163300, 207350, 518400
+	
+BeginMain:
+	ScalarDecl: <double> income = 0.
+	ScalarDecl: <string> status = "S"
+	ScalarDecl: <double> incomeTax = 0.
+	BeginIf: program_args_equal(2)
+		Assign: income = stod_w_default(program_arg(1), 0)
+		Assign: status = program_arg(2)
+	Else:
+		PrintLine: format("Syntax: {0:s} income S|M|H", PROGRAM_NAME)
+		Statement: exit(1)
+	EndIf
+	
+	ListDecl: [<double>] bracketMax = singleBracketMax
+	BeginIf: status eq "H"
+		Assign: bracketMax = householdBracketMax
+	ElseIf: status eq "M"
+		Assign: bracketMax = marriedBracketMax
+	EndIf
+	
+	ScalarDecl: <double> lastBracketMax = 0.
+	BeginFor: <int> i in XRANGE(0, listsize(bracketMax))
+		BeginIf: income <= bracketMax[i]
+			Assign: incomeTax += (income - lastBracketMax) * taxRates[i]
+			Break:
+		Else
+			Assign: incomeTax += (bracketMax[i] - lastBracketMax) * taxRates[i]
+			Assign: lastBracketMax = bracketMax[i]
+		EndIf
+	EndFor
+	BeginIf: income > back(bracketMax)
+		Assign: incomeTax += (income - back(bracketMax)) * back(taxRates)
+	EndIf
+	
+	PrintLine: format("Federal Income Tax: ${0:.2f}", incomeTax)
+EndMain
+EndProgram

@@ -1,0 +1,54 @@
+BeginComment:
+Standard Deviation Filter
+
+Reads numbers from standard input, one per line, and prints their (population) standard deviation.
+
+Each line is converted to a floating point number (a line that is not a number counts as 0.0) and added to a list while a running total is kept. The mean is the total divided by the count. The program then adds up the squared difference of each value from the mean, divides by the count (not count - 1), and takes the square root. The result is printed with 16 significant digits. If there is no input nothing is printed. The program demonstrates lists, for-each loops, input until end of file and formatted output.
+
+Usage: StandardDeviation
+Input: Numbers on standard input, one per line.
+Output: One line with the standard deviation.
+
+Copyright © 2017 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: StandardDeviation
+
+BeginMain:
+	ScalarDecl: <string>? line
+	ScalarDecl: <double> total = 0
+	ListDecl: [<double>] samples
+
+###############################################################################
+# Python and Swift don't have assignment operators usually
+# used in this type of input loop so we have to assign separately.
+###############################################################################
+BeginEval: language =~ m/py|swift/
+	BeginFor: getline(line); line != EOF; getline(line)
+		ScalarDecl: <double> d = stod_w_default(line!, 0.0)
+		Statement: push(samples, d)
+		Assign: total += d
+	EndFor
+ElseEval
+	BeginWhile: getline(line)
+BeginEval: language eq "pl"
+		Statement: chomp(line)
+EndEval
+		ScalarDecl: <double> d = stod_w_default(line!, 0.0)
+		Statement: push(samples, d)
+		Assign: total += d
+	EndWhile
+EndEval
+	ScalarDecl: final <int> count = listsize(samples)
+	BeginIf: count > 0
+		ScalarDecl: final <double> average = total / Double(count)
+		ScalarDecl: <double> deviation = 0.0
+		BeginForEach: auto sample in samples
+			Assign: deviation += pow(sample - average, 2.0)
+		EndForEach
+		PrintLine: format("{0:.16g}", sqrt(deviation / Double(count)))
+	EndIf
+EndMain
+EndProgram

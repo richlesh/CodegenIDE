@@ -1,0 +1,42 @@
+BeginComment:
+Leap Year Function
+
+This program tests the years 1900, 2000, 2012 and 2019 to find which of them
+are leap years in the Gregorian calendar.
+
+A year is a leap year if it is divisible by 4 but not by 100, or if it
+is divisible by 400. The function isLeapYear implements this rule with the
+remainder operator (%) and the logical operators && and ||, and the main
+program calls it for each year and prints the result with the conditional
+operator (? :). The example demonstrates functions that return a boolean
+value, boolean expressions and the conditional operator.
+
+Input: None
+Output: Four lines such as "1900 is NOT a leap year."
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: LeapYear2
+
+BeginComment:
+Determines whether a year is a leap year in the Gregorian calendar:
+divisible by 4 and not by 100, or divisible by 400.
+
+Arguments:
+  Y - the year to test
+Returns: true if Y is a leap year, otherwise false.
+EndComment
+BeginFunction: <bool> isLeapYear(<int> Y)
+	Return: Y % 4 == 0 && Y % 100 != 0 || Y % 400 == 0
+EndFunction
+
+BeginMain:
+	PrintLine: "1900 is ", (isLeapYear(1900) ? "" : "NOT "), "a leap year."
+	PrintLine: "2000 is ", (isLeapYear(2000) ? "" : "NOT "), "a leap year."
+	PrintLine: "2012 is ", (isLeapYear(2012) ? "" : "NOT "), "a leap year."
+	PrintLine: "2019 is ", (isLeapYear(2019) ? "" : "NOT "), "a leap year."
+EndMain
+EndProgram

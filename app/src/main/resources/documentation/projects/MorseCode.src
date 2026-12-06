@@ -1,0 +1,132 @@
+BeginComment:
+Morse Code Translator
+
+This program converts text given on the command line to Morse code.
+
+The table morseCode holds the Morse pattern for each ASCII character from the
+space (code 32) through the underscore (code 95), in order, so the pattern for a
+character is found by subtracting 32 from its code and using the result as the
+list index. Dots are written as the middle dot character and dashes as the
+minus sign character. For each character of each command line argument
+the program skips control and non-ASCII characters, converts lower case letters
+to upper case (by subtracting 32 from codes 97 to 122), skips characters whose
+code is then above 95, looks up the pattern and prints it.
+Patterns within a word are separated by one space, and the command
+line arguments (words) are separated by three spaces. Characters with no Morse
+code have an empty pattern in the table. The example demonstrates lists as
+lookup tables, loops over command line arguments and over the characters of
+a string, and character codes.
+
+Usage: MorseCode <word> [<word> ...]
+  word - one or more words to encode
+Input: None (uses command line arguments).
+Output: The Morse code on a single line. If no arguments are given the
+program prints a syntax message and exits with status 1.
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseCmdArgs
+Pragma: UseUnicode
+
+BeginProgram: MorseCode
+
+ListDecl: static const [<char*>] morseCode :=
+	"   ",		/*   */
+	"−·−·−−",		/* ! */
+	"·−··−·",		/* " */
+	"",		/* # */
+	"···−··−",		/* $ */
+	"",		/* % */
+	"·−···",		/* & */
+	"·−−−−·",		/* ' */
+	"−·−−·",		/* ( */
+	"−·−−·−",		/* ) */
+	"",		/* * */
+	"·−·−·",		/* + */
+	"−−··−−",		/* , */
+	"−····−",		/* - */
+	"·−·−·−",		/* . */
+	"−··−·",		/* / */
+	"−−−−−",		/* 0 */
+	"·−−−−",		/* 1 */
+	"··−−−",		/* 2 */
+	"···−−",		/* 3 */
+	"····−",		/* 4 */
+	"·····",		/* 5 */
+	"−····",		/* 6 */
+	"−−···",		/* 7 */
+	"−−−··",		/* 8 */
+	"−−−−·",		/* 9 */
+	"−−−···",		/* : */
+	"−·−·−·",		/* ; */
+	"",		/* < */
+	"−···−",		/* = */
+	"",		/* > */
+	"··−−··",		/* ? */
+	"·−−·−·",		/* @ */
+	"·−",		/* A */
+	"−···",		/* B */
+	"−·−·",		/* C */
+	"−··",		/* D */
+	"·",		/* E */
+	"··−·",		/* F */
+	"−−·",		/* G */
+	"····",		/* H */
+	"··",		/* I */
+	"·−−−",		/* J */
+	"−·−",		/* K */
+	"·−··",		/* L */
+	"−−",		/* M */
+	"−·",		/* N */
+	"−−−",		/* O */
+	"·−−·",		/* P */
+	"−−·−",		/* Q */
+	"·−·",		/* R */
+	"···",		/* S */
+	"−",		/* T */
+	"··−",		/* U */
+	"···−",		/* V */
+	"·−−",		/* W */
+	"−··−",		/* X */
+	"−·−−",		/* Y */
+	"−−··",		/* Z */
+	"",		/* [ */
+	"",		/* \ */
+	"",		/* ] */
+	"",		/* ^ */
+	"··−−·−"			/* _ */
+EndListDecl
+
+BeginMain:
+	BeginIf: program_args_equal(0)
+		PrintLine: "Syntax: ", PROGRAM_NAME, " {message}"
+		Statement: exit(1)
+	EndIf
+
+	BeginFor: <uint> m in IRANGE(1, ARGC)
+		BeginIf: m != 1
+			Print: "   "
+		EndIf
+		ScalarDecl: <bool> first = TRUE
+		BeginForEach: auto c in program_arg(m)
+			ScalarDecl: <codepoint_t> cp = ord(c)
+			BeginIf: cp < 32 || cp >= 128
+				Continue:
+			EndIf
+			BeginIf: cp >= 97 && cp <= 122
+				Assign: cp -= 32
+			EndIf
+			BeginIf: cp > 95
+				Continue:
+			EndIf
+			BeginIf: !first
+				Print: " "
+			EndIf
+			Print: morseCode[USize(cp - 32)]
+			Assign: first = FALSE
+		EndForEach
+	EndFor
+	PrintLine:
+EndMain
+EndProgram

@@ -1,0 +1,80 @@
+BeginComment:
+Renard Numbers
+
+Prints a table of Renard numbers, the preferred numbers used in engineering
+to choose a small set of standard sizes that are evenly spaced on a
+logarithmic scale. The series R5, R10, R20 and R40 divide each factor of 10
+into 5, 10, 20 or 40 steps.
+
+The numbers are computed as a geometric sequence. Starting at 1.0, each
+number is the previous one multiplied by the series-th root of 10, that is,
+10^(1/series). The list for 1 to 10 is then repeated times 10 and times 100,
+using fewer decimal places for each larger range, and finally 1000 is
+printed. Demonstrates powers and roots, lists, nested loops, range checking
+(clamping) of input and formatted output with a variable format.
+
+Usage: RenardNumbers1 <series> <precision>
+  series - the number of steps per factor of 10: normally 5, 10, 20 or 40.
+    Other values are forced into the range 5 to 40.
+  precision - decimal places shown for the first range (1 to 10), forced
+    into the range 0 to 4. It is reduced by one for each following range
+    until it reaches 0.
+Output: A heading line such as "R5: " and then one line with the numbers
+  separated by commas. The numbers are computed values, so they can differ
+  slightly from the traditional rounded Renard table. If the argument count
+  is not 2 a syntax message is printed and the program exits with status 1.
+
+Copyright © 2017 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: RenardNumbers1
+
+BeginMain:
+	BeginIf: program_args_not_equal(2)
+		PrintLine: "Syntax: ", PROGRAM_NAME, " 5|10|20|40 precision"
+		Statement: exit(1)
+	EndIf
+	ScalarDecl: <int> series = stoi_w_default(program_arg(1), 5)
+	ScalarDecl: <int> precision = stoi_w_default(program_arg(2), 2)
+	BeginIf: series < 5
+		Assign: series = 5
+	EndIf
+	BeginIf: series > 40
+		Assign: series = 40
+	EndIf
+	BeginIf: precision < 0
+		Assign: precision = 0
+	EndIf
+	BeginIf: precision > 4
+		Assign: precision = 4
+	EndIf
+
+	ListDecl: [<double>] renardNumbers
+	
+	ScalarDecl: <double> factor = pow(10.0, 1.0 / series)
+	Statement: push(renardNumbers, 1.0)
+	BeginFor: auto i in XRANGE(1, series)
+		Statement: push(renardNumbers, renardNumbers[i - 1] * factor)
+	EndFor
+
+	ListDecl: [<string>] formatStr := "%.0f", "%.1f", "%.2f", "%.3f", "%.4f"
+
+	PrintLine: "R", series, ": "
+	ScalarDecl: <bool> first = true
+	BeginFor: <int> rangeStart = 1; rangeStart <= 100; rangeStart *= 10
+		BeginFor: <int> i in XRANGE(0, series)
+			BeginIf: (!first)
+				Print: ", "
+			EndIf
+			Print: sprintf(formatStr[precision], renardNumbers[i] * Double(rangeStart))
+			Assign: first = false
+		EndFor
+		BeginIf: precision > 0
+			Assign: precision -= 1
+		EndIf
+	EndFor
+	PrintLine: ", 1000"
+EndMain
+EndProgram

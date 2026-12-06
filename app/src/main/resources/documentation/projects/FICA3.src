@@ -1,0 +1,89 @@
+BeginComment:
+FICA and FUTA Employer Tax Calculator
+
+Computes the payroll taxes on an employee's wages and tips, both the part
+withheld from the employee and the part the employer pays, plus the federal
+unemployment (FUTA) tax.
+
+Annual earnings are wages plus tips. Social Security tax is 6.2% of earnings
+up to a limit of $127,200. Medicare tax for the employee is 1.45% of earnings
+up to $200,000 plus 2.35% on the part above that; the employer's Medicare
+share is 1.45% of all earnings. The employer pays the same Social Security
+tax as the employee. FUTA tax is 6% of the first $7,000 of earnings. Net
+earnings are earnings minus the employee's taxes. Employer contributions are
+the earnings plus the employer's Social Security, Medicare and FUTA taxes,
+which is the total cost of the employee to the employer. The example
+demonstrates constants, command-line arguments, if/else for tiered rates, and
+formatted output.
+
+Usage: FICA3 <annual_wages> <annual_tips>
+  annual_wages - wages in dollars for the year (not a number means 0)
+  annual_tips  - tips in dollars for the year (not a number means 0)
+Output: Eight lines in dollars with two decimals: annual earnings, the
+employee's Social Security and Medicare taxes, the employer's Social
+Security and Medicare taxes, FUTA tax, net earnings and employer
+contributions. If the number of arguments is not two, a "Syntax:" line is
+printed and the program exits with status 1.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUtils
+
+BeginProgram: FICA3
+
+ScalarDecl: const <double> SS_TAX_RATE = 0.062
+ScalarDecl: const <double> SS_LIMIT = 127200.0
+ScalarDecl: const <double> MEDICARE_TAX_RATE1 = 0.0145
+ScalarDecl: const <double> MEDICARE_TAX_RATE2 = 0.0235
+ScalarDecl: const <double> MEDICARE_BREAKPOINT = 200000.0
+ScalarDecl: const <double> FUTA_TAX_RATE = 0.06
+ScalarDecl: const <double> FUTA_BREAKPOINT = 7000.0
+
+BeginMain:
+	BeginIf: program_args_not_equal(2)
+		PrintLine: format("Syntax: {0:s} annual_wages annual_tips", PROGRAM_NAME)
+		Statement: exit(1)
+	EndIf
+
+	ScalarDecl: const <double> annualWages = stod_w_default(program_arg(1), 0.0)
+	ScalarDecl: const <double> annualTips = stod_w_default(program_arg(2), 0.0)
+	ScalarDecl: const <double> annualEarnings = annualWages + annualTips
+
+	ScalarDecl: <double> ssTax
+	BeginIf: annualEarnings < SS_LIMIT
+		Assign: ssTax = annualEarnings * SS_TAX_RATE
+	Else:
+		Assign: ssTax = SS_LIMIT * SS_TAX_RATE
+	EndIf
+
+	ScalarDecl: <double> medicareTax
+	ScalarDecl: <double> employerMedicareTax
+	BeginIf: annualEarnings <= MEDICARE_BREAKPOINT
+		Assign: medicareTax = annualEarnings * MEDICARE_TAX_RATE1
+		Assign: employerMedicareTax = annualEarnings * MEDICARE_TAX_RATE1
+	Else:
+		Assign: medicareTax = MEDICARE_BREAKPOINT * MEDICARE_TAX_RATE1 + (annualEarnings - MEDICARE_BREAKPOINT) * MEDICARE_TAX_RATE2
+		Assign: employerMedicareTax = annualEarnings * MEDICARE_TAX_RATE1
+	EndIf
+
+	ScalarDecl: <double> futaTax
+	BeginIf: annualEarnings <= FUTA_BREAKPOINT
+		Assign: futaTax = annualEarnings * FUTA_TAX_RATE
+	Else:
+		Assign: futaTax = FUTA_BREAKPOINT * FUTA_TAX_RATE
+	EndIf
+
+	ScalarDecl: const <double> netEarnings = annualEarnings - ssTax - medicareTax
+	ScalarDecl: const <double> employerContributions = annualEarnings + ssTax + employerMedicareTax + futaTax
+	
+	PrintLine: format("Annual Earnings: ${0:.2f}", annualEarnings)
+	PrintLine: format("Social Security Tax: ${0:.2f}", ssTax)
+	PrintLine: format("Medicare Tax: ${0:.2f}", medicareTax)
+	PrintLine: format("Employer Social Security Tax: ${0:.2f}", ssTax)
+	PrintLine: format("Employer Medicare Tax: ${0:.2f}", employerMedicareTax)
+	PrintLine: format("Federal Unemployment Tax: ${0:.2f}", futaTax)
+	PrintLine: format("Net Earnings: ${0:.2f}", netEarnings)
+	PrintLine: format("Employer Contributions: ${0:.2f}", employerContributions)
+EndMain
+EndProgram

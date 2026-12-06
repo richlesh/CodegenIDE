@@ -1,0 +1,31 @@
+BeginComment:
+Countdown
+
+Prints a countdown from 10 to 1 followed by "Blastoff!".
+
+The program is a sequence of PrintLine statements, one per line of output.
+It demonstrates the simplest program structure: a main program that executes
+statements in order. Compare it with a loop-based version to see why loops
+are useful.
+
+Output: The numbers 10 down to 1, one per line, then "Blastoff!".
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+BeginProgram: Countdown
+
+BeginMain:
+	PrintLine: "10"
+	PrintLine: "9"
+	PrintLine: "8"
+	PrintLine: "7"
+	PrintLine: "6"
+	PrintLine: "5"
+	PrintLine: "4"
+	PrintLine: "3"
+	PrintLine: "2"
+	PrintLine: "1"
+	PrintLine: "Blastoff!"
+EndMain
+EndProgram

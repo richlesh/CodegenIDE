@@ -1,0 +1,67 @@
+BeginComment:
+Aligning Characters and Strings with sprintf
+
+This program demonstrates how the sprintf function formats single
+characters and strings, including field width, precision and
+left or right alignment.
+
+The program declares a character, a one-character string and three integers
+that are character codes (51 is "3", 80 is "P" and 0x4f is "O"). It prints each one
+with the %c conversion. It then prints the string "Boba Fett" with the %s
+conversion, then limited to 4 characters with a precision (%.4s), then in a
+field 10 wide, right-aligned (%10.4s) and left-aligned (%-10.4s). The vertical
+bars show the edges of the field. Because the languages represent
+characters and strings differently, the program uses language-specific
+code: C++ uses the wide conversions %lc and %ls and Swift uses %@ for
+strings, and the Swift version prints the string only once. The example demonstrates constants, formatted output and
+conditional (language-specific) code.
+
+Input: None
+Output: Five lines of characters followed by lines showing the string
+formatted in several ways.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: AligningCharactersAndStringsWithPrintf
+
+#  (or 0x43 in Python, "C" in Swift)
+ScalarDecl: final <char> c1 = 'C'
+# (or '-' in C++, 0x2d in Python)
+ScalarDecl: final <string> c2 = "-"
+ScalarDecl: final <int> c3 = 51
+ScalarDecl: final <int> c4 = 80
+ScalarDecl: final <int> c5 = 0x4f
+ScalarDecl: final <string> s = "Boba Fett"
+
+BeginMain:
+BeginEval: language =~ m/cpp/
+	PrintLine: sprintf("c1: %lc", ord(c1))
+	PrintLine: sprintf("c2: %lc", ord(c2))
+	PrintLine: sprintf("c3: %lc", char(c3))
+	PrintLine: sprintf("c4: %lc", char(c4))
+	PrintLine: sprintf("c5: %lc", char(c5))
+ElseEval
+	PrintLine: sprintf("c1: %c", ord(c1))
+	PrintLine: sprintf("c2: %c", ord(c2))
+	PrintLine: sprintf("c3: %c", c3)
+	PrintLine: sprintf("c4: %c", c4)
+	PrintLine: sprintf("c5: %c", c5)
+EndEval
+BeginEval: language =~ m/cpp/
+	PrintLine: sprintf("s: %ls", @@@s.c_str()@@@)
+	PrintLine: sprintf("s: %.4ls", @@@s.c_str()@@@)
+	PrintLine: sprintf("s: |%10.4ls|", @@@s.c_str()@@@)
+	PrintLine: sprintf("s: |%-10.4ls|", @@@s.c_str()@@@)
+ElseIfEval: language =~ m/swift/
+	PrintLine: sprintf("s: %@", s)
+ElseEval
+	PrintLine: sprintf("s: %s", s)
+	PrintLine: sprintf("s: %.4s", s)
+	PrintLine: sprintf("s: |%10.4s|", s)
+	PrintLine: sprintf("s: |%-10.4s|", s)
+EndEval
+EndMain
+EndProgram

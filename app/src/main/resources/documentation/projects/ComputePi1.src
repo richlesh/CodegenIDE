@@ -1,0 +1,40 @@
+BeginComment:
+Approximating Pi with Trigonometric Functions
+
+Computes the value of pi in four different ways using inverse
+trigonometric functions, and compares each with the library value of pi.
+
+The four formulas are 4 * atan(1), atan2(0, -1), acos(-1) and
+2 * acos(0). Each follows from a known angle: the arctangent of 1 is
+pi/4 radians, the arctangent (atan2) of the point (-1, 0) and the arccosine
+of -1 are pi, and the arccosine of 0 is pi/2. For each result the program
+prints the value with 15 decimal places and the absolute difference from
+the library pi in scientific notation. Demonstrates math functions,
+constants and formatted output.
+
+Output: Eight lines. For each of pi1 to pi4, one line with the computed
+  value and one line with its absolute error.
+
+Copyright © 2017 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: ComputePi1
+
+BeginMain:
+	ScalarDecl: const <double> pi1 = atan(1.0) * 4.0
+	ScalarDecl: const <double> pi2 = atan2(0.0, -1.0)
+	ScalarDecl: const <double> pi3 = acos(-1.0)
+	ScalarDecl: const <double> pi4 = 2.0 * acos(0.0)
+
+	PrintLine: format("pi1: {0:.15f}", pi1)
+	PrintLine: format("abs(pi1 - π): {0:.10e}", fabs(pi1 - pi()))
+	PrintLine: format("pi2: {0:.15f}", pi2)
+	PrintLine: format("abs(pi2 - π): {0:.10e}", fabs(pi2 - pi()))
+	PrintLine: format("pi3: {0:.15f}", pi3)
+	PrintLine: format("abs(pi3 - π): {0:.10e}", fabs(pi3 - pi()))
+	PrintLine: format("pi4: {0:.15f}", pi4)
+	PrintLine: format("abs(pi4 - π): {0:.10e}", fabs(pi4 - pi()))
+EndMain
+EndProgram

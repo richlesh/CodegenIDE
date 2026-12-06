@@ -1,0 +1,45 @@
+BeginComment:
+Simple Checksum
+
+This program computes a very simple checksum of its standard input.
+
+A checksum is a small number computed from data so that changes to the
+data can be detected. This one starts at 0 and combines every input byte
+using exclusive-or (XOR). Because the XOR is insensitive to the order of the bytes,
+reordering bytes does not change the result, which is a weakness of this
+checksum. The program demonstrates reading binary data until end of
+input, the XOR operator and hexadecimal formatting. Python and Swift use a
+for loop for the input because they cannot assign a value inside a loop
+condition.
+
+Usage: SimpleChecksum1 < file
+Input: Any bytes from standard input.
+Output: The checksum as two uppercase hexadecimal digits.
+
+Copyright © 2017 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUtils
+
+BeginProgram: SimpleChecksum1
+
+BeginMain:
+	Statement: binmode(STDIN)
+	ScalarDecl: <getbyte_t>? c
+	ScalarDecl: <getbyte_t> checksum = 0
+###############################################################################
+# Python and Swift don't have assignment operators usually
+# used in this type of input loop so we have to assign separately.
+###############################################################################
+BeginEval: language =~ m/py|swift/
+	BeginFor: getbyte(c); c != EOF; getbyte(c)
+		Assign: checksum ^= c!
+	EndFor
+ElseEval:
+	BeginWhile: getbyte(c)
+		Assign: checksum ^= c
+	EndWhile
+EndEval
+	PrintLine: format("{0:02X}", checksum)
+EndMain
+EndProgram

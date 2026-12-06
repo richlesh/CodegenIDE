@@ -1,0 +1,50 @@
+BeginComment:
+Euler's Number Calculator
+
+This program approximates Euler's number, e (2.71828...), using the first
+terms of its infinite series and prints the approximation for
+several numbers of terms.
+
+Euler's number is the sum of 1/0! + 1/1! + 1/2! + 1/3! + ... where n!
+(n factorial) is 1 * 2 * ... * n. The function calculateEulersNumber starts
+the sum at 1.0 (the 1/0! term), then for each x from 1 to n it multiplies a
+running factorial by x and adds its reciprocal to the sum. The more terms are
+used, the closer the result is to e. The main program shows the result for
+n = 1, 2, 3, 5 and 10. The example demonstrates functions, loops, an accumulator
+variable and floating point arithmetic.
+
+Input: None
+Output: Five lines of the form "e(n) = approximation".
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: CalculateEulersNumber
+
+BeginComment:
+Approximates Euler's number e by summing the series 1 + 1/1! + 1/2! + ... + 1/n!.
+
+Arguments:
+  n - number of terms after the initial 1 to add (n >= 0; for n < 1 the result is 1.0)
+Returns: The approximation of e as a double.
+EndComment
+BeginFunction: <double> calculateEulersNumber(<int> n)
+	ScalarDecl: <double> sum = 1.0
+	ScalarDecl: <double> denominator = 1
+	BeginFor: <int> x in IRANGE(1, n)
+		Assign: denominator *= Double(x)
+		Assign: sum += 1.0 / denominator
+	EndFor
+	Return: sum
+EndFunction
+
+BeginMain:
+	PrintLine: "ℯ(1) = ", calculateEulersNumber(1)
+	PrintLine: "ℯ(2) = ", calculateEulersNumber(2)
+	PrintLine: "ℯ(3) = ", calculateEulersNumber(3)
+	PrintLine: "ℯ(5) = ", calculateEulersNumber(5)
+	PrintLine: "ℯ(10) = ", calculateEulersNumber(10)
+EndMain
+EndProgram

@@ -1,0 +1,51 @@
+BeginComment:
+Country Names
+
+This program prints the names of 25 countries as they are written in their
+own languages and scripts, to show that Unicode text works in every
+target language.
+
+Each name is printed with a PrintLine statement. The comment at the end of
+each line gives the English name. The example demonstrates string literals
+containing accented Latin, Greek, Cyrillic, Hebrew, Arabic, Devanagari,
+Bengali, Korean and Chinese/Japanese characters. Your terminal must be set
+to display UTF-8 and have fonts for these scripts.
+
+Input: None
+Output: 25 lines, one country name per line.
+
+Copyright © 2016 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: CountryNames
+
+BeginMain:
+	PrintLine: "Brasil"						# Brazil
+	PrintLine: "Canada"						# Canada
+	PrintLine: "Deutschland"				# Germany
+	PrintLine: "France"						# France
+	PrintLine: "Italia"						# Italy
+	PrintLine: "Méjico"						# Mexico
+	PrintLine: "Österreich"					# Austria
+	PrintLine: "Perú"						# Peru
+	PrintLine: "Pilipinas"					# Philippines
+	PrintLine: "Suid-Afrika"				# South Africa
+	PrintLine: "Türkiye"					# Turkey
+	PrintLine: "United Kingdom"				# United Kingdom
+	PrintLine: "United States"				# United States
+	PrintLine: "Việt Nam"					# Vietnam
+	PrintLine: "Ελλάδα"						# Greece
+	PrintLine: "Беларусь"					# Belarus
+	PrintLine: "Россия"						# Russia
+	PrintLine: "ישראל"						# Israel
+	PrintLine: "المملكة العربية السعودية"	# Saudi Arabia
+	PrintLine: "مصر"						# Egypt
+	PrintLine: "इंडिया"						# India
+	PrintLine: "বাংলাদেশ"						# Bangladesh
+	PrintLine: "대한민국"						# Republic of Korea
+	PrintLine: "中国"						# China
+	PrintLine: "日本"						# Japan
+EndMain
+EndProgram

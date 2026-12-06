@@ -1,0 +1,29 @@
+BeginComment:
+I Love My Town with Emoji
+
+Prints two lines that combine the letter "I", an emoji, and a town name, to show Unicode escapes and string concatenation.
+
+Constants hold the town names and two emoji written as Unicode escapes (code points U+1F494 and U+1F49C). In main, each line is built by joining the pieces with the concatenation operator and printed. Note that U+1F494 is the broken heart emoji and U+1F49C is the purple heart emoji, so the constants named heart and brokenHeart hold the opposite emoji from their names.
+
+Usage: ILoveMyTown2
+Output: "I", the emoji in heart, "Saint Louis!", and then "I", the emoji in brokenHeart, "East Saint Louis!", one line each.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: ILoveMyTown2
+
+ScalarDecl: final <string> loveTown = "Saint Louis"
+ScalarDecl: final <string> hateTown = "East Saint Louis"
+ScalarDecl: final <string> heart = "\u{1F494}"
+ScalarDecl: final <string> brokenHeart = "\u{1F49C}"
+
+BeginMain:
+	ScalarDecl: final <string> love = "I " &&& heart &&& " " &&& loveTown &&& "!"
+	ScalarDecl: final <string> hate = "I " &&& brokenHeart &&& " " &&& hateTown &&& "!"
+	PrintLine: love
+	PrintLine: hate
+EndMain
+EndProgram

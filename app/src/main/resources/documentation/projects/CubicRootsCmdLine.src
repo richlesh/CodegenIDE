@@ -1,0 +1,64 @@
+BeginComment:
+Cubic Equation Solver
+
+This program computes the roots of a cubic equation Ax^3 + Bx^2 + Cx + D = 0
+whose coefficients are given on the command line.
+
+The general cubic is converted to a depressed cubic t^3 + pt + q = 0 with
+the substitution x = t - B / 3A. The three roots of the depressed
+cubic are t(k) = a cos(b - 2 pi k / 3) for k = 0, 1, 2, where
+a = 2 sqrt(-p / 3) and b = (1/3) arccos(3q / 2p * sqrt(-3 / p)). Each
+t(k) is converted back to x by subtracting B / 3A. This trigonometric method
+only gives three real roots when p is negative and the argument of arccos
+lies between -1 and 1. The program does not check this, so otherwise
+the printed roots may be "nan" (not a number). The program shows command
+line arguments, floating-point arithmetic and math functions.
+
+Usage: CubicRootsCmdLine <A> <B> <C> <D>
+  A, B, C, D - coefficients of the equation; A must not be 0. A
+               missing or unreadable argument is treated as 0.
+Output: Three lines "root #1:", "root #2:" and "root #3:" with the roots.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: CubicRootsCmdLine
+
+BeginMain:
+	ScalarDecl: final <double> A = stod_w_default(program_arg(1), 0)
+	ScalarDecl: final <double> B = stod_w_default(program_arg(2), 0)
+	ScalarDecl: final <double> C = stod_w_default(program_arg(3), 0)
+	ScalarDecl: final <double> D = stod_w_default(program_arg(4), 0)
+
+BeginComment:
+General cubic can be changed to a depressed cubic 
+t^3 + pt + q = 0
+by substituting
+x = t - B / 3A
+EndComment
+	
+	ScalarDecl: <double> p = (3. * A * C - B * B) / (3. * A * A)
+	ScalarDecl: <double> q = (2. * B * B * B - 9. * A * B * C + 27. * A * A * D) / (27. * A * A * A)
+
+BeginComment:
+Roots of the depressed cubic are...
+tk = a cos(b - 2πk/3) for k = 0, 1, 2
+with a = 2 sqrt(-p/3)
+b = (1/3) arccos(3q/2p * sqrt(-3/p))
+EndComment
+	ScalarDecl: <double> a = 2. * sqrt(-p / 3.)
+	ScalarDecl: <double> b = (1. / 3.) * acos(3. * q / 2. / p * sqrt(-3. / p))
+
+	ScalarDecl: <double> t1 = a * cos(b)
+	ScalarDecl: <double> t2 = a * cos(b - 2. * pi() / 3.)
+	ScalarDecl: <double> t3 = a * cos(b - 4. * pi() / 3.)
+	ScalarDecl: <double> root1 = t1 - B / (3. * A)
+	ScalarDecl: <double> root2 = t2 - B / (3. * A)
+	ScalarDecl: <double> root3 = t3 - B / (3. * A)
+	PrintLine: "root #1: ", root1
+	PrintLine: "root #2: ", root2
+	PrintLine: "root #3: ", root3
+EndMain
+EndProgram

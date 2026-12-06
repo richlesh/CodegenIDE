@@ -1,0 +1,71 @@
+BeginComment:
+Rounding to Significant Digits
+
+This program demonstrates a function that rounds a number to a given number
+of significant digits, and shows the results for four test values.
+
+The significant digits of a number start at its first non-zero digit. To
+round to n of them the function finds the exponent of the leading digit with
+floor(log10(abs(value))), which gives the power of ten that the value is
+near. It then multiplies the value by 10 raised to n minus that exponent
+minus 1, so that the wanted digits are left of the decimal point, rounds to
+an integer, and divides by the same factor. The program tries 1 through 16
+significant digits on π, ℯ, 1/π and 1e-6/ℯ, printing the first two in fixed
+notation and the others in scientific notation with 16 digits so the
+rounding is visible. Beyond about 15 digits the output shows the limits of
+double precision. The example demonstrates a function with a precondition,
+loops, math functions and formatted output.
+
+Usage: SignificantDigits
+Output: Sixty-four lines such as "π to 3 significant digits: 3.1400000000000001",
+  sixteen for each test value.
+
+Copyright © 2017 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+Pragma: UseUtils
+
+BeginProgram: SignificantDigits
+
+BeginComment:
+Rounds a number to a given number of significant digits.
+
+Arguments:
+  value - the number to round; may be negative or zero
+  sigdigits - the number of significant digits to keep, from 1 to 16
+Returns: value rounded to sigdigits significant digits, or 0.0 if value is 0.
+  The result is a double, so it may not be exactly the decimal number shown.
+Throws: a precondition failure if sigdigits is not between 1 and 16.
+EndComment
+BeginFunction: <double> roundSigDig(<double> value, <int> sigdigits)
+	Precondition: sigdigits > 0 && sigdigits < 17
+	BeginIf: value == 0.0
+		Return: 0.0
+	EndIf
+	ScalarDecl: final <double> p = pow(10.0, Double(sigdigits - int(floor(log10(abs(value)))) - 1))
+	Return: round(value * p) / p
+EndFunction
+
+BeginMain:
+	Comment: Test with π
+	BeginFor: <int> sd in IRANGE(1, 16)
+		PrintLine: format("π to {0:d} significant digits: {1:.16f}", sd, roundSigDig(pi(), sd))
+	EndFor
+	
+	Comment: Test with ℯ
+	BeginFor: <int> sd in IRANGE(1, 16)
+		PrintLine: format("ℯ to {0:d} significant digits: {1:.16f}", sd, roundSigDig(e(), sd))
+	EndFor
+
+	Comment: Test with 1/π
+	BeginFor: <int> sd in IRANGE(1, 16)
+		PrintLine: format("1/π to {0:d} significant digits: {1:.16e}", sd, roundSigDig(1.0 / pi(), sd))
+	EndFor
+
+	Comment: Test with 1e-6/e
+	BeginFor: <int> sd in IRANGE(1, 16)
+		PrintLine: format("1e-6/e to {0:d} significant digits: {1:.16e}", sd, roundSigDig(1e-6 / e(), sd))
+	EndFor
+EndMain
+EndProgram

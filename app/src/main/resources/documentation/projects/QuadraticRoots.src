@@ -1,0 +1,30 @@
+BeginComment:
+Quadratic Equation Solver
+
+Computes the two roots of the quadratic equation A x^2 + B x + C = 0 with the quadratic formula. The coefficients are constants in the program (A = 2, B = 4, C = 1).
+
+The discriminant B^2 - 4AC is computed and its square root is taken. The roots are (-B + sqrt) / 2A and (-B - sqrt) / 2A. This works when the equation has real roots (the discriminant is not negative) and A is not 0; otherwise the result is NaN or infinity. The program demonstrates constants, floating point arithmetic and the math library.
+
+Usage: QuadraticRoots
+Output: Two lines, "root #1: " and "root #2: ", each followed by a root (about -0.2929 and -1.7071).
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: QuadraticRoots
+
+ScalarDecl: final <double> A = 2.0
+ScalarDecl: final <double> B = 4.0
+ScalarDecl: final <double> C = 1.0
+
+BeginMain:
+	ScalarDecl: <double> discriminant = B * B - 4. * A * C
+	Assign: discriminant = sqrt(discriminant)
+	ScalarDecl: <double> root1 = (-B + discriminant) / (2. * A)
+	ScalarDecl: <double> root2 = (-B - discriminant) / (2. * A)
+	PrintLine: "root #1: ", root1
+	PrintLine: "root #2: ", root2
+EndMain
+EndProgram

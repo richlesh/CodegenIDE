@@ -1,0 +1,162 @@
+BeginComment:
+Spell Checker
+
+Reports the words in a text file that are not found in a dictionary file.
+
+The dictionary file holds one word per line. It is read into a map (used as
+a set) with each word converted to lowercase. The text file is then read line
+by line. Words are found with the regular expression \w+, meaning a run of
+letters, digits and underscores, so an apostrophe or hyphen ends a word.
+Each word is converted to lowercase, and if it is not in the dictionary it
+is added to a second map of misspelled words, which removes duplicates. At the
+end the misspelled words are printed in sorted order. Demonstrates file input,
+maps, regular expressions, sorting and exceptions.
+
+Usage: SpellChecker <dictionary> <filename>
+  dictionary - path of the dictionary file, one word per line (UTF-8)
+  filename - path of the text file to check (UTF-8)
+Output: Each misspelled word in lowercase, one per line, in sorted order and
+  without duplicates. If a file cannot be opened an error message is printed.
+  If the argument count is not 2 a syntax message is printed and the program
+  exits with status 1.
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseCmdArgs
+Pragma: UseUnicode
+Pragma: UseUtils
+
+BeginProgram: SpellChecker
+
+MapDecl: static {<string>|<bool>} dictionary
+
+BeginComment:
+Reads the dictionary file, one word per line, and stores each word in
+lowercase as a key in the module-level map dictionary. The file is closed
+afterwards.
+
+Arguments:
+  filespec - path of the dictionary file (UTF-8 text)
+Throws: io_exception when the file cannot be opened
+EndComment
+BeginFunction: async void readDictionaryFile(<string> filespec) throws <io_exception>
+BeginEval: language =~ m/cpp|java|js|py|swift/
+	ScalarDecl: Const <ifilehandle>? ifh = openFileRead(filespec)
+BeginEval: language =~ m/cpp|js|swift/
+	BeginIf: isBad(ifh)
+		Throw: <io_exception> : "Problem opening dictionary file!"
+	EndIf
+EndEval
+ElseIfEval: language =~ m/pl/
+	ScalarDecl: <ifilehandle> ifh
+	ScalarDecl: <bool> isGood = openFileRead(ifh, filespec)
+	BeginIf: !isGood
+		Throw: <io_exception> : "Problem opening dictionary file!"
+	EndIf
+EndEval
+	Statement: utf8mode(ifh)
+	ScalarDecl: <string>? line
+###############################################################################
+# Python and Swift don't have assignment operators usually
+# used in this type of input loop so we have to assign separately.
+###############################################################################
+BeginEval: language =~ m/py|swift/
+	BeginFor: getline(line, ifh!); line != EOF; getline(line, ifh!)
+		Assign: dictionary{tolower(line!)} = TRUE
+	EndFor
+ElseEval
+	BeginWhile: getline(line, ifh)
+BeginEval: language eq "pl"
+		Statement: chomp(line)
+EndEval
+		Assign: dictionary{tolower(line)} = TRUE
+	EndWhile
+EndEval
+	Statement: close(ifh!)
+EndFunction
+
+BeginComment:
+Checks the words of a text file against the dictionary map and prints the
+words that are missing. Every run of letters, digits and underscores on
+each line is a word, which is compared in lowercase. Misspelled words are
+collected in a map to remove duplicates, then printed in sorted order, one
+per line. The file is closed afterwards.
+
+Arguments:
+  filespec - path of the text file to check (UTF-8 text)
+Throws: io_exception when the file cannot be opened
+EndComment
+BeginFunction: async void spellcheckFile(<string> filespec) throws <io_exception>
+BeginEval: language =~ m/cpp|java|js|py|swift/
+	ScalarDecl: Const <ifilehandle>? ifh = openFileRead(filespec)
+BeginEval: language =~ m/cpp|js|swift/
+	BeginIf: isBad(ifh)
+		Throw: <io_exception> : "Problem opening input file!"
+	EndIf
+EndEval
+ElseIfEval: language =~ m/pl/
+	ScalarDecl: <ifilehandle> ifh
+	ScalarDecl: <bool> isGood = openFileRead(ifh, filespec)
+	BeginIf: !isGood
+		Throw: <io_exception> : "Problem opening input file!"
+	EndIf
+EndEval
+	Statement: utf8mode(ifh)
+	ScalarDecl: <string>? line
+	MapDecl: {<string>|<bool>} misspelledWords
+###############################################################################
+# Python and Swift don't have assignment operators usually
+# used in this type of input loop so we have to assign separately.
+###############################################################################
+BeginEval: language =~ m/py|swift/
+	BeginFor: getline(line, ifh!); line != EOF; getline(line, ifh!)
+		ListDecl: const [<string>] matches = findAll(line!, qr/\w+/g)
+		BeginIf: defined(matches)
+			BeginForEach: <string> s in matches
+				ScalarDecl: const <string> slower = tolower(s)
+				BeginIf: !mapContains(dictionary, slower)
+					Assign: misspelledWords{slower} = TRUE
+				EndIf
+			EndForEach
+		EndIf
+	EndFor
+ElseEval
+	BeginWhile: getline(line, ifh)
+BeginEval: language eq "pl"
+		Statement: chomp(line)
+EndEval
+		ListDecl: [<string>] matches = findAll(line, qr/\w+/g)
+		BeginIf: defined(matches)
+			BeginForEach: <string> s in matches
+				ScalarDecl: const <string> slower = tolower(s)
+				BeginIf: !mapContains(dictionary, slower)
+					Assign: misspelledWords{slower} = TRUE
+				EndIf
+			EndForEach
+		EndIf
+	EndWhile
+EndEval
+	ListDecl: const [<string>] sortedkeys = sortedKeys(misspelledWords)
+	BeginForEach: auto s in sortedkeys
+		PrintLine: s
+	EndForEach
+	Statement: close(ifh!)
+EndFunction
+
+BeginMain:
+	BeginIf: program_args_not_equal(2)
+		PrintLine: "Syntax: ", PROGRAM_NAME, " {dictionary} {filename}"
+		Statement: exit(1)
+	EndIf
+	ScalarDecl: <string> dictionaryFile = program_arg(1)
+	ScalarDecl: <string> filename = program_arg(2)
+
+	BeginTry:
+		CanThrow: await readDictionaryFile(dictionaryFile)
+		CanThrow: await spellcheckFile(filename)
+	Catch: <io_exception> ex
+		PrintLine: "Error: ", exception_msg(ex)
+	EndTry
+EndMain
+EndProgram

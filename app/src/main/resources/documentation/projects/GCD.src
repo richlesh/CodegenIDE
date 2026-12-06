@@ -1,0 +1,75 @@
+BeginComment:
+Greatest Common Divisor (Euclid's Algorithm)
+
+This program computes the greatest common divisor (GCD) of pairs of integers using a loop and prints the results for several pairs, including
+pairs that contain zero or negative numbers.
+
+Euclid's algorithm replaces the pair (a, b) with (b, a % b) until the second
+number is zero. The GCD of two numbers does not change in this step, because
+a % b is what remains after subtracting b from a as many times as possible.
+The function works on the absolute values of its arguments, so the result is
+never negative. GCD(a, 0) is |a| and GCD(0, 0) is 0. The example demonstrates
+loops, the remainder operator, abs and formatted output.
+
+Usage: GCD
+Output: Lines of the form GCD(a, b) = g for the pairs (6, 9), (36, 24),
+  (326, 128), (49, 121), (88200, 20790), (0, 5), (7, 0), (0, 0), (-12, 18)
+  and (-12, -18).
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+BeginProgram: GCD
+
+BeginComment:
+Computes the greatest common divisor of two integers using Euclid's algorithm.
+
+Arguments:
+  a - first integer (may be zero or negative)
+  b - second integer (may be zero or negative)
+Returns: The largest non-negative integer that divides both a and b. The
+  result is |a| if b is 0, and 0 if both are 0.
+EndComment
+BeginFunction: <int> gcd(<int> a, <int> b)
+	ScalarDecl: <int> x = abs(a)
+	ScalarDecl: <int> y = abs(b)
+	BeginWhile: y != 0
+		ScalarDecl: final <int> r = x % y
+		Assign: x = y
+		Assign: y = r
+	EndWhile
+	Return: x
+EndFunction
+
+BeginMain:
+	ScalarDecl: <int> a = 6, b = 9
+	PrintLine: format("GCD({0:d}, {1:d}) = {2:d}", a, b, gcd(a, b))
+	Assign: a = 36
+	Assign: b = 24
+	PrintLine: format("GCD({0:d}, {1:d}) = {2:d}", a, b, gcd(a, b))
+	Assign: a = 326
+	Assign: b = 128
+	PrintLine: format("GCD({0:d}, {1:d}) = {2:d}", a, b, gcd(a, b))
+	Assign: a = 49
+	Assign: b = 121
+	PrintLine: format("GCD({0:d}, {1:d}) = {2:d}", a, b, gcd(a, b))
+	Assign: a = 88,200
+	Assign: b = 20,790
+	PrintLine: format("GCD({0:d}, {1:d}) = {2:d}", a, b, gcd(a, b))
+	Assign: a = 0
+	Assign: b = 5
+	PrintLine: format("GCD({0:d}, {1:d}) = {2:d}", a, b, gcd(a, b))
+	Assign: a = 7
+	Assign: b = 0
+	PrintLine: format("GCD({0:d}, {1:d}) = {2:d}", a, b, gcd(a, b))
+	Assign: a = 0
+	Assign: b = 0
+	PrintLine: format("GCD({0:d}, {1:d}) = {2:d}", a, b, gcd(a, b))
+	Assign: a = -12
+	Assign: b = 18
+	PrintLine: format("GCD({0:d}, {1:d}) = {2:d}", a, b, gcd(a, b))
+	Assign: a = -12
+	Assign: b = -18
+	PrintLine: format("GCD({0:d}, {1:d}) = {2:d}", a, b, gcd(a, b))
+EndMain
+EndProgram

@@ -1,0 +1,24 @@
+BeginComment:
+Unicode Card Suits
+
+Prints the Unicode symbols for the four playing card suits, in both
+their solid (black) and outline (white) forms. This shows how to write
+characters by Unicode code point using escape sequences.
+
+Output: Four lines, one each for Spades, Hearts, Clubs and Diamonds, each
+  followed by the solid and outline symbols for that suit.
+
+Copyright © 2017 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: CardSuits
+
+BeginMain:
+	PrintLine: "Spades: \u{2660}\u{2664}"
+	PrintLine: "Hearts: \u{2665}\u{2661}"
+	PrintLine: "Clubs: \u{2663}\u{2667}"
+	PrintLine: "Diamonds: \u{2666}\u{2662}"
+EndMain
+EndProgram

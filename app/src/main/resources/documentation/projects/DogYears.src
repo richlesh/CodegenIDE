@@ -1,0 +1,38 @@
+BeginComment:
+Dog Years Converter
+
+This program converts ages in dog years to human years using the
+rule of thumb that one dog year equals seven human years.
+
+The constant HUMAN_YEARS_PER_DOG_YEAR is multiplied by a dog age (1, 2, 5
+and 10) to get the equivalent human age, and each pair is printed. The
+variable dogYears is reassigned for each age and humanYears is recomputed. The
+example demonstrates constants, variables, assignment and arithmetic.
+
+Input: None
+Output: Four lines of the form "N dog years = M human years".
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: DogYears
+
+ScalarDecl: final <int> HUMAN_YEARS_PER_DOG_YEAR = 7
+
+BeginMain:
+	ScalarDecl: <int> dogYears = 1
+	ScalarDecl: <int> humanYears = dogYears * HUMAN_YEARS_PER_DOG_YEAR
+	PrintLine: dogYears, " dog years = ", humanYears, " human years"
+	Assign: dogYears = 2
+	Assign: humanYears = dogYears * HUMAN_YEARS_PER_DOG_YEAR
+	PrintLine: dogYears, " dog years = ", humanYears, " human years"
+	Assign: dogYears = 5
+	Assign: humanYears = dogYears * HUMAN_YEARS_PER_DOG_YEAR
+	PrintLine: dogYears, " dog years = ", humanYears, " human years"
+	Assign: dogYears = 10
+	Assign: humanYears = dogYears * HUMAN_YEARS_PER_DOG_YEAR
+	PrintLine: dogYears, " dog years = ", humanYears, " human years"
+EndMain
+EndProgram

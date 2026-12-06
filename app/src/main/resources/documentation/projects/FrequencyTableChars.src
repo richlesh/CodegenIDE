@@ -1,0 +1,70 @@
+BeginComment:
+Character Frequency Table
+
+Reads characters from standard input and prints how many times each
+character occurred and what fraction of the input it represents.
+
+Each input character is read as a Unicode code point. A map from code
+point to count is updated for every character: a new entry is created with
+a count of 1 the first time a character is seen, and the count is
+incremented afterwards. After the end of input the code points are sorted
+and printed. Control characters (such as newline) are shown only by their
+hexadecimal code so the output stays readable. Demonstrates maps, Unicode
+input, loops and formatted output.
+
+Input: Text from standard input.
+Output: A tab-delimited table with columns Hex (code point in
+  hexadecimal), Char (the character, or its code for control characters),
+  Count and Freq (count divided by total characters, four decimal places).
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: FrequencyTableChars
+
+BeginMain:
+	ScalarDecl: <int> totalCount = 0
+	MapDecl: {<codepoint_t>|<int>} countTable
+	ScalarDecl: <codepoint_t>? c
+###############################################################################
+# Python and Swift don't have assignment operators usually
+# used in this type of input loop so we have to assign separately.
+###############################################################################
+BeginEval: language =~ m/py|swift/
+	BeginFor: getcodepoint(c); c != EOF; getcodepoint(c)
+		BeginIf: !mapContains(countTable, Int(c!))
+			Assign: countTable{Int(c!)} = 1
+		Else
+			Assign: countTable{Int(c!)} = countTable{Int(c!)} + 1
+		EndIf
+		Assign: totalCount += 1
+	EndFor
+ElseEval
+	BeginWhile: getcodepoint(c)
+		BeginIf: !mapContains(countTable, c)
+			Assign: countTable{c} = 1
+		Else
+			Assign: countTable{c} = countTable{c} + 1
+		EndIf
+		Assign: totalCount += 1
+	EndWhile
+EndEval
+
+	PrintLine: "Hex\tChar\tCount\tFreq"
+	ListDecl: final [<codepoint_t>] sortedKeys = sortedNumericKeys(countTable)
+	BeginForEach: <codepoint_t> x in sortedKeys
+		ScalarDecl: final <double> freq = double(countTable{x}) / double(totalCount)
+		BeginIf: isctrl(x)
+			PrintLine: format("{0:05x}\t0x{0:x}\t{1:d}\t{2:.4f}", x, countTable{x}, freq)
+		Else
+BeginEval: language =~ m/py/
+			PrintLine: format("{0:05x}\t{1:c}\t{2:d}\t{3:.4f}", x, x, countTable{x}, freq)
+ElseEval
+			PrintLine: format("{0:05x}\t{1:c}\t{2:d}\t{3:.4f}", x, chr(x), countTable{x}, freq)
+EndEval
+		EndIf
+	EndForEach
+EndMain
+EndProgram

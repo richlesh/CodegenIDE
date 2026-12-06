@@ -1,0 +1,599 @@
+BeginComment:
+AES-256-CBC File Encryption Tool
+
+Encrypts or decrypts a file with the AES block cipher using a password. It is a
+teaching implementation of AES written from scratch, not a replacement for a
+vetted cryptography library.
+
+AES works on 16-byte blocks. The password is first turned into a 32-byte key by
+a simple hash, and the key is expanded into 15 round keys (240 bytes). Each
+block is then put through 14 rounds of the AES steps: SubBytes (S-box lookup),
+ShiftRows, MixColumns (arithmetic in the Galois field GF(2^8)) and AddRoundKey
+(XOR with a round key); the last round omits MixColumns. Decryption applies the
+inverse steps in reverse order. Blocks are chained in CBC mode: each plaintext
+block is XORed with the previous ciphertext block before it is encrypted, so
+equal plaintext blocks give different ciphertext. A random 16-byte
+initialization vector (IV) is written unencrypted at the start of the output
+file and plays the role of the first previous block. The last block is padded
+using PKCS7: the pad value is the number of pad bytes (1 to 16), and a full
+block of padding is added when the input length is a multiple of 16. The program
+demonstrates lookup tables, byte buffers, bitwise operators, binary file I/O,
+asynchronous functions and exception handling.
+
+Usage: AESCipher <fromFilespec> <toFilespec> <E|D> <password>
+  fromFilespec - path of the input file
+  toFilespec   - path of the output file (created or overwritten)
+  E|D          - E to encrypt, D to decrypt
+  password     - password used to derive the key
+Input: The binary contents of fromFilespec.
+Output: The encrypted or decrypted data is written to toFilespec. Progress
+messages ("Encrypting...", the file names, "Done") and any error messages are
+printed to standard output.
+
+Copyright © 2024 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+Pragma: UseUtils
+Pragma: UseCmdArgs
+
+BeginProgram: AESCipher
+
+Comment: AES S-box (forward substitution table)
+ListDecl: [<byte>] SBOX_v :=
+0x63, 0x7c, 0x77, 0x7b, 0xf2, 0x6b, 0x6f, 0xc5, 0x30, 0x01, 0x67, 0x2b, 0xfe, 0xd7, 0xab, 0x76,
+0xca, 0x82, 0xc9, 0x7d, 0xfa, 0x59, 0x47, 0xf0, 0xad, 0xd4, 0xa2, 0xaf, 0x9c, 0xa4, 0x72, 0xc0,
+0xb7, 0xfd, 0x93, 0x26, 0x36, 0x3f, 0xf7, 0xcc, 0x34, 0xa5, 0xe5, 0xf1, 0x71, 0xd8, 0x31, 0x15,
+0x04, 0xc7, 0x23, 0xc3, 0x18, 0x96, 0x05, 0x9a, 0x07, 0x12, 0x80, 0xe2, 0xeb, 0x27, 0xb2, 0x75,
+0x09, 0x83, 0x2c, 0x1a, 0x1b, 0x6e, 0x5a, 0xa0, 0x52, 0x3b, 0xd6, 0xb3, 0x29, 0xe3, 0x2f, 0x84,
+0x53, 0xd1, 0x00, 0xed, 0x20, 0xfc, 0xb1, 0x5b, 0x6a, 0xcb, 0xbe, 0x39, 0x4a, 0x4c, 0x58, 0xcf,
+0xd0, 0xef, 0xaa, 0xfb, 0x43, 0x4d, 0x33, 0x85, 0x45, 0xf9, 0x02, 0x7f, 0x50, 0x3c, 0x9f, 0xa8,
+0x51, 0xa3, 0x40, 0x8f, 0x92, 0x9d, 0x38, 0xf5, 0xbc, 0xb6, 0xda, 0x21, 0x10, 0xff, 0xf3, 0xd2,
+0xcd, 0x0c, 0x13, 0xec, 0x5f, 0x97, 0x44, 0x17, 0xc4, 0xa7, 0x7e, 0x3d, 0x64, 0x5d, 0x19, 0x73,
+0x60, 0x81, 0x4f, 0xdc, 0x22, 0x2a, 0x90, 0x88, 0x46, 0xee, 0xb8, 0x14, 0xde, 0x5e, 0x0b, 0xdb,
+0xe0, 0x32, 0x3a, 0x0a, 0x49, 0x06, 0x24, 0x5c, 0xc2, 0xd3, 0xac, 0x62, 0x91, 0x95, 0xe4, 0x79,
+0xe7, 0xc8, 0x37, 0x6d, 0x8d, 0xd5, 0x4e, 0xa9, 0x6c, 0x56, 0xf4, 0xea, 0x65, 0x7a, 0xae, 0x08,
+0xba, 0x78, 0x25, 0x2e, 0x1c, 0xa6, 0xb4, 0xc6, 0xe8, 0xdd, 0x74, 0x1f, 0x4b, 0xbd, 0x8b, 0x8a,
+0x70, 0x3e, 0xb5, 0x66, 0x48, 0x03, 0xf6, 0x0e, 0x61, 0x35, 0x57, 0xb9, 0x86, 0xc1, 0x1d, 0x9e,
+0xe1, 0xf8, 0x98, 0x11, 0x69, 0xd9, 0x8e, 0x94, 0x9b, 0x1e, 0x87, 0xe9, 0xce, 0x55, 0x28, 0xdf,
+0x8c, 0xa1, 0x89, 0x0d, 0xbf, 0xe6, 0x42, 0x68, 0x41, 0x99, 0x2d, 0x0f, 0xb0, 0x54, 0xbb, 0x16
+EndListDecl
+
+Comment: AES inverse S-box (used for decryption)
+ListDecl: [<byte>] INV_SBOX_v :=
+0x52, 0x09, 0x6a, 0xd5, 0x30, 0x36, 0xa5, 0x38, 0xbf, 0x40, 0xa3, 0x9e, 0x81, 0xf3, 0xd7, 0xfb,
+0x7c, 0xe3, 0x39, 0x82, 0x9b, 0x2f, 0xff, 0x87, 0x34, 0x8e, 0x43, 0x44, 0xc4, 0xde, 0xe9, 0xcb,
+0x54, 0x7b, 0x94, 0x32, 0xa6, 0xc2, 0x23, 0x3d, 0xee, 0x4c, 0x95, 0x0b, 0x42, 0xfa, 0xc3, 0x4e,
+0x08, 0x2e, 0xa1, 0x66, 0x28, 0xd9, 0x24, 0xb2, 0x76, 0x5b, 0xa2, 0x49, 0x6d, 0x8b, 0xd1, 0x25,
+0x72, 0xf8, 0xf6, 0x64, 0x86, 0x68, 0x98, 0x16, 0xd4, 0xa4, 0x5c, 0xcc, 0x5d, 0x65, 0xb6, 0x92,
+0x6c, 0x70, 0x48, 0x50, 0xfd, 0xed, 0xb9, 0xda, 0x5e, 0x15, 0x46, 0x57, 0xa7, 0x8d, 0x9d, 0x84,
+0x90, 0xd8, 0xab, 0x00, 0x8c, 0xbc, 0xd3, 0x0a, 0xf7, 0xe4, 0x58, 0x05, 0xb8, 0xb3, 0x45, 0x06,
+0xd0, 0x2c, 0x1e, 0x8f, 0xca, 0x3f, 0x0f, 0x02, 0xc1, 0xaf, 0xbd, 0x03, 0x01, 0x13, 0x8a, 0x6b,
+0x3a, 0x91, 0x11, 0x41, 0x4f, 0x67, 0xdc, 0xea, 0x97, 0xf2, 0xcf, 0xce, 0xf0, 0xb4, 0xe6, 0x73,
+0x96, 0xac, 0x74, 0x22, 0xe7, 0xad, 0x35, 0x85, 0xe2, 0xf9, 0x37, 0xe8, 0x1c, 0x75, 0xdf, 0x6e,
+0x47, 0xf1, 0x1a, 0x71, 0x1d, 0x29, 0xc5, 0x89, 0x6f, 0xb7, 0x62, 0x0e, 0xaa, 0x18, 0xbe, 0x1b,
+0xfc, 0x56, 0x3e, 0x4b, 0xc6, 0xd2, 0x79, 0x20, 0x9a, 0xdb, 0xc0, 0xfe, 0x78, 0xcd, 0x5a, 0xf4,
+0x1f, 0xdd, 0xa8, 0x33, 0x88, 0x07, 0xc7, 0x31, 0xb1, 0x12, 0x10, 0x59, 0x27, 0x80, 0xec, 0x5f,
+0x60, 0x51, 0x7f, 0xa9, 0x19, 0xb5, 0x4a, 0x0d, 0x2d, 0xe5, 0x7a, 0x9f, 0x93, 0xc9, 0x9c, 0xef,
+0xa0, 0xe0, 0x3b, 0x4d, 0xae, 0x2a, 0xf5, 0xb0, 0xc8, 0xeb, 0xbb, 0x3c, 0x83, 0x53, 0x99, 0x61,
+0x17, 0x2b, 0x04, 0x7e, 0xba, 0x77, 0xd6, 0x26, 0xe1, 0x69, 0x14, 0x63, 0x55, 0x21, 0x0c, 0x7d
+EndListDecl
+
+Comment: AES round constants (Rcon), index 0 unused
+ListDecl: [<byte>] RCON_v := 0x00, 0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80, 0x1b, 0x36
+
+BeginComment:
+Derives a 32-byte key from a password with a simple hash. For each key byte
+position i (0 to 31) a 64-bit hash starts at 5381 + 33 * i. For each character
+of the password the hash is multiplied by 33 and the character code and (7 * i +
+1) are added. The low 8 bits of the final hash become key byte i. This is a
+teaching hash and is much weaker than a real key derivation function such as
+PBKDF2.
+
+Arguments:
+  password_V - the password text
+  key_v - output buffer of at least 32 bytes; filled with the derived key
+EndComment
+BeginFunction: void derive_key_F(<string> password_V, inout <byte_buffer> key_v)
+    ScalarDecl: <int> len_v = strlen(password_V)
+    BeginFor: <int> i_v in XRANGE(0, 32)
+        ScalarDecl: <long> hash_v = Int64(5381 + i_v * 33)
+        BeginFor: <int> j_v in XRANGE(0, len_v)
+            Assign: hash_v = hash_v * Int64(33) + Int64(ord(char_at(password_V, j_v))) + Int64((i_v * 7) + 1)
+        EndFor
+        Statement: buffer_set(key_v, USize(i_v), byte(hash_v & Int64(255)))
+    EndFor
+EndFunction
+
+BeginComment:
+Multiplies two bytes as elements of the Galois field GF(2^8) using the AES
+reduction polynomial (0x11B). It uses shift-and-add: for each of the 8 bits of
+the second operand, the first operand is XORed into the product when the bit is
+1, then the first operand is doubled, XORing in 0x1B when the doubling overflows
+8 bits. MixColumns and its inverse use this for their constant multipliers.
+
+Arguments:
+  a_arg_V - first factor
+  b_arg_V - second factor
+Returns: the field product, as a byte
+EndComment
+BeginFunction: <byte> gmul_F(<byte> a_arg_V, <byte> b_arg_V)
+    ScalarDecl: <int> a_v = int(a_arg_V)
+    ScalarDecl: <int> b_v = int(b_arg_V)
+    ScalarDecl: <int> p_v = 0
+    BeginFor: <int> i_v in XRANGE(0, 8)
+        BeginIf: (b_v & 1) == 1
+            Assign: p_v = p_v ^ a_v
+        EndIf
+        ScalarDecl: <bool> hi_bit_v = (a_v & 0x80) != 0
+        Assign: a_v = (a_v << 1) & 0xFF
+        BeginIf: hi_bit_v
+            Assign: a_v = a_v ^ 0x1B
+        EndIf
+        Assign: b_v = b_v >> 1
+    EndFor
+    Return: byte(p_v & 0xFF)
+EndFunction
+
+BeginComment:
+Expands a 32-byte AES-256 key into the 240-byte schedule (60 four-byte words) of
+round keys. The first 8 words are the key itself. Each later word is the word 8
+positions earlier XORed with the previous word, which first has been transformed
+when the word index is a multiple of 8 (rotate bytes, substitute with the S-box,
+XOR with a round constant) or is 4 more than a multiple of 8 (substitute with
+the S-box only).
+
+Arguments:
+  key_v - the 32-byte key (read only)
+  w_v - output buffer of at least 240 bytes; filled with the expanded key
+EndComment
+BeginFunction: void key_schedule_F(<byte_buffer> key_v, <byte_buffer> w_v)
+    ScalarDecl: <int> Nk_v = 8
+    ScalarDecl: <int> Nr_v = 14
+    ScalarDecl: <int> Nb_v = 4
+    BeginFor: <int> i_v in XRANGE(0, Nk_v)
+        BeginFor: <int> j_v in XRANGE(0, 4)
+            Statement: buffer_set(w_v, USize(i_v * 4 + j_v), buffer_get(key_v, USize(i_v * 4 + j_v)))
+        EndFor
+    EndFor
+    BeginFor: <int> i_v in XRANGE(Nk_v, Nb_v * (Nr_v + 1))
+        ScalarDecl: <byte> t0_v = buffer_get(w_v, USize(((i_v - 1) * 4) + 0))
+        ScalarDecl: <byte> t1_v = buffer_get(w_v, USize(((i_v - 1) * 4) + 1))
+        ScalarDecl: <byte> t2_v = buffer_get(w_v, USize(((i_v - 1) * 4) + 2))
+        ScalarDecl: <byte> t3_v = buffer_get(w_v, USize(((i_v - 1) * 4) + 3))
+        BeginIf: i_v % Nk_v == 0
+            ScalarDecl: <byte> tmp_v = t0_v
+            Assign: t0_v = byte(SBOX_v[USize(t1_v)])
+            Assign: t1_v = byte(SBOX_v[USize(t2_v)])
+            Assign: t2_v = byte(SBOX_v[USize(t3_v)])
+            Assign: t3_v = byte(SBOX_v[USize(tmp_v)])
+            Assign: t0_v = byte(int(t0_v) ^ int(RCON_v[USize(i_v // Nk_v)]))
+        ElseIf: i_v % Nk_v == 4
+            Assign: t0_v = byte(SBOX_v[USize(t0_v)])
+            Assign: t1_v = byte(SBOX_v[USize(t1_v)])
+            Assign: t2_v = byte(SBOX_v[USize(t2_v)])
+            Assign: t3_v = byte(SBOX_v[USize(t3_v)])
+        EndIf
+        Statement: buffer_set(w_v, USize((i_v * 4) + 0), byte(int(buffer_get(w_v, USize(((i_v - Nk_v) * 4) + 0))) ^ int(t0_v)))
+        Statement: buffer_set(w_v, USize((i_v * 4) + 1), byte(int(buffer_get(w_v, USize(((i_v - Nk_v) * 4) + 1))) ^ int(t1_v)))
+        Statement: buffer_set(w_v, USize((i_v * 4) + 2), byte(int(buffer_get(w_v, USize(((i_v - Nk_v) * 4) + 2))) ^ int(t2_v)))
+        Statement: buffer_set(w_v, USize((i_v * 4) + 3), byte(int(buffer_get(w_v, USize(((i_v - Nk_v) * 4) + 3))) ^ int(t3_v)))
+    EndFor
+EndFunction
+
+BeginComment:
+SubBytes step. Replaces each of the 16 bytes of the state with its value from the AES S-box.
+
+Arguments:
+  state_v - the 16-byte state; modified in place
+EndComment
+BeginFunction: void sub_bytes_F(<byte_buffer> state_v)
+    BeginFor: <int> i_v in XRANGE(0, 16)
+        Statement: buffer_set(state_v, USize(i_v), byte(SBOX_v[USize(buffer_get(state_v, USize(i_v)))]))
+    EndFor
+EndFunction
+
+BeginComment:
+Inverse SubBytes step used in decryption. Replaces each of the 16 bytes of the state with its value from the inverse S-box.
+
+Arguments:
+  state_v - the 16-byte state; modified in place
+EndComment
+BeginFunction: void inv_sub_bytes_F(<byte_buffer> state_v)
+    BeginFor: <int> i_v in XRANGE(0, 16)
+        Statement: buffer_set(state_v, USize(i_v), byte(INV_SBOX_v[USize(buffer_get(state_v, USize(i_v)))]))
+    EndFor
+EndFunction
+
+BeginComment:
+ShiftRows step. The state is viewed as 4 columns of 4 bytes (byte index = column
+* 4 + row). Row r is rotated left by r columns, so row 0 is unchanged and row 3
+moves three columns.
+
+Arguments:
+  state_v - the 16-byte state; modified in place
+EndComment
+BeginFunction: void shift_rows_F(<byte_buffer> state_v)
+    ScalarDecl: <byte_buffer> tmp_v = new byte_buffer(16)
+    BeginFor: <int> row_v in XRANGE(0, 4)
+        BeginFor: <int> col_v in XRANGE(0, 4)
+            ScalarDecl: <int> src_col_v = (col_v + row_v) % 4
+            Statement: buffer_set(tmp_v, USize(col_v * 4 + row_v), buffer_get(state_v, USize(src_col_v * 4 + row_v)))
+        EndFor
+    EndFor
+    BeginFor: <int> i_v in XRANGE(0, 16)
+        Statement: buffer_set(state_v, USize(i_v), buffer_get(tmp_v, USize(i_v)))
+    EndFor
+EndFunction
+
+BeginComment:
+Inverse ShiftRows step used in decryption. Row r of the state is rotated right by r columns, undoing shift_rows_F.
+
+Arguments:
+  state_v - the 16-byte state; modified in place
+EndComment
+BeginFunction: void inv_shift_rows_F(<byte_buffer> state_v)
+    ScalarDecl: <byte_buffer> tmp_v = new byte_buffer(16)
+    BeginFor: <int> row_v in XRANGE(0, 4)
+        BeginFor: <int> col_v in XRANGE(0, 4)
+            ScalarDecl: <int> src_col_v = (col_v - row_v + 4) % 4
+            Statement: buffer_set(tmp_v, USize(col_v * 4 + row_v), buffer_get(state_v, USize(src_col_v * 4 + row_v)))
+        EndFor
+    EndFor
+    BeginFor: <int> i_v in XRANGE(0, 16)
+        Statement: buffer_set(state_v, USize(i_v), buffer_get(tmp_v, USize(i_v)))
+    EndFor
+EndFunction
+
+BeginComment:
+MixColumns step. Each 4-byte column of the state is multiplied in GF(2^8) by the fixed AES matrix with rows (2 3 1 1), (1 2 3 1), (1 1 2 3) and (3 1 1 2).
+
+Arguments:
+  state_v - the 16-byte state; modified in place
+EndComment
+BeginFunction: void mix_columns_F(<byte_buffer> state_v)
+    BeginFor: <int> col_v in XRANGE(0, 4)
+        ScalarDecl: <byte> s0_v = buffer_get(state_v, USize((col_v * 4) + 0))
+        ScalarDecl: <byte> s1_v = buffer_get(state_v, USize((col_v * 4) + 1))
+        ScalarDecl: <byte> s2_v = buffer_get(state_v, USize((col_v * 4) + 2))
+        ScalarDecl: <byte> s3_v = buffer_get(state_v, USize((col_v * 4) + 3))
+        ScalarDecl: <byte> r0_v = byte(int(gmul_F(s0_v, byte(2))) ^ int(gmul_F(s1_v, byte(3))) ^ int(s2_v) ^ int(s3_v))
+        ScalarDecl: <byte> r1_v = byte(int(s0_v) ^ int(gmul_F(s1_v, byte(2))) ^ int(gmul_F(s2_v, byte(3))) ^ int(s3_v))
+        ScalarDecl: <byte> r2_v = byte(int(s0_v) ^ int(s1_v) ^ int(gmul_F(s2_v, byte(2))) ^ int(gmul_F(s3_v, byte(3))))
+        ScalarDecl: <byte> r3_v = byte(int(gmul_F(s0_v, byte(3))) ^ int(s1_v) ^ int(s2_v) ^ int(gmul_F(s3_v, byte(2))))
+        Statement: buffer_set(state_v, USize((col_v * 4) + 0), r0_v)
+        Statement: buffer_set(state_v, USize((col_v * 4) + 1), r1_v)
+        Statement: buffer_set(state_v, USize((col_v * 4) + 2), r2_v)
+        Statement: buffer_set(state_v, USize((col_v * 4) + 3), r3_v)
+    EndFor
+EndFunction
+
+BeginComment:
+Inverse MixColumns step used in decryption. Each 4-byte column of the state is
+multiplied in GF(2^8) by the inverse matrix with rows (14 11 13 9), (9 14 11
+13), (13 9 14 11) and (11 13 9 14).
+
+Arguments:
+  state_v - the 16-byte state; modified in place
+EndComment
+BeginFunction: void inv_mix_columns_F(<byte_buffer> state_v)
+    BeginFor: <int> col_v in XRANGE(0, 4)
+        ScalarDecl: <byte> s0_v = buffer_get(state_v, USize((col_v * 4) + 0))
+        ScalarDecl: <byte> s1_v = buffer_get(state_v, USize((col_v * 4) + 1))
+        ScalarDecl: <byte> s2_v = buffer_get(state_v, USize((col_v * 4) + 2))
+        ScalarDecl: <byte> s3_v = buffer_get(state_v, USize((col_v * 4) + 3))
+        ScalarDecl: <byte> r0_v = byte(int(gmul_F(s0_v, byte(14))) ^ int(gmul_F(s1_v, byte(11))) ^ int(gmul_F(s2_v, byte(13))) ^ int(gmul_F(s3_v, byte(9))))
+        ScalarDecl: <byte> r1_v = byte(int(gmul_F(s0_v, byte(9))) ^ int(gmul_F(s1_v, byte(14))) ^ int(gmul_F(s2_v, byte(11))) ^ int(gmul_F(s3_v, byte(13))))
+        ScalarDecl: <byte> r2_v = byte(int(gmul_F(s0_v, byte(13))) ^ int(gmul_F(s1_v, byte(9))) ^ int(gmul_F(s2_v, byte(14))) ^ int(gmul_F(s3_v, byte(11))))
+        ScalarDecl: <byte> r3_v = byte(int(gmul_F(s0_v, byte(11))) ^ int(gmul_F(s1_v, byte(13))) ^ int(gmul_F(s2_v, byte(9))) ^ int(gmul_F(s3_v, byte(14))))
+        Statement: buffer_set(state_v, USize((col_v * 4) + 0), r0_v)
+        Statement: buffer_set(state_v, USize((col_v * 4) + 1), r1_v)
+        Statement: buffer_set(state_v, USize((col_v * 4) + 2), r2_v)
+        Statement: buffer_set(state_v, USize((col_v * 4) + 3), r3_v)
+    EndFor
+EndFunction
+
+BeginComment:
+AddRoundKey step. XORs each of the 16 state bytes with the corresponding byte of
+the given round key, which starts at offset 16 * round in the expanded key.
+
+Arguments:
+  state_v - the 16-byte state; modified in place
+  w_v - the 240-byte expanded key
+  round_V - round number (0 to 14) selecting which 16 bytes of w_v to use
+EndComment
+BeginFunction: void add_round_key_F(<byte_buffer> state_v, <byte_buffer> w_v, <int> round_V)
+    BeginFor: <int> i_v in XRANGE(0, 16)
+        ScalarDecl: <int> col_v = i_v // 4
+        ScalarDecl: <int> row_v = i_v % 4
+        ScalarDecl: <int> w_idx_v = round_V * 16 + col_v * 4 + row_v
+        Statement: buffer_set(state_v, USize(i_v), byte(int(buffer_get(state_v, USize(i_v))) ^ int(buffer_get(w_v, USize(w_idx_v)))))
+    EndFor
+EndFunction
+
+BeginComment:
+Encrypts one 16-byte block with AES-256: an initial AddRoundKey, 13 full rounds
+(SubBytes, ShiftRows, MixColumns, AddRoundKey) and a final round without
+MixColumns.
+
+Arguments:
+  state_v - the 16-byte block; replaced by its encrypted form
+  w_v - the 240-byte expanded key
+EndComment
+BeginFunction: void encrypt_block_F(<byte_buffer> state_v, <byte_buffer> w_v)
+    Statement: add_round_key_F(state_v, w_v, 0)
+    BeginFor: <int> round_v in XRANGE(1, 14)
+        Statement: sub_bytes_F(state_v)
+        Statement: shift_rows_F(state_v)
+        Statement: mix_columns_F(state_v)
+        Statement: add_round_key_F(state_v, w_v, round_v)
+    EndFor
+    Statement: sub_bytes_F(state_v)
+    Statement: shift_rows_F(state_v)
+    Statement: add_round_key_F(state_v, w_v, 14)
+EndFunction
+
+BeginComment:
+Decrypts one 16-byte block with AES-256 by undoing encrypt_block_F: the round
+keys are applied in reverse order using the inverse transformations.
+
+Arguments:
+  state_v - the 16-byte block; replaced by its decrypted form
+  w_v - the 240-byte expanded key
+EndComment
+BeginFunction: void decrypt_block_F(<byte_buffer> state_v, <byte_buffer> w_v)
+    Statement: add_round_key_F(state_v, w_v, 14)
+    BeginFor: <int> round_v in XRANGE(13, 0, -1)
+        Statement: inv_shift_rows_F(state_v)
+        Statement: inv_sub_bytes_F(state_v)
+        Statement: add_round_key_F(state_v, w_v, round_v)
+        Statement: inv_mix_columns_F(state_v)
+    EndFor
+    Statement: inv_shift_rows_F(state_v)
+    Statement: inv_sub_bytes_F(state_v)
+    Statement: add_round_key_F(state_v, w_v, 0)
+EndFunction
+
+BeginComment:
+Encrypts a file using AES-256 in CBC mode with PKCS7 padding. The key is derived
+from the password and expanded. A random 16-byte IV is written to the output
+first. The input is then read in 16-byte blocks; each block is XORed with the
+previous ciphertext block (the IV for the first), encrypted and written. The
+final partial block (possibly empty) is padded and encrypted the same way. The
+output is therefore 16 bytes (IV) plus the input length rounded up to the next
+multiple of 16 (always at least one more byte of padding). Progress messages are
+printed. The random IV comes from the language's ordinary random number
+generator, which is not suitable for real cryptography.
+
+Arguments:
+  input_file_V - path of the file to read
+  output_file_V - path of the file to create or overwrite
+  password_V - password used to derive the key
+Throws: io_exception when the input file cannot be opened, the output file
+cannot be opened, or a file cannot be closed.
+EndComment
+BeginFunction: async void encrypt_file_F(<string> input_file_V, <string> output_file_V, <string> password_V) throws <io_exception>
+    PrintLine: "Encrypting..."
+    PrintLine: "Input: ", input_file_V
+    PrintLine: "Output: ", output_file_V
+
+    ScalarDecl: <byte_buffer> key_v = new byte_buffer(32)
+    Statement: derive_key_F(password_V, key_v)
+
+    ScalarDecl: <byte_buffer> w_v = new byte_buffer(240)
+    Statement: key_schedule_F(key_v, w_v)
+
+BeginEval: language !~ m/pl/
+    ScalarDecl: <ifilehandleBinary>? ifh = openBinaryFileRead(input_file_V)
+BeginEval: language =~ m/cpp|js|swift/
+    BeginIf: isBad(ifh)
+        Throw: <io_exception> : "Problem opening input file!"
+    EndIf
+EndEval
+ElseEval
+    ScalarDecl: <ifilehandle>? ifh
+    ScalarDecl: <bool> is_good_v  = openBinaryFileRead(ifh, input_file_V)
+    BeginIf: !is_good_v 
+        Throw: <io_exception> : "Problem opening input file!"
+    EndIf
+EndEval
+    Statement: binmode(ifh)
+
+BeginEval: language !~ m/pl/
+    Statement: createFile(output_file_V)
+    ScalarDecl: <ofilehandleBinary>? ofh = openBinaryFileWrite(output_file_V)
+BeginEval: language =~ m/cpp|js|swift/
+    BeginIf: isBad(ofh)
+        Throw: <io_exception> : "Problem opening output file!"
+    EndIf
+EndEval
+ElseEval
+    ScalarDecl: <ofilehandle>? ofh
+    Assign: is_good_v = openBinaryFileWrite(ofh, output_file_V)
+    BeginIf: !is_good_v 
+        Throw: <io_exception> : "Problem opening output file!"
+    EndIf
+EndEval
+    Statement: binmode(ofh)
+
+    ScalarDecl: <byte_buffer> plain_text_v = new byte_buffer(16)
+    ScalarDecl: <byte_buffer> cipher_text_v = new byte_buffer(16)
+    ScalarDecl: <byte_buffer> prev_v = new byte_buffer(16)
+
+    Comment: Generate a random IV and write it, unencrypted, as the first block of the output file.
+    Statement: srand()
+    BeginFor: <int> i_v in XRANGE(0, 16)
+        Statement: buffer_set(prev_v, USize(i_v), byte(irandom(256)))
+    EndFor
+    Statement: fwrite(prev_v, 16, ofh)
+
+    ScalarDecl: <long> file_size_v = filesize(input_file_V)
+    ScalarDecl: <long> remaining_v = file_size_v
+    ScalarDecl: <uint> count_v = 0
+
+    BeginWhile: remaining_v >= 16
+        Assign: count_v = fread(plain_text_v, 16, ifh)
+        Assign: remaining_v -= Int64(count_v)
+        BeginFor: <int> i_v in XRANGE(0, 16)
+            Statement: buffer_set(cipher_text_v, USize(i_v), byte(int(buffer_get(plain_text_v, USize(i_v))) ^ int(buffer_get(prev_v, USize(i_v)))))
+        EndFor
+        Statement: encrypt_block_F(cipher_text_v, w_v)
+        Statement: fwrite(cipher_text_v, 16, ofh)
+        BeginFor: <int> i_v in XRANGE(0, 16)
+            Statement: buffer_set(prev_v, USize(i_v), buffer_get(cipher_text_v, USize(i_v)))
+        EndFor
+    EndWhile
+
+    Comment: Handle the final (possibly partial) block using PKCS7 padding.
+    ScalarDecl: <int> remain_int_v = int(remaining_v)
+    ScalarDecl: <int> pad_len_v = 16 - remain_int_v
+    BeginIf: remain_int_v > 0
+        Assign: count_v = fread(plain_text_v, USize(remain_int_v), ifh)
+    EndIf
+    BeginFor: <int> i_v in XRANGE(remain_int_v, 16)
+        Statement: buffer_set(plain_text_v, USize(i_v), byte(pad_len_v))
+    EndFor
+    BeginFor: <int> i_v in XRANGE(0, 16)
+        Statement: buffer_set(cipher_text_v, USize(i_v), byte(int(buffer_get(plain_text_v, USize(i_v))) ^ int(buffer_get(prev_v, USize(i_v)))))
+    EndFor
+    Statement: encrypt_block_F(cipher_text_v, w_v)
+    Statement: fwrite(cipher_text_v, 16, ofh)
+
+    PrintLine: "Done"
+    CanThrow: close(ofh!)
+    CanThrow: close(ifh!)
+EndFunction
+
+BeginComment:
+Decrypts a file produced by encrypt_file_F. The key is derived from the password
+and expanded, and the first 16 bytes of the input are read as the IV. Each
+following 16-byte block is decrypted and XORed with the previous ciphertext
+block. The last decrypted block is held back until the end so that its PKCS7
+padding can be removed; all other blocks are written as they are produced. A
+wrong password or damaged file is not detected: it produces garbage output (the
+padding is only range-checked, not verified). Progress messages and the input
+file size are printed.
+
+Arguments:
+  input_file_V - path of the encrypted file to read
+  output_file_V - path of the file to create or overwrite
+  password_V - password used to derive the key
+Throws: io_exception when the input file cannot be opened, the output file
+cannot be opened, or a file cannot be closed.
+EndComment
+BeginFunction: async void decrypt_file_F(<string> input_file_V, <string> output_file_V, <string> password_V) throws <io_exception>
+    PrintLine: "Decrypting..."
+    PrintLine: "Input: ", input_file_V
+    PrintLine: "Output: ", output_file_V
+
+    ScalarDecl: <byte_buffer> key_v = new byte_buffer(32)
+    Statement: derive_key_F(password_V, key_v)
+
+    ScalarDecl: <byte_buffer> w_v = new byte_buffer(240)
+    Statement: key_schedule_F(key_v, w_v)
+
+BeginEval: language !~ m/pl/
+    ScalarDecl: <ifilehandleBinary>? ifh = openBinaryFileRead(input_file_V)
+BeginEval: language =~ m/cpp|js|swift/
+    BeginIf: isBad(ifh)
+        Throw: <io_exception> : "Problem opening input file!"
+    EndIf
+EndEval
+ElseEval
+    ScalarDecl: <ifilehandle>? ifh
+    ScalarDecl: <bool> is_good_v  = openBinaryFileRead(ifh, input_file_V)
+    BeginIf: !is_good_v 
+        Throw: <io_exception> : "Problem opening input file!"
+    EndIf
+EndEval
+    Statement: binmode(ifh)
+
+BeginEval: language !~ m/pl/
+    Statement: createFile(output_file_V)
+    ScalarDecl: <ofilehandleBinary>? ofh = openBinaryFileWrite(output_file_V)
+BeginEval: language =~ m/cpp|js|swift/
+    BeginIf: isBad(ofh)
+        Throw: <io_exception> : "Problem opening output file!"
+    EndIf
+EndEval
+ElseEval
+    ScalarDecl: <ofilehandle>? ofh
+    Assign: is_good_v = openBinaryFileWrite(ofh, output_file_V)
+    BeginIf: !is_good_v 
+        Throw: <io_exception> : "Problem opening output file!"
+    EndIf
+EndEval
+    Statement: binmode(ofh)
+
+    ScalarDecl: <byte_buffer> cipher_text_v = new byte_buffer(16)
+    ScalarDecl: <byte_buffer> plain_text_v = new byte_buffer(16)
+    ScalarDecl: <byte_buffer> prev_v = new byte_buffer(16)
+    ScalarDecl: <byte_buffer> pending_v = new byte_buffer(16)
+    ScalarDecl: <bool> have_pending_v = false
+
+    ScalarDecl: <long> file_size_v = filesize(input_file_V)
+    PrintLine: "File Size: ", file_size_v
+    ScalarDecl: <uint> count_v = fread(prev_v, 16, ifh)
+    ScalarDecl: <long> remaining_v = file_size_v - Int64(count_v)
+
+    BeginWhile: remaining_v >= 16
+        Assign: count_v = fread(cipher_text_v, 16, ifh)
+        Assign: remaining_v -= Int64(count_v)
+        BeginFor: <int> i_v in XRANGE(0, 16)
+            Statement: buffer_set(plain_text_v, USize(i_v), buffer_get(cipher_text_v, USize(i_v)))
+        EndFor
+        Statement: decrypt_block_F(plain_text_v, w_v)
+        BeginFor: <int> i_v in XRANGE(0, 16)
+            Statement: buffer_set(plain_text_v, USize(i_v), byte(int(buffer_get(plain_text_v, USize(i_v))) ^ int(buffer_get(prev_v, USize(i_v)))))
+        EndFor
+        BeginIf: have_pending_v
+            Statement: fwrite(pending_v, 16, ofh)
+        EndIf
+        BeginFor: <int> i_v in XRANGE(0, 16)
+            Statement: buffer_set(pending_v, USize(i_v), buffer_get(plain_text_v, USize(i_v)))
+        EndFor
+        Assign: have_pending_v = true
+        BeginFor: <int> i_v in XRANGE(0, 16)
+            Statement: buffer_set(prev_v, USize(i_v), buffer_get(cipher_text_v, USize(i_v)))
+        EndFor
+    EndWhile
+
+    Comment: Strip PKCS7 padding from the final decrypted block before writing it out.
+    ScalarDecl: <int> pad_len_v = int(buffer_get(pending_v, 15))
+    ScalarDecl: <int> write_len_v = 16 - pad_len_v
+    BeginIf: (write_len_v > 0) && (pad_len_v >= 1) && (pad_len_v <= 16)
+        Statement: fwrite(pending_v, USize(write_len_v), ofh)
+    EndIf
+
+    PrintLine: "Done"
+    CanThrow: close(ofh!)
+    CanThrow: close(ifh!)
+EndFunction
+
+BeginMain:
+    BeginIf: program_args_not_equal(4)
+        PrintLine: "Syntax: ", PROGRAM_NAME, " {fromFilespec} {toFilespec} {E|D} {password}"
+        Statement: exit(1)
+    EndIf
+    ScalarDecl: <string> from_filespec_v = ref(program_arg(1))
+    ScalarDecl: <string> to_filespec_v = ref(program_arg(2))
+    ScalarDecl: <string> mode_v = ref(program_arg(3))
+    ScalarDecl: <string> password_v = ref(program_arg(4))
+    
+    BeginTry:
+        BeginIf: mode_v eq "E"
+            CanThrow: await encrypt_file_F(from_filespec_v, to_filespec_v, password_v)
+        ElseIf: mode_v eq "D"
+            CanThrow: await decrypt_file_F(from_filespec_v, to_filespec_v, password_v)
+        Else
+            PrintLine: "Bad mode. Only E|D allowed."
+        EndIf
+    Catch: <io_exception> ex
+        PrintLine: "Error: ", exception_msg(ex)
+    Catch: <basic_exception> ex
+        PrintLine: exception_msg(ex)
+    Catch: ...
+        PrintLine: "Unknown exception!"
+    EndTry
+EndMain
+EndProgram

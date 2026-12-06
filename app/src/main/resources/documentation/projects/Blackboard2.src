@@ -1,0 +1,46 @@
+BeginComment:
+Repeated Message Printer ("Blackboard")
+
+Prints a message a given number of times, like a student writing lines on a
+blackboard as punishment.
+
+The program takes two command-line arguments. The first is converted to an
+integer with stoi_w_default; if it is not a valid integer the default count
+in the constant REPEATS (100) is used instead. The second argument is the
+message. If it is an empty string the default in the constant MESSAGE
+("Chalk is not food!") is used. A counted for loop with XRANGE then prints
+the message that many times. The example demonstrates constants, command-line
+arguments, default values, if statements and a counting loop.
+
+Usage: Blackboard2 <count> <message>
+  count   - number of times to print the message (a non-integer means 100)
+  message - the text to print; use double quotes if it contains spaces
+Output: The message, one copy per line. If the number of arguments is not
+exactly two, a "Syntax:" line is printed and the program exits with status 1.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUtils
+
+BeginProgram: Blackboard2
+
+ScalarDecl: const <int> REPEATS = 100
+ScalarDecl: const <string> MESSAGE = "Chalk is not food!"
+
+BeginMain:
+	BeginIf: program_args_not_equal(2)
+		PrintLine: format("Syntax: {0:s} count message", PROGRAM_NAME)
+		Statement: exit(1)
+	EndIf
+
+	ScalarDecl: const <int> repeats = stoi_w_default(program_arg(1), REPEATS)
+	ScalarDecl: <string> message = MESSAGE
+	BeginIf: strlen(program_arg(2)) > 0
+		Assign: message = program_arg(2)
+	EndIf
+	BeginFor: <int> x_ in XRANGE(0, repeats, 1)
+		PrintLine: message
+	EndFor
+EndMain
+EndProgram

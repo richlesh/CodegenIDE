@@ -1,0 +1,42 @@
+BeginComment:
+Physical Constants
+
+This program prints the values of six fundamental physical constants.
+
+Each constant is declared with a descriptive upper case name that includes
+its unit: the speed of light (meters per second), Planck's constant
+(joule-seconds), Newton's gravitational constant, the elementary charge
+(coulombs), Avogadro's number (per mole) and Boltzmann's constant (joules
+per kelvin). The values are written in scientific notation, such as
+6.62607015E-34, where the number after E is the power of ten. The example
+demonstrates named constants, double values, scientific notation and print
+statements. How the numbers are formatted (for example 2.99792458E8 or
+299792458.0) depends on the target language.
+
+Usage: PhysicalConstants
+Output: Six lines, each with the symbol c, h, G, e, L or k, a colon and
+  the value of the constant.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: PhysicalConstants
+
+ScalarDecl: const <double> C_M_PER_SEC = 299792458
+ScalarDecl: const <double> PLANCK_J_SEC = 6.62607015E-34
+ScalarDecl: const <double> NEWTONS_GRAVITATION_M3_PER_KG_PER_SEC = 6.6743015E-11
+ScalarDecl: const <double> ELEMENTARY_CHARGE_COULOMBS = 1.602176634E-19
+ScalarDecl: const <double> AVOGADRO_PER_MOL = 6.02214076E23
+ScalarDecl: const <double> BOLTZMANN_J_PER_DEGREE_K = 1.380649E-23
+
+BeginMain:
+	PrintLine: "c: ", C_M_PER_SEC
+	PrintLine: "h: ", PLANCK_J_SEC
+	PrintLine: "G: ", NEWTONS_GRAVITATION_M3_PER_KG_PER_SEC
+	PrintLine: "e: ", ELEMENTARY_CHARGE_COULOMBS
+	PrintLine: "L: ", AVOGADRO_PER_MOL
+	PrintLine: "k: ", BOLTZMANN_J_PER_DEGREE_K
+EndMain
+EndProgram

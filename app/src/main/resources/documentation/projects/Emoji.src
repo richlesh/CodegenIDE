@@ -1,0 +1,55 @@
+BeginComment:
+Printing Emoji Characters
+
+This program prints the names and pictures of sixteen emoji characters to
+show how Codegen handles Unicode characters above the 16-bit range.
+
+Each emoji is written in a string with the escape sequence backslash u
+followed by the hexadecimal Unicode code point in braces. Codegen translates
+this escape into the form each target language needs. The emoji display
+correctly only if the terminal uses a UTF-8 encoding and has a font that
+contains emoji. The example demonstrates Unicode escapes and string output.
+
+Usage: Emoji
+Output: Sixteen lines, each with a label such as "Smiling Face: " followed
+  by the emoji.
+
+Copyright © 2017 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: Emojii
+
+BeginEval: language =~ m/java|js/
+BeginComment:
+BeginEval: language =~ m/java/
+Java doesn't support Unicode codepoints outside the BMP,
+ElseEval:
+JavaScript doesn't support Unicode codepoints outside the BMP,
+EndEval
+i.e. larger than 16-bits (char size).  Larger codepoints 
+must be written using two UTF-16 codepoints (surrogate pairs).
+See https://www.oracle.com/technical-resources/articles/javase/supplementary.html
+EndComment
+EndEval
+
+BeginMain:
+	PrintLine: "Smiling Face: \u{1F600}"
+	PrintLine: "Winking Face: \u{1F609}"
+	PrintLine: "Cool Face: \u{1F60E}"
+	PrintLine: "Laughing Face: \u{1F923}"
+	PrintLine: "Screaming Face: \u{1F631}"
+	PrintLine: "Angry Face: \u{1F620}"
+	PrintLine: "Angel Face: \u{1F607}"
+	PrintLine: "Devil Face: \u{1F608}"
+	PrintLine: "Skull Face: \u{1F480}"
+	PrintLine: "Alien Face: \u{1F47D}"
+	PrintLine: "Smiling Cat: \u{1F63A}"
+	PrintLine: "See-No-Evil: \u{1F648}"
+	PrintLine: "Hear-No-Evil: \u{1F649}"
+	PrintLine: "Speak-No-Evil: \u{1F64A}"
+	PrintLine: "Baby Face: \u{1F476}"
+	PrintLine: "Exploding Head: \u{1F92F}"
+EndMain
+EndProgram

@@ -1,0 +1,193 @@
+BeginComment:
+UTF-8 to UTF-32 Converter
+
+Reads a file encoded as UTF-8 and writes it as UTF-32, big-endian, without a
+byte order mark (BOM).
+
+Unicode assigns every character a code point number. UTF-8 stores a code
+point in one to four bytes. The first byte of a character shows how many
+bytes follow: 0xxxxxxx is a one-byte (ASCII) character, 110xxxxx begins a
+two-byte character, 1110xxxx begins a three-byte character and 11110xxx
+begins a four-byte character. Each following byte has the form 10xxxxxx and
+supplies six more bits. The program reads the input one byte at a time using
+bit masks (&) to tell which kind of byte it is, shifts (<<) and ORs (|) to
+assemble the code point, and when the last byte of a character has been read
+writes the code point as four bytes, most significant byte first. Input is
+not validated, so invalid UTF-8 is not detected and may produce wrong
+output. A UTF-8 BOM in the input is converted like any other character.
+Separate code is generated for Perl, and for Python and Swift the input loop
+is written differently. The example demonstrates binary file I/O, bit
+manipulation, exceptions and character encodings.
+
+Usage: UTF8_2_UTF32 {fromFilespec} {toFilespec}
+  fromFilespec - path of the UTF-8 input file
+  toFilespec   - path of the UTF-32 output file, which is created or replaced
+Output: The output file. If a file cannot be opened, "Error: " and the
+message are printed. If the number of arguments is not two, a "Syntax:" line
+is printed and the program exits with status 1.
+
+Copyright © 2024 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+Pragma: UseUtils
+Pragma: UseCmdArgs
+
+BeginProgram: UTF8_2_UTF32
+
+BeginComment:
+Writes one Unicode code point to a binary file as four bytes (UTF-32,
+big-endian).
+
+Arguments:
+  code_point_V - the code point to write
+  ofh          - the open binary output file
+Throws: io_exception if the write fails
+EndComment
+BeginFunction: async void output_code_point_F(<int32> code_point_V, <ofilehandleBinary> ofh) throws <io_exception>
+	Statement: putbyte((code_point_V >> 24) & 0xFF, ofh)
+	Statement: putbyte((code_point_V >> 16) & 0xFF, ofh)
+	Statement: putbyte((code_point_V >> 8) & 0xFF, ofh)
+	Statement: putbyte(code_point_V & 0xFF, ofh)
+EndFunction
+
+BeginComment:
+Converts a UTF-8 encoded file to a UTF-32 big-endian file. Despite the
+function's name, the input is UTF-8, not UTF-16.
+
+It opens the input file for binary reading and creates the output file. It
+then reads bytes. A byte starting with a 0 bit is a complete ASCII character.
+A byte starting with 110, 1110 or 11110 starts a character of two, three or
+four bytes and supplies the first bits of the code point. A byte starting with
+10 supplies six more bits and, when the expected number of bytes has been
+read, the code point is written with output_code_point_F. Both files are
+closed at the end.
+
+Arguments:
+  input_file_V  - path of the UTF-8 file to read
+  output_file_V - path of the UTF-32 file to write; created or replaced
+Throws: io_exception if the input or output file cannot be opened, or if a
+file cannot be closed
+EndComment
+BeginFunction: async void UTF16_To_UTF32_F(<string> input_file_V, <string> output_file_V) throws <io_exception>
+BeginEval: language !~ m/pl/
+	ScalarDecl: <ifilehandleBinary>? ifh = openBinaryFileRead(input_file_V)
+BeginEval: language =~ m/cpp|js|swift/
+	BeginIf: isBad(ifh)
+		Throw: <io_exception> : "Problem opening input file!"
+	EndIf
+EndEval
+ElseEval
+	ScalarDecl: <ifilehandle>? ifh
+	ScalarDecl: <bool> is_good_v  = openBinaryFileRead(ifh, input_file_V)
+	BeginIf: !is_good_v 
+		Throw: <io_exception> : "Problem opening input file!"
+	EndIf
+EndEval
+	Statement: binmode(ifh)
+
+BeginEval: language !~ m/pl/
+	Statement: createFile(output_file_V)
+	ScalarDecl: <ofilehandleBinary>? ofh = openBinaryFileWrite(output_file_V)
+BeginEval: language =~ m/cpp|js|swift/
+	BeginIf: isBad(ofh)
+		Throw: <io_exception> : "Problem opening output file!"
+	EndIf
+EndEval
+ElseEval
+	ScalarDecl: <ofilehandle>? ofh
+	Assign: is_good_v = openBinaryFileWrite(ofh, output_file_V)
+	BeginIf: !is_good_v 
+		Throw: <io_exception> : "Problem opening output file!"
+	EndIf
+EndEval
+	Statement: binmode(ofh)
+
+	ScalarDecl: <int32> code_point_v = 0
+
+	ScalarDecl: <getbyte_t>? c
+	ScalarDecl: <int> bytes_needed_v = 0
+###############################################################################
+# Python and Swift don't have assignment operators usually
+# used in this type of input loop so we have to assign separately.
+###############################################################################
+BeginEval: language =~ m/py|swift/
+	BeginFor: getbyte(c, ifh!); c != EOF; getbyte(c, ifh!)
+		BeginIf: (c & 0x80) == 0
+			Assign: code_point_v = c
+			Assign: bytes_needed_v = 0
+#PrintLine: "Bytes needed: ", bytes_needed_v
+			Statement: output_code_point_F(code_point_v, ofh)
+		ElseIf: (c & 0xE0) == 0xC0
+			Assign: code_point_v = c & 0x1F
+			Assign: bytes_needed_v = 1
+#PrintLine: "Bytes needed: ", bytes_needed_v
+		ElseIf: (c & 0xF0) == 0xE0
+			Assign: code_point_v = c & 0xF
+			Assign: bytes_needed_v = 2
+#PrintLine: "Bytes needed: ", bytes_needed_v
+		ElseIf: (c & 0xF8) == 0xF0
+			Assign: code_point_v = c & 0x7
+			Assign: bytes_needed_v = 3
+#PrintLine: "Bytes needed: ", bytes_needed_v
+		ElseIf: (c & 0xC0) == 0x80
+			Assign: code_point_v <<= 6
+			Assign: code_point_v |= c & 0x3F
+			Assign: bytes_needed_v -= 1
+#PrintLine: "Bytes needed sub: ", bytes_needed_v
+			BeginIf: (bytes_needed_v <= 0)
+				Statement: output_code_point_F(code_point_v, ofh)
+			EndIf
+		EndIf
+	EndFor
+ElseEval
+	BeginWhile: getbyte(c, ifh)
+		BeginIf: (c & 0x80) == 0
+			Assign: code_point_v = c
+			Assign: bytes_needed_v = 0
+#PrintLine: "Bytes needed: ", bytes_needed_v
+			Statement: output_code_point_F(code_point_v, ofh)
+		ElseIf: (c & 0xE0) == 0xC0
+			Assign: code_point_v = c & 0x1F
+			Assign: bytes_needed_v = 1
+#PrintLine: "Bytes needed: ", bytes_needed_v
+		ElseIf: (c & 0xF0) == 0xE0
+			Assign: code_point_v = c & 0xF
+			Assign: bytes_needed_v = 2
+#PrintLine: "Bytes needed: ", bytes_needed_v
+		ElseIf: (c & 0xF8) == 0xF0
+			Assign: code_point_v = c & 0x7
+			Assign: bytes_needed_v = 3
+#PrintLine: "Bytes needed: ", bytes_needed_v
+		ElseIf: (c & 0xC0) == 0x80
+			Assign: code_point_v <<= 6
+			Assign: code_point_v |= c & 0x3F
+			Assign: bytes_needed_v -= 1
+#PrintLine: "Bytes needed sub: ", bytes_needed_v
+			BeginIf: bytes_needed_v <= 0
+				Statement: output_code_point_F(code_point_v, ofh)
+			EndIf
+		EndIf
+	EndWhile
+EndEval
+	CanThrow: close(ofh!)
+	CanThrow: close(ifh!)
+EndFunction
+
+BeginMain:
+	BeginIf: program_args_not_equal(2)
+		PrintLine: "Syntax: ", PROGRAM_NAME, " {fromFilespec} {toFilespec}"
+		Statement: exit(1)
+	EndIf
+	ScalarDecl: <string> from_filespec_v = ref(program_arg(1))
+	ScalarDecl: <string> to_filespec_v = ref(program_arg(2))
+	
+	BeginTry:
+		CanThrow: await UTF16_To_UTF32_F(from_filespec_v, to_filespec_v)
+	Catch: <io_exception> ex
+		PrintLine: "Error: ", exception_msg(ex)
+	Catch: ...
+		PrintLine: "Unknown Exception"
+	EndTry
+EndMain
+EndProgram

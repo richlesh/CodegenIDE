@@ -1,0 +1,157 @@
+BeginComment:
+Tower of Hanoi
+
+This program solves the Tower of Hanoi puzzle and displays the position of
+the disks as the solution proceeds.
+
+The puzzle has three pegs and a number of disks of different sizes stacked on
+the first peg, smallest on top. The goal is to move all disks to the third
+peg, moving one disk at a time and never placing a larger disk on a smaller
+one. The recursive function solve moves n disks from a source peg to a
+destination peg by moving n - 1 disks to the spare peg, moving the largest
+disk, and then moving the n - 1 disks on top of it. This takes 2 to the power
+n, minus 1 moves. Each peg is a list of disk numbers where 1 is the smallest
+disk and 0 means an empty position. printPegs draws the three pegs side by
+side, and to keep the output short only about five intermediate positions
+are shown for large puzzles. The example demonstrates recursion, global
+(static) variables, lists of lists and the divide-and-conquer technique.
+
+Usage: TowerOfHanoi <disks>
+  disks - number of disks (a whole number; 3 is used if it is not a number)
+Output: The starting position, several intermediate positions, and the
+  final position. Each is the line "Move: " and the move number, then one
+  row for each disk level with the three pegs as disk numbers (| for an
+  empty position), then a line of equal signs and a blank line. If the
+  argument count is wrong, a syntax message is printed and the program
+  exits with status 1.
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseCmdArgs
+Pragma: UseUtils
+
+BeginProgram: TowerOfHanoi
+
+ScalarDecl: static <int> numDisks = 0
+ListDecl: static [[<int>]?] pegs[3]
+ScalarDecl: static <int> moveNumber = 0
+ScalarDecl: static <int> printMod = 1
+
+BeginComment:
+Prints the current position of the disks on the three pegs.
+
+Uses the global variables pegs, numDisks and moveNumber. It prints the
+current move number, then one row for each disk level from top to bottom,
+showing each peg's disk number (or | if empty) followed by three spaces.
+A line of equal signs and a blank line end the picture.
+EndComment
+BeginFunction: static void printPegs()
+	Statement: global(numDisks)
+	Statement: global(pegs)
+	Statement: global(moveNumber)
+	PrintLine: "Move: " &&& moveNumber
+	BeginFor: auto i in XRANGE(0, numDisks)
+		BeginFor: auto j in XRANGE(0, 3)
+			ScalarDecl: final <int> disk = pegs[j]![i]
+BeginEval: language =~ m/cpp/
+			Print: (disk == 0 ? "|" : string(disk))
+ElseEval
+			Print: disk == 0 ? "|" : string(disk)
+EndEval
+			Print: "   "
+		EndFor
+		PrintLine:
+	EndFor
+	PrintLine: "========="
+	PrintLine:
+EndFunction
+
+BeginComment:
+Moves the top disk from one peg to another and records the move.
+
+Uses and changes the global variables pegs and moveNumber. It increases the
+move number, removes the top disk (the first non-zero entry) from the source
+peg, places it on top of the disk stack of the destination peg (or at the
+bottom if the peg is empty), and prints the pegs if the move number is a
+multiple of printMod. The move is not checked for legality.
+
+Arguments:
+  source - index of the peg to take a disk from (0, 1 or 2)
+  dest - index of the peg to put the disk on (0, 1 or 2)
+EndComment
+BeginFunction: static void move(<int> source, <int> dest)
+	Statement: global(numDisks)
+	Statement: global(pegs)
+	Statement: global(moveNumber)
+	Assign: moveNumber += 1
+	ScalarDecl: <int> disk = 0
+	BeginFor: auto i in XRANGE(0, numDisks)
+		BeginIf: pegs[source]![i] != 0
+			Assign: disk = pegs[source]![i]
+			Assign: pegs[source]![i] = 0
+			Break:
+		EndIf
+	EndFor
+	ScalarDecl: <int> pos = numDisks - 1
+	BeginFor: auto i in XRANGE(0, numDisks)
+		BeginIf: pegs[dest]![i] != 0
+			Assign: pos = i - 1
+			Break:
+		EndIf
+	EndFor
+	Assign: pegs[dest]![pos] = disk
+	BeginIf: moveNumber % printMod == 0
+		Statement: printPegs()
+	EndIf
+EndFunction
+
+BeginComment:
+Recursively moves a stack of disks from one peg to another.
+
+Arguments:
+  numDisks - number of disks to move (at least 1). This parameter hides the
+    global variable of the same name
+  source - index of the peg the disks start on
+  dest - index of the peg the disks are moved to
+  aux - index of the spare peg used for temporary storage
+EndComment
+BeginFunction: static void solve(<int> numDisks, <int> source, <int> dest, <int> aux)
+	BeginIf: numDisks == 1
+		Statement: move(source, dest)
+	Else
+		Statement: solve(numDisks - 1, source, aux, dest)
+		Statement: move(source, dest)
+		Statement: solve(numDisks - 1, aux, dest, source)
+	EndIf
+EndFunction
+
+BeginMain:
+	BeginIf: program_args_not_equal(1)
+		PrintLine: "Syntax: ", PROGRAM_NAME, " [disks]"
+		Statement: exit(1)
+	EndIf
+	Assign: numDisks = stoi_w_default(program_arg(1), 3)
+
+	BeginFor: auto i in XRANGE(0, 3)
+		ListDecl: [<int>] positions
+		BeginFor: auto j_ in XRANGE(0, numDisks)
+			Statement: push(positions, 0)
+		EndFor
+		Assign: pegs[i] = positions
+	EndFor
+	BeginFor: auto i in XRANGE(0, numDisks)
+		Assign: pegs[0]![i] = i + 1
+	EndFor
+
+	ScalarDecl: final <int> solutionSteps = int(2. ** numDisks - 1.)
+	Assign: printMod = solutionSteps // 5 + 2
+	Assign: printMod -= printMod % 5
+	Assign: printMod = max(printMod, 1)
+    Statement: printPegs()
+    Statement: solve(numDisks, 0, 2, 1)
+	BeginIf: moveNumber % printMod != 0
+    	Statement: printPegs()
+    EndIf
+EndMain
+EndProgram

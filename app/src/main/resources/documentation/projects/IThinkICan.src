@@ -1,0 +1,25 @@
+BeginComment:
+I Think I Can
+
+This program prints the phrase "I think I can!" five times, like
+the little engine in the children's story.
+
+It is the simplest kind of sequence: five PrintLine statements one after
+another. Compare it to Blackboard1, which uses a loop to repeat a message.
+
+Input: None
+Output: Five lines containing "I think I can!".
+
+Copyright © 2016 Richard Lesh.  All rights reserved.
+EndComment
+
+BeginProgram: IThinkICan
+
+BeginMain:
+	PrintLine: "I think I can!"
+	PrintLine: "I think I can!"
+	PrintLine: "I think I can!"
+	PrintLine: "I think I can!"
+	PrintLine: "I think I can!"
+EndMain
+EndProgram

@@ -1,0 +1,27 @@
+BeginComment:
+Hexadecimal Escapes
+
+This program prints the greeting "Hello, Rich!" using only Unicode
+hexadecimal escapes instead of ordinary letters.
+
+Each character in the string is written as backslash u followed by its
+hexadecimal Unicode code point in braces. For example, the code point 48
+is the letter H, 65 is e, 2c is a comma and 20 is a space. Codegen converts
+the escapes into the form required by each target language. The example
+demonstrates escape sequences in string literals and the ASCII character
+codes.
+
+Usage: HexadecimalEscapes
+Output: The line Hello, Rich!
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: HexadecimalEscapes
+
+BeginMain:
+	PrintLine: "\u{48}\u{65}\u{6c}\u{6c}\u{6f}\u{2c}\u{20}\u{52}\u{69}\u{63}\u{68}\u{21}"
+EndMain
+EndProgram

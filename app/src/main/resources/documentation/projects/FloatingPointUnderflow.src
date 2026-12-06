@@ -1,0 +1,26 @@
+BeginComment:
+Floating Point Underflow
+
+Demonstrates what happens when a floating point number becomes too small to represent.
+
+A double starts at 1e-308, near the smallest normal double (about 2.2e-308). It is divided by 1e12 and printed, then divided by 1e12 again and printed. The first division gives a subnormal (denormalized) number, around 1e-320, which has lost precision. The second division is smaller than the smallest subnormal number (about 4.9e-324), so it underflows to 0. The program demonstrates the limited range of floating point types and compound assignment.
+
+Usage: FloatingPointUnderflow
+Output: Three lines: "Small float: ", "Smaller float: " and "Smallest float: " followed by the values.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: FloatingPointUnderflow
+
+BeginMain:
+	ScalarDecl: <double> smallFloat = 1e-308
+	PrintLine: "Small float: ", smallFloat
+	Assign: smallFloat /= 1e12
+	PrintLine: "Smaller float: ", smallFloat
+	Assign: smallFloat /= 1e12
+	PrintLine: "Smallest float: ", smallFloat
+EndMain
+EndProgram

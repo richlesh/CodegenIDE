@@ -1,0 +1,120 @@
+BeginComment:
+XOR Stream Cipher
+
+Encrypts or decrypts a file by combining each byte with a byte of a password
+using the exclusive-or (XOR) operator. XOR is its own inverse, so running the
+program on its own output with the same password restores the original file.
+
+The password is used over and over: byte number n of the file is XORed with
+character number (n mod password length) of the password. The input is read
+one byte at a time and the results are written to the output file. This simple
+repeating-key cipher is easily broken and is shown only to teach the idea of
+a symmetric stream cipher. Demonstrates binary file input and output,
+the bitwise XOR operator, the remainder operator and exceptions.
+
+Usage: XORCipher <fromFilespec> <toFilespec> <password>
+  fromFilespec - path of the file to read
+  toFilespec - path of the file to write (created or replaced)
+  password - the key text; it must not be empty
+Output: The output file. If a file cannot be opened an error message is
+  printed. If the argument count is not 3 a syntax message is printed and the
+  program exits with status 1. If the password is empty an error message is
+  printed and the program exits with status 1.
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseCmdArgs
+Pragma: UseUnicode
+Pragma: UseUtils
+
+BeginProgram: XORCipher
+
+BeginComment:
+Copies one file to another, XORing every byte with the next character of the
+password, which repeats when its end is reached. The same call encrypts a
+plain file or decrypts an encrypted one. Both files are closed afterwards.
+
+Arguments:
+  fromFilespec - path of the file to read
+  toFilespec - path of the file to write
+  password - the key text, which must not be empty
+Throws: io_exception when either file cannot be opened or closed
+EndComment
+BeginFunction: async void processFile(<string> fromFilespec, <string> toFilespec, <string> password) throws <io_exception>
+BeginEval: language =~ m/cpp|java|js|py|swift/
+	Statement: createFile(toFilespec)
+	ScalarDecl: Const <ofilehandleBinary>? ofh = openBinaryFileWrite(toFilespec)
+BeginEval: language =~ m/cpp|js|swift/
+	BeginIf: isBad(ofh)
+		Throw: <io_exception> : "Problem opening output file!"
+	EndIf
+EndEval
+ElseIfEval: language =~ m/pl/
+	ScalarDecl: <ofilehandle>? ofh
+	ScalarDecl: <bool> isGood = openBinaryFileWrite(ofh, toFilespec)
+	BeginIf: !isGood
+		Throw: <io_exception> : "Problem opening output file!"
+	EndIf
+EndEval
+	Statement: binmode(ofh)
+
+BeginEval: language =~ m/cpp|java|js|py|swift/
+	ScalarDecl: Const <ifilehandleBinary>? ifh = openBinaryFileRead(fromFilespec)
+BeginEval: language =~ m/cpp|js|swift/
+	BeginIf: isBad(ifh)
+		Throw: <io_exception> : "Problem opening input file!"
+	EndIf
+EndEval
+ElseIfEval: language =~ m/pl/
+	ScalarDecl: <ifilehandle>? ifh
+	Assign: isGood = openBinaryFileRead(ifh, fromFilespec)
+	BeginIf: !isGood
+		Throw: <io_exception> : "Problem opening input file!"
+	EndIf
+EndEval
+	Statement: binmode(ifh)
+	ScalarDecl: <getbyte_t>? c
+	ScalarDecl: final <int> plen = strlen(password)
+	ScalarDecl: <int> count = 0
+###############################################################################
+# Python and Swift don't have assignment operators usually
+# used in this type of input loop so we have to assign separately.
+###############################################################################
+BeginEval: language =~ m/py|swift/
+	BeginFor: getbyte(c, ifh!); c != EOF; getbyte(c, ifh!)
+		ScalarDecl: final <int> x = Int(c!) ^ codepoint_at(password, count % plen)
+		Statement: putbyte(x, ofh!)
+		Assign: count += 1
+	EndFor
+ElseEval
+	BeginWhile: getbyte(c, ifh)
+		ScalarDecl: <int> x = c ^ codepoint_at(password, count % plen)
+		Statement: putbyte(x, ofh)
+		Assign: count += 1
+	EndWhile
+EndEval
+	CanThrow: close(ofh!)
+	CanThrow: close(ifh!)
+EndFunction
+
+BeginMain:
+	BeginIf: program_args_not_equal(3)
+		PrintLine: "Syntax: ", PROGRAM_NAME, " {fromFilespec} {toFilespec} {password}"
+		Statement: exit(1)
+	EndIf
+	ScalarDecl: <string> fromFilespec = program_arg(1)
+	ScalarDecl: <string> toFilespec = program_arg(2)
+	ScalarDecl: <string> password = program_arg(3)
+	BeginIf: strlen(password) == 0
+		PrintLine: "Error: the password must not be empty."
+		Statement: exit(1)
+	EndIf
+	
+	BeginTry:
+		CanThrow: await processFile(fromFilespec, toFilespec, password)
+	Catch: <io_exception> ex
+		PrintLine: "Error: ", exception_msg(ex)
+	EndTry
+EndMain
+EndProgram

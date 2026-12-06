@@ -44,6 +44,23 @@ public class Utils : NSObject {
         if (b) { print("debug: " + filePath + "(" + String(line) + ") " + msg); }
     }
 
+    public static func ipow(_ base:Int, _ exponent:Int) -> Int {
+        assert(exponent >= 0, "ipow() exponent must be >=0 but was " + String(exponent));
+        var exp:Int = exponent;
+        var result:Int = 1;
+        var pow:Int = base;
+        while (exp != 0) {
+            if ((exp & 1) == 1) {
+                result *= pow;
+            }
+            exp >>= 1;
+            if (exp != 0) {
+                pow *= pow;
+            }
+        }
+        return result;
+    }
+
     public static func ipow(_ base:Int32, _ exponent:Int32) -> Int32 {
         assert(exponent >= 0, "ipow() exponent must be >=0 but was " + toString(exponent));
         var exp:Int32 = exponent;

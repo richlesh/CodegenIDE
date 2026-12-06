@@ -1,0 +1,59 @@
+BeginComment:
+Aligning Integers with format()
+
+This program demonstrates how format() aligns integers in decimal (d)
+and hexadecimal (x) fields.
+
+Six values are printed: three 32-bit integers and three 64-bit
+integers, including the smallest 32-bit value and the largest 64-bit
+value. Each value is printed in four ways, each time in a decimal field
+and a hexadecimal field separated by vertical bars: left-aligned (<),
+right-aligned (>), centered (^), and right-aligned with leading zeros (a
+width written with a leading 0). The field widths are 11 and 9 for
+32-bit values and 20 and 17 for 64-bit values. How negative numbers
+appear in hexadecimal can differ among the target languages.
+
+Usage: AligningIntegersWithFormat
+Output: 24 lines, four for each of the six values.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: AligningIntegersWithFormat
+
+ScalarDecl: <int> a32 = 106276
+ScalarDecl: <int> b32 = -2147483648
+ScalarDecl: <int> c32 = 4080400
+ScalarDecl: <long> a64 = 11294588176
+ScalarDecl: <long> b64 = -4294967296
+ScalarDecl: <long> c64 = 9223372036854775807
+
+BeginMain:
+	PrintLine: format("|{0:<11d}|{0:<9x}|", a32)
+	PrintLine: format("|{0:>11d}|{0:>9x}|", a32)
+	PrintLine: format("|{0:^11d}|{0:^9x}|", a32)
+	PrintLine: format("|{0:011d}|{0:09x}|", a32)
+	PrintLine: format("|{0:<11d}|{0:<9x}|", b32)
+	PrintLine: format("|{0:>11d}|{0:>9x}|", b32)
+	PrintLine: format("|{0:^11d}|{0:^9x}|", b32)
+	PrintLine: format("|{0:011d}|{0:09x}|", b32)
+	PrintLine: format("|{0:<11d}|{0:<9x}|", c32)
+	PrintLine: format("|{0:>11d}|{0:>9x}|", c32)
+	PrintLine: format("|{0:^11d}|{0:^9x}|", c32)
+	PrintLine: format("|{0:011d}|{0:09x}|", c32)
+	PrintLine: format("|{0:<20d}|{0:<17x}|", a64)
+	PrintLine: format("|{0:>20d}|{0:>17x}|", a64)
+	PrintLine: format("|{0:^20d}|{0:^17x}|", a64)
+	PrintLine: format("|{0:020d}|{0:017x}|", a64)
+	PrintLine: format("|{0:<20d}|{0:<17x}|", b64)
+	PrintLine: format("|{0:>20d}|{0:>17x}|", b64)
+	PrintLine: format("|{0:^20d}|{0:^17x}|", b64)
+	PrintLine: format("|{0:020d}|{0:017x}|", b64)
+	PrintLine: format("|{0:<20d}|{0:<17x}|", c64)
+	PrintLine: format("|{0:>20d}|{0:>17x}|", c64)
+	PrintLine: format("|{0:^20d}|{0:^17x}|", c64)
+	PrintLine: format("|{0:020d}|{0:017x}|", c64)
+EndMain
+EndProgram

@@ -1,0 +1,54 @@
+BeginComment:
+Spreadsheet Columns
+
+This program demonstrates converting a spreadsheet column number to its
+letter label: 1 is A, 26 is Z, 27 is AA, 52 is AZ, 53 is BA, 702 is ZZ and
+703 is AAA.
+
+The labels work like a number system with 26 digits (A to Z) with no zero, so
+the column number is first reduced by 1. The function spreadsheetLabel takes
+the remainder after dividing by 26 as the last letter and the quotient as the
+number of the part before it. If the quotient is not zero, the function calls
+itself (recursion) to get the label for that part and appends the last letter.
+The example demonstrates recursion, integer division and remainder, lists
+as lookup tables and string concatenation.
+
+Input: None
+Output: Lines of the form "number:label" for the columns 1 to 18278 (A to ZZZ),
+followed by one more line for column 32767.
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUtils
+
+BeginProgram: SpreadsheetColumns
+
+ListDecl: static final [<string>] symbols := "A","B","C","D","E","F","G","H",
+	"I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z"
+
+BeginComment:
+Converts a spreadsheet column number to its letter label using recursion.
+
+Arguments:
+  x - the column number, 1 or greater (1 is "A")
+Returns: The label such as "A", "Z", "AA" or "ZZZ".
+EndComment
+BeginFunction: <string> spreadsheetLabel(<int> x)
+	ScalarDecl: <int> i = x - 1
+	ScalarDecl: <int> digit = i % 26
+	ScalarDecl: <int> remaining = i // 26
+	BeginIf: remaining > 0
+		Return: spreadsheetLabel(remaining) &&& symbols[digit]
+	Else
+		Return: symbols[digit]
+	EndIf
+EndFunction
+
+BeginMain:
+	BeginFor: <int> x in IRANGE(1, 18,278)
+		PrintLine: x, ":", spreadsheetLabel(x)
+	EndFor
+	PrintLine: 32,767, ":", spreadsheetLabel(32,767)
+EndMain
+EndProgram

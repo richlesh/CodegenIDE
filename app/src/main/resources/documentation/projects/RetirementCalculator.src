@@ -1,0 +1,41 @@
+BeginComment:
+Retirement Eligibility Calculator
+
+Determines whether an employee may retire based on age and years of service.
+
+An employee may retire if they are at least 67 years old, or if they are at
+least 55 years old and have at least 25 years of service. The program
+combines these conditions with the logical operators OR (||) and AND (&&)
+in a single if statement. The example demonstrates command-line arguments,
+compound boolean conditions and if/else.
+
+Usage: RetirementCalculator <age> <years_of_service>
+  age              - the person's age in years (not a number means 0)
+  years_of_service - years worked for the company (not a number means 0)
+Output: "You may retire!" or "You can't retire yet!". If the number of
+arguments is not exactly two, a "Syntax:" line is printed and the program
+exits with status 1.
+
+Copyright © 2017 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: RetirementCalculator
+
+BeginMain:
+	BeginIf: program_args_not_equal(2)
+		PrintLine: "Syntax: ", PROGRAM_NAME, " age years_of_service"
+		Statement: exit(1)
+	EndIf
+	
+	ScalarDecl: <int> age = stoi_w_default(program_arg(1), 0)
+	ScalarDecl: <int> service = stoi_w_default(program_arg(2), 0)
+
+	BeginIf: age >= 67 || (age >= 55 && service >= 25)
+		PrintLine: "You may retire!"
+	Else
+		PrintLine: "You can't retire yet!"
+	EndIf
+EndMain
+EndProgram

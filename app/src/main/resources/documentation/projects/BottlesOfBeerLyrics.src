@@ -1,0 +1,53 @@
+BeginComment:
+99 Bottles of Beer
+
+Prints the lyrics to the song "99 Bottles of Beer".
+
+The main program counts down from 99 to 1 with a for loop and calls printVerse
+once per count. printVerse builds two phrases as strings: the current number
+of bottles (with "bottle" made plural unless the number is 1) and the number
+remaining after one falls. When the current number is 1 the remainder is
+printed as "No bottles". The example demonstrates functions with parameters,
+string concatenation, the conditional (ternary) operator, and counting down
+with a negative loop step.
+
+Output: 99 verses of five lines each: the first four lines are the verse and
+the fifth is a blank line.
+
+Copyright © 2017 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: BottlesOfBeerLyrics
+
+BeginComment:
+Prints one verse of the song.
+
+Arguments:
+  num - the number of bottles on the wall at the start of the verse (1 to 99)
+EndComment
+BeginFunction: void printVerse(<int> num)
+	ScalarDecl: <string> numBottles
+	Assign: numBottles = num &&& " bottle"
+	BeginIf: num != 1
+		Assign: numBottles &&&= "s"
+	EndIf	
+	
+	ScalarDecl: <string> numMinusOneBottles
+	Assign: numMinusOneBottles = num == 1 ? "No" : string(num - 1)
+	Assign: numMinusOneBottles &&&= (num == 2 ? " bottle" : " bottles")
+	
+	PrintLine: numBottles, " of beer on the wall."
+	PrintLine: numBottles, " of beer."
+	PrintLine: "If one of those bottles should happen to fall."
+	PrintLine: numMinusOneBottles, " of beer on the wall."
+	PrintLine:
+EndFunction
+
+BeginMain:
+	BeginFor: <int> i in XRANGE(99, 0, -1)
+		Statement: printVerse(i)
+	EndFor
+EndMain
+EndProgram

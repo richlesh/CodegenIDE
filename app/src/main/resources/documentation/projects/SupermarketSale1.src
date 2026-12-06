@@ -1,0 +1,23 @@
+BeginComment:
+Supermarket Soda Sale (Unit Price)
+
+Prints the cost of 1 to 12 bottles of soda when the sale price is 3 bottles for $2.99.
+
+The price of one bottle is 2.99 divided by 3. The loop multiplies the number of bottles by that price and prints the total rounded to cents. The program demonstrates constants, for loops, converting an integer to a double and formatted output.
+
+Usage: SupermarketSale1
+Output: Twelve lines such as "3 bottle(s) is $2.99".
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+BeginProgram: SupermarketSale1
+
+ScalarDecl: final <double> price = 2.99 / 3.0
+
+BeginMain:
+	BeginFor: <int> i in IRANGE(1, 12)
+		PrintLine: format("{0:d} bottle(s) is ${1:.2f}", i, Double(i) * price)
+	EndFor
+EndMain
+EndProgram

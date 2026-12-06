@@ -1,0 +1,28 @@
+BeginComment:
+I Love My Town
+
+This program prints two sentences about favorite and least favorite towns.
+
+The town names are stored in constants. The sentences are built by
+joining pieces of text with the string concatenation operator (&&&), and
+then printed. It demonstrates constants, string concatenation and
+output.
+
+Usage: ILoveMyTown1
+Output: "I love Saint Louis!" and "I hate East Saint Louis!".
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+BeginProgram: ILoveMyTown1
+
+ScalarDecl: final <string> loveTown = "Saint Louis"
+ScalarDecl: final <string> hateTown = "East Saint Louis"
+
+BeginMain:
+	ScalarDecl: final <string> love = "I love " &&& loveTown &&& "!"
+	ScalarDecl: final <string> hate = "I hate " &&& hateTown &&& "!"
+	PrintLine: love
+	PrintLine: hate
+EndMain
+EndProgram

@@ -1,0 +1,67 @@
+BeginComment:
+Insertion Sort
+
+Demonstrates the insertion sort algorithm by sorting a list of random integers and printing the list before and after.
+
+Insertion sort builds a sorted list one element at a time. Each element of the original list is appended to the end of the sorted list and is then moved toward the front, swapping with its left neighbor, while that neighbor is larger. This version does not stop the moving early. It checks every position down to the start, which is correct but does more comparisons than needed. The original list is not changed; a new sorted list is returned. The program demonstrates lists, nested loops, swapping and functions that return lists.
+
+Usage: InsertionSort <list_size> <max_int>
+  list_size - number of random integers to generate (default 10 if not a number)
+  max_int   - random values are 0 up to but not including max_int (default 100 if not a number)
+Output: "Random List", the unsorted list, "Sorted List", then the sorted list. If the number of arguments is wrong a syntax message is printed and the program exits with status 1.
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+BeginProgram: InsertionSort
+
+BeginComment:
+Returns a sorted copy of a list of integers using insertion sort. The input list is not modified. An empty list gives an empty list.
+
+Arguments:
+  list - the list of integers to sort
+Returns: a new list with the same values in ascending order
+EndComment
+BeginFunction: [<int>] insertionSort([<int>] list)
+	ListDecl: [<int>] sortedList
+	ScalarDecl: final <int> listSize = listsize(list)
+	BeginIf: listSize > 0
+		Statement: push(sortedList, list[0])
+		BeginFor: <int> i in XRANGE(1, listSize)
+			Statement: push(sortedList, list[i])
+			BeginFor: <int> j in IRANGE(i - 1, 0, -1)
+				BeginIf: sortedList[j] > sortedList[j + 1]
+					ScalarDecl: final <int> temp = sortedList[j + 1]
+					Assign: sortedList[j + 1] = sortedList[j]
+					Assign: sortedList[j] = temp
+				EndIf
+			EndFor
+		EndFor
+	EndIf
+	Return: sortedList
+EndFunction
+
+BeginMain:
+	BeginIf: program_args_not_equal(2)
+		PrintLine: "Syntax: ", PROGRAM_NAME, " list_size max_int"
+		Statement: exit(1)
+	EndIf
+	ScalarDecl: final <int> listSize = stoi_w_default(program_arg(1), 10)
+	ScalarDecl: final <int> maxInt = stoi_w_default(program_arg(2), 100)
+
+	ListDecl: [<int>] listToSort
+BeginEval: language =~ m/cpp/
+	Statement: srand()
+EndEval
+	PrintLine: "Random List"
+	BeginFor: <int> i_ in XRANGE(0, listSize)
+		Statement: push(listToSort, irandom(maxInt))
+	EndFor
+	PrintLine: listToString(listToSort)
+
+	Assign: listToSort = insertionSort(listToSort)
+
+	PrintLine: "Sorted List"
+	PrintLine: listToString(listToSort)
+EndMain
+EndProgram

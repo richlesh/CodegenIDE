@@ -1,0 +1,149 @@
+BeginComment:
+Football Passer Rating Calculator (with Functions)
+
+Computes a quarterback's passer rating using either the NFL or the NCAA
+formula, from statistics typed in by the user. This version puts each formula
+in its own function.
+
+The program prompts for the number of pass attempts, completions, touchdown
+passes, interceptions and passing yards, and then for 1 (NFL) or 2 (NCAA).
+Any choice other than 1 selects the NCAA formula. passerRatingNFL combines
+four per-attempt statistics (completion percentage, yards per attempt,
+touchdown percentage and interception percentage) into a rating from 0 to
+158.3. passerRatingNCAA computes (8.4 * yards + 330 * touchdowns +
+100 * completions - 200 * interceptions) / attempts. The functions state
+their requirements as preconditions and their guarantees as postconditions;
+these checks are only generated when Pragma: DEBUG is used, which this
+program does not use. Everything is inside a try block: text that is not an
+integer throws a number format exception, which is reported, and any other
+exception is reported with its message. The example demonstrates functions,
+preconditions and postconditions, input, exceptions and formulas.
+
+Input: Six lines from the user, each an integer (see the prompts).
+Output: The rating with one decimal, or an error message if an entry is
+not an integer.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: FootballPasserRating4
+
+BeginComment:
+Computes the NFL passer rating.
+
+The rating is (a + b + c + d) / 6 * 100 where
+a = (completions / attempts - 0.3) * 5,
+b = (passingYards / attempts - 3) * 0.25,
+c = touchdownPasses / attempts * 20 and
+d = 2.375 - interceptions / attempts * 25.
+The usual NFL rules that limit each of a, b, c and d to between 0 and 2.375
+are not applied here.
+
+Arguments:
+  attempts        - number of pass attempts (must not be 0 to avoid division
+                    by zero)
+  completions     - number of completed passes
+  touchdownPasses - number of touchdown passes
+  interceptions   - number of interceptions thrown
+  passingYards    - total passing yards
+Returns: the passer rating
+Throws: preconditions require all arguments to be non-negative and
+completions + interceptions <= attempts, and postconditions require a result
+from 0 to 158.3; a violation is reported only when Pragma: DEBUG is on
+EndComment
+BeginFunction: <double> passerRatingNFL(<int> attempts, 
+				<int> completions, <int> touchdownPasses, 
+				<int> interceptions, <int> passingYards)
+	Precondition: attempts >= 0
+	Precondition: completions >= 0
+	Precondition: touchdownPasses >= 0
+	Precondition: interceptions >= 0
+	Precondition: passingYards >= 0
+	Precondition: completions + interceptions <= attempts
+	ScalarDecl: final <double> a = (completions / attempts - 0.3) * 5.
+	ScalarDecl: final <double> b = (passingYards / attempts - 3.) * 0.25
+	ScalarDecl: final <double> c = touchdownPasses / attempts * 20.
+	ScalarDecl: final <double> d = 2.375 - (interceptions / attempts * 25.)
+	ScalarDecl: final <double> rating = (a + b + c + d) / 6. * 100.
+	Postcondition: rating >= 0.
+	Postcondition: rating <= 158.3
+	Return: rating
+EndFunction
+
+BeginComment:
+Computes the NCAA passer rating.
+
+The rating is (8.4 * passingYards + 330 * touchdownPasses +
+100 * completions - 200 * interceptions) / attempts.
+
+Arguments:
+  attempts        - number of pass attempts (must not be 0 to avoid division
+                    by zero)
+  completions     - number of completed passes
+  touchdownPasses - number of touchdown passes
+  interceptions   - number of interceptions thrown
+  passingYards    - total passing yards
+Returns: the passer rating
+Throws: preconditions require all arguments to be non-negative and
+completions + interceptions <= attempts, and postconditions require a result
+from -731.6 to 1261.6; a violation is reported only when Pragma: DEBUG is on
+EndComment
+BeginFunction: <double> passerRatingNCAA(<int> attempts, 
+				<int> completions, <int> touchdownPasses, 
+				<int> interceptions, <int> passingYards)	
+	Precondition: attempts >= 0
+	Precondition: completions >= 0
+	Precondition: touchdownPasses >= 0
+	Precondition: interceptions >= 0
+	Precondition: passingYards >= 0
+	Precondition: completions + interceptions <= attempts
+	ScalarDecl: final <double> a = 8.4 * Double(passingYards)
+	ScalarDecl: final <double> b = 330. * Double(touchdownPasses)
+	ScalarDecl: final <double> c = 100. * Double(completions)
+	ScalarDecl: final <double> d = 200. * Double(interceptions)
+	ScalarDecl: final <double> rating = (a + b + c - d) / Double(attempts)
+	Postcondition: rating >= -731.6
+	Postcondition: rating <= 1261.6
+	Return: rating
+EndFunction
+
+BeginMain:
+	BeginTry:
+		ScalarDecl: <string> inputStr
+		ScalarDecl:	<int> attempts
+		Assign:		inputStr = prompt("Number of attempts: ")
+		CanThrow:	attempts = stoi(inputStr)
+		ScalarDecl:	<int> completions
+		Assign:		inputStr = prompt("Number of completions: ")
+		CanThrow:	completions = stoi(inputStr)
+		ScalarDecl:	<int> touchdownPasses
+		Assign:		inputStr = prompt("Number of touchdown passes: ")
+		CanThrow:	touchdownPasses = stoi(inputStr)
+		ScalarDecl:	<int> interceptions
+		Assign:		inputStr = prompt("Number of interceptions: ")
+		CanThrow:	interceptions = stoi(inputStr)
+		ScalarDecl:	<int> passingYards
+		Assign:		inputStr = prompt("Number of passing yards: ")
+		CanThrow:	passingYards = stoi(inputStr)
+		ScalarDecl:	<int> which
+		Assign:		inputStr = prompt("1 for NFL or 2 for NCAA: ")
+		CanThrow:	which = stoi(inputStr)
+
+		BeginIf: which == 1
+			ScalarDecl: final <double> rating = passerRatingNFL(attempts, 
+				completions, touchdownPasses, interceptions, passingYards)
+			PrintLine: format("NFL Passer rating: {0:.1f}", rating)
+		Else
+			ScalarDecl: final <double> rating = passerRatingNCAA(attempts, 
+				completions, touchdownPasses, interceptions, passingYards)
+			PrintLine: format("NCAA Passer rating: {0:.1f}", rating)
+		EndIf
+	Catch:	<number_format_exception> ex
+		PrintLine: "Bad input! " &&& exception_msg(ex)
+	Catch: ... ex
+		PrintLine: "Something went wrong! " &&& exception_msg(ex)
+	EndTry
+EndMain
+EndProgram

@@ -1,0 +1,54 @@
+BeginComment:
+Chromatic Scale Frequencies
+
+Prints the name, octave number and frequency in hertz of each of the 12 notes
+of the chromatic scale (equal temperament) for one octave.
+
+The lowest note on a piano, A0, has a frequency of 27.5 Hz. Each octave
+doubles the frequency, so the starting A of octave n has frequency
+27.5 * 2^n (for n greater than 0). Within an octave the 12 notes are evenly
+spaced on a logarithmic scale, so each note is the previous frequency
+multiplied by the half-step ratio, the twelfth root of 2. A list holds the
+note names, starting with A. Octave numbers change at the note C, so the loop
+adds one to the octave number when it reaches C. After the 12 notes, a final
+line prints the A that starts the next octave, which shows that the frequency
+has exactly doubled. The example demonstrates constants, lists, a loop,
+pow, and formatted output.
+
+Usage: ChromaticScale [octave]
+  octave - optional octave number of the first A (default 4, where A4 is
+           440 Hz). A value that is not an integer is treated as 0.
+Output: 13 lines like "A4 = 440.0000 Hz" with the frequency to 4 decimals.
+
+Copyright © 2017 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUtils
+
+BeginProgram: ChromaticScale
+
+ScalarDecl: const <double> A0_frequency = 27.5
+ListDecl: [<string>] chromatic_scale := "A","A#","B","C","C#","D","D#","E","F","F#","G","G#"
+ScalarDecl: const <string> output_fmt = "{0:s}{1:d} = {2:.4f} Hz"
+
+BeginMain:
+	ScalarDecl: <int> octave = 4
+	BeginIf: program_args_equal(1)
+		Assign: octave = stoi_w_default(program_arg(1), 0)
+	EndIf
+
+	ScalarDecl: const <double> half_step = pow(2.0, 1.0/12.0)
+	ScalarDecl: <double> frequency = A0_frequency
+	BeginIf: octave > 0
+		Assign: frequency *= pow(2.0, Double(octave))
+	EndIf
+	BeginFor: <int> i in XRANGE(0, 12)
+		BeginIf: chromatic_scale[i] eq "C"
+			Assign: octave += 1
+		EndIf
+		PrintLine: format(output_fmt, chromatic_scale[i], octave, frequency)
+		Assign: frequency *= half_step
+	EndFor
+	PrintLine: format(output_fmt, chromatic_scale[0], octave, frequency)
+EndMain
+EndProgram

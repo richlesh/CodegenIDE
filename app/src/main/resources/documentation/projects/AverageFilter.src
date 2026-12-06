@@ -1,0 +1,67 @@
+BeginComment:
+Average Filter
+
+This program reads numbers from standard input, one per line, and prints
+their average. It is a filter, so it can be used in a pipeline.
+
+Each line is trimmed of surrounding whitespace and converted to a
+floating-point value. The values are added to a running total and counted. At end
+of input the total is divided by the count. A line that cannot be
+converted is reported and skipped, but empty lines are silently ignored.
+The program demonstrates reading until end of input, exceptions (try and
+catch around the conversion), accumulating a total, and formatted output.
+Python and Swift use a for loop for the input because they cannot assign
+a value inside a loop condition.
+
+Usage: AverageFilter < numbers.txt
+Input: Lines of text, each ideally holding one floating-point number.
+Output: A message "Can't parse input: " and the line for each bad line,
+then the average with up to 16 significant digits. Nothing is printed for
+the average if there were no valid numbers.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUtils
+
+BeginProgram: AverageFilter
+
+BeginMain:
+	ScalarDecl: <string>? line
+	ScalarDecl: <double> d
+	ScalarDecl: <double> total = 0
+	ScalarDecl: <int> count = 0
+
+BeginEval: language =~ m/py|swift/
+	BeginFor: getline(line); line != EOF; getline(line)
+		Assign: line = trim(line!)
+		BeginTry:
+			CanThrow: d = stod(line!)
+			Assign: total += d
+			Assign: count += 1
+		Catch: ...
+			BeginIf: strlen(line!) > 0
+				PrintLine: "Can't parse input: ", line!
+			EndIf
+		EndTry
+	EndFor
+ElseEval
+	BeginWhile: getline(line)
+		Assign: line = trim(line!)
+		BeginTry:
+			CanThrow: d = stod(line!)
+			Assign: total += d
+			Assign: count += 1
+		Catch: ...
+			BeginIf: strlen(line!) > 0
+				PrintLine: "Can't parse input: ", line!
+			EndIf
+		EndTry
+	EndWhile
+EndEval
+	
+	BeginIf: count > 0
+		PrintLine: format("{0:.16g}", total / Double(count))
+	EndIf
+EndMain
+EndProgram

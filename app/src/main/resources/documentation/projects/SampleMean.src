@@ -1,0 +1,37 @@
+BeginComment:
+Sample Mean
+
+This program computes the mean (average) of 10 random numbers between 0 and 1
+and prints it to 4 decimal places. The result is usually close to 0.5.
+
+The program adds ten calls of random() to a running total (sum) and then
+divides by 10. In C++ the random number generator is seeded with srand().
+The example demonstrates an accumulator variable, random numbers and
+formatted output. Compare SampleMeanAndStdDev, which uses a loop and a list.
+
+Input: None
+Output: One line of the form "Sample mean: 0.xxxx". The value varies from run to run.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+BeginProgram: SampleMean
+
+BeginMain:
+BeginEval: language =~ m/cpp/
+	Statement: srand()
+EndEval
+	ScalarDecl: <double> sum = 0.0
+	Assign: sum += random()
+	Assign: sum += random()
+	Assign: sum += random()
+	Assign: sum += random()
+	Assign: sum += random()
+	Assign: sum += random()
+	Assign: sum += random()
+	Assign: sum += random()
+	Assign: sum += random()
+	Assign: sum += random()
+	PrintLine: format("Sample mean: {0:.4f}", sum / 10)
+EndMain
+EndProgram

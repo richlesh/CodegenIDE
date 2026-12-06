@@ -1,0 +1,40 @@
+BeginComment:
+Hexadecimal Countdown
+
+Counts down from 16 to 1 using integer literals written in hexadecimal
+(base 16), then prints "Blastoff!".
+
+In hexadecimal the digits are 0-9 and a-f, where a=10, b=11, c=12, d=13,
+e=14 and f=15, so 0x10 is 16. A literal that starts with 0x is still an
+ordinary integer. PrintLine converts an integer to text in decimal, so the
+values are displayed as decimal numbers (16, 15, 14, ... 1), not as
+hexadecimal digits. The example demonstrates hexadecimal literals and the
+difference between a number and the way it is written or displayed.
+
+Output: The numbers 16 down to 1 in decimal, one per line, then "Blastoff!".
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+BeginProgram: HexadecimalCountdown
+
+BeginMain:
+	PrintLine: 0x10
+	PrintLine: 0xf
+	PrintLine: 0xe
+	PrintLine: 0xd
+	PrintLine: 0xc
+	PrintLine: 0xb
+	PrintLine: 0xa
+	PrintLine: 0x9
+	PrintLine: 0x8
+	PrintLine: 0x7
+	PrintLine: 0x6
+	PrintLine: 0x5
+	PrintLine: 0x4
+	PrintLine: 0x3
+	PrintLine: 0x2
+	PrintLine: 0x1
+	PrintLine: "Blastoff!"
+EndMain
+EndProgram

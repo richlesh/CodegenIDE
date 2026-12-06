@@ -1,0 +1,32 @@
+BeginComment:
+Math Expressions
+
+This program evaluates five mathematical expressions that use library
+functions, and prints each with its label.
+
+The expressions are the golden ratio (1 + sqrt(5)) / 2, the square root of
+2, the cosine of π/4, the base 2 logarithm of 13 and the natural logarithm of
+ℯ. The base 2 logarithm uses the change of base formula: log2(x) is
+log(x) / log(2), because the library supplies only the natural logarithm.
+The example demonstrates floating point arithmetic, math library functions,
+the constants pi() and e(), and Unicode symbols in output. How many digits
+are shown for each value depends on the target language.
+
+Usage: Expressions
+Output: Five lines, each with a label and the computed value.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: Expressions
+
+BeginMain:
+	PrintLine: "\u{1D711}: ", (1. + sqrt(5.)) / 2.
+	PrintLine: "\u{221A}2: ", sqrt(2.0)
+	PrintLine: "cos(π/4): ", cos(pi() / 4.)
+	PrintLine: "log\u{2082} 13: ", log(13.) / log(2.)
+	PrintLine: "ln ℯ: ", log(e())
+EndMain
+EndProgram

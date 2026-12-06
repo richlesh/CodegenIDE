@@ -1,0 +1,39 @@
+BeginComment:
+Temperature Conversion Table
+
+This program prints a table that converts temperatures among the Celsius,
+Fahrenheit, Kelvin and Rankine scales.
+
+See: https://en.wikipedia.org/wiki/Conversion_of_units_of_temperature
+
+A loop steps through whole Celsius temperatures from -270 to 120 in
+steps of 5. For each one, F = 1.8 * C + 32, K = C + 273.15 and
+R = F + 459.67. Each value is printed with 2 decimal places in a right-aligned
+column 7 wide, under a header line of scale names. The program
+demonstrates constants, a loop with a step, converting an integer to a
+floating-point number and formatted output.
+
+Usage: TemperatureTable
+Output: A header line "C F K R" and then one line for each temperature.
+
+Copyright © 2016 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: TemperatureTable
+
+ScalarDecl: final <double> CELSIUS_TO_KELVIN = 273.15
+ScalarDecl: final <double> FAHRENHEIT_TO_RANKINE = 459.67
+
+BeginMain:
+	PrintLine: format("{0:>7s} {1:>7s} {2:>7s} {3:>7s}", "C", "F", "K", "R")
+	BeginFor: <int> i in IRANGE(-270, 120, 5)
+		ScalarDecl: <double> degreesC = Double(i)
+		ScalarDecl: <double> degreesF = 1.8 * degreesC + 32.
+		ScalarDecl: <double> degreesK = degreesC + CELSIUS_TO_KELVIN
+		ScalarDecl: <double> degreesR = degreesF + FAHRENHEIT_TO_RANKINE
+		PrintLine: format("{0:7.2f} {1:7.2f} {2:7.2f} {3:7.2f}", degreesC, degreesF, degreesK, degreesR)
+	EndFor
+EndMain
+EndProgram

@@ -1,0 +1,83 @@
+BeginComment:
+Ordinal Date Calculator (Formula Method)
+
+Converts a calendar date to its ordinal date: the day number within the
+year, where January 1 is day 1 and December 31 is day 365 or 366.
+
+The function uses a formula from the Wikipedia article on ordinal dates.
+For January the number is the day of the month. For February it is the day
+plus 31. For later months it is the day plus floor(30.6 * M - 91.4) plus 59,
+with one more day added in a leap year. The helper isLeapYear applies the
+Gregorian leap year rule. Demonstrates functions calling functions, the
+conditional (ternary) operator, preconditions and postconditions, and
+command line arguments.
+
+Usage: OrdinalDate2 <month> <day> <year>
+  month - month number, 1 to 12
+  day - day of the month, 1 to 31 (not checked against the month length)
+  year - the year, 0 or more
+Output: One line such as "3/1/2024 = 61 Ordinal Date". If the argument count
+  is not 3 two syntax messages are printed and the program exits with status 1.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+BeginProgram: OrdinalDate2
+
+BeginComment:
+Tests whether a year is a leap year in the Gregorian calendar: it must be
+divisible by 4, except that century years must also be divisible by 400.
+
+Arguments:
+  Y - the year to test
+Returns: true if Y is a leap year, otherwise false
+EndComment
+BeginFunction: <bool> isLeapYear(<int> Y)
+	Return: Y % 4 == 0 && Y % 100 != 0 || Y % 400 == 0
+EndFunction
+
+BeginComment:
+Computes the ordinal date (day of the year) of a date in the proleptic
+Gregorian calendar, which applies the Gregorian leap year rules to all years.
+Source: https://en.wikipedia.org/wiki/Ordinal_date
+
+Arguments:
+  M - the month, 1 to 12
+  D - the day of the month, 1 to 31
+  Y - the year, 0 or more
+Returns: the day number within the year, from 1 to 366
+EndComment
+BeginFunction: <int> ordinalDate(<int> M, <int> D, <int> Y)
+	Precondition: M >= 1 && M <= 12
+	Precondition: D >= 1 && D <= 31
+	Precondition: Y >= 0
+
+	ScalarDecl: <int> od = D
+	BeginIf: M == 2
+		Assign: od += 31
+	ElseIf: M > 2
+		Assign: od += Int(floor(30.6 * Double(M) - 91.4))
+		Assign: od += isLeapYear(Y) ? 60 : 59
+	EndIf
+	Postcondition: od >= 1 && od <= 366
+	Return: od
+EndFunction
+
+BeginMain:
+	ScalarDecl: <int> month = 0
+	ScalarDecl: <int> day = 0
+	ScalarDecl: <int> year = 0
+	BeginIf: program_args_equal(3)
+		Assign: month = stoi_w_default(program_arg(1), 0)
+		Assign: day = stoi_w_default(program_arg(2), 0)
+		Assign: year = stoi_w_default(program_arg(3), 0)
+	Else:
+		PrintLine: format("Syntax: {0:s} month day year", PROGRAM_NAME)
+		PrintLine: "Syntax: ", PROGRAM_NAME, " {month} {day} {year}"
+		Statement: exit(1)
+	EndIf
+	
+	ScalarDecl: <int> od = ordinalDate(month, day, year)
+	PrintLine: format("{0:d}/{1:d}/{2:d} = {3:d} Ordinal Date", month, day, year, od)
+EndMain
+EndProgram

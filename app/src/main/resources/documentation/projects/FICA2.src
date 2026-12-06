@@ -1,0 +1,64 @@
+BeginComment:
+FICA Tax Calculator
+
+Computes the Social Security and Medicare (FICA) taxes withheld from an
+employee's annual salary and the salary remaining after those taxes.
+
+Social Security tax is 6.2% of salary, but only on the first $127,200 earned,
+so the tax stops growing once salary reaches that limit. Medicare tax is
+1.45% of salary up to $200,000. On the part of the salary above $200,000
+the rate is 2.35% (the regular 1.45% plus an additional 0.9%). Net salary is
+gross salary minus both taxes. The tax rates and limits are named constants
+so they can be changed in one place. The example demonstrates constants,
+command-line arguments, if/else for tiered rates, and formatted output.
+
+Usage: FICA2 <annual_salary>
+  annual_salary - gross salary in dollars for the year (a value that is not a
+                  number is treated as 0)
+Output: Gross salary, Social Security tax, Medicare tax and net salary, each
+in dollars with two decimals. If the number of arguments is not one, a
+"Syntax:" line is printed and the program exits with status 1.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUtils
+
+BeginProgram: FICA2
+
+ScalarDecl: const <double> SS_TAX_RATE = 0.062
+ScalarDecl: const <double> SS_LIMIT = 127200.0
+ScalarDecl: const <double> MEDICARE_TAX_RATE1 = 0.0145
+ScalarDecl: const <double> MEDICARE_TAX_RATE2 = 0.0235
+ScalarDecl: const <double> MEDICARE_BREAKPOINT = 200000.0
+
+BeginMain:
+	BeginIf: program_args_not_equal(1)
+		PrintLine: format("Syntax: {0:s} annual_salary", PROGRAM_NAME)
+		Statement: exit(1)
+	EndIf
+
+	ScalarDecl: const <double> annualSalary = stod_w_default(program_arg(1), 0.0)
+
+	ScalarDecl: <double> ssTax
+	BeginIf: annualSalary < SS_LIMIT
+		Assign: ssTax = annualSalary * SS_TAX_RATE
+	Else:
+		Assign: ssTax = SS_LIMIT * SS_TAX_RATE
+	EndIf
+
+	ScalarDecl: <double> medicareTax
+	BeginIf: annualSalary <= MEDICARE_BREAKPOINT
+		Assign: medicareTax = annualSalary * MEDICARE_TAX_RATE1
+	Else:
+		Assign: medicareTax = MEDICARE_BREAKPOINT * MEDICARE_TAX_RATE1 + (annualSalary - MEDICARE_BREAKPOINT) * MEDICARE_TAX_RATE2
+	EndIf
+
+	ScalarDecl: const <double> netSalary = annualSalary - ssTax - medicareTax
+	
+	PrintLine: format("Gross Salary: ${0:.2f}", annualSalary)
+	PrintLine: format("Social Security Tax: ${0:.2f}", ssTax)
+	PrintLine: format("Medicare Tax: ${0:.2f}", medicareTax)
+	PrintLine: format("Net Salary: ${0:.2f}", netSalary)
+EndMain
+EndProgram

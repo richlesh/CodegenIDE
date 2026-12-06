@@ -1,0 +1,40 @@
+BeginComment:
+Multiplication Table
+
+This program prints a multiplication table for the numbers 0 through 12.
+
+A header row lists the column numbers, followed by a line of dashes. Each
+following row begins with a row number and a vertical bar, then shows the
+products of the row number with each column number, each in a field 4 wide.
+The program demonstrates nested loops, formatted output with a field
+width and repeating a character.
+
+Usage: MultiplicationTable4
+Output: A table of 13 rows and 13 columns with row and column headings.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: MultiplicationTable4
+
+BeginMain:
+	Comment: Print column header
+	Print: "   |"
+	BeginFor: auto y in IRANGE(0, 12)
+		Print: format(" {0:3d}", y)
+	EndFor
+	PrintLine:
+	Print: "---+"
+	PrintLine: repeat('-', 4 * 13)
+	BeginFor: auto x in IRANGE(0, 12)
+		Comment: Print row header
+		Print: format("{0:2d} |", x)
+		BeginFor: auto y in IRANGE(0, 12)
+			Print: format(" {0:3d}", x * y)
+		EndFor
+		PrintLine:
+	EndFor
+EndMain
+EndProgram

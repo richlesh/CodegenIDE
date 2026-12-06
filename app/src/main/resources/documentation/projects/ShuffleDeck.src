@@ -1,0 +1,84 @@
+BeginComment:
+Deck Shuffler
+
+This program shuffles a deck of 52 playing cards and prints the cards in
+their new order.
+
+The cards are numbered 0 to 51 in a list. The numbers are shuffled with the
+Fisher-Yates algorithm, which goes through the list from the front and
+swaps each element with a randomly chosen element from itself to the
+end of the list, giving every ordering the same chance. A number is
+turned into a card name by integer division by 13 for the suit (hearts,
+diamonds, clubs, spades) and the remainder for the value (A, 2 to 10, J,
+Q, K). The program demonstrates lists, random numbers, swapping, inout
+parameters and string lookups.
+
+Usage: ShuffleDeck
+Output: 52 lines, each with a card such as 10♥ or K♤, in random order. The
+order is different on each run.
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: ShuffleDeck
+
+BeginComment:
+Randomly rearranges a list in place using the Fisher-Yates shuffle.
+For each position from the first to the second to last, swaps the
+element with an element at a random position from there to the end.
+
+Arguments:
+  list - the list of integers to shuffle (modified)
+EndComment
+BeginFunction: void shuffle(inout [<int>] list)
+	ScalarDecl: final <int> size = listsize(list)
+	BeginFor: auto i in XRANGE(0, size - 1)
+		ScalarDecl: final <int> remaining = size - i
+		ScalarDecl: final <int> pos = i + irandom(remaining)
+		ScalarDecl: final <int> temp = list[i]
+		Assign: list[i] = list[pos]
+		Assign: list[pos] = temp
+	EndFor
+EndFunction
+
+ScalarDecl: final <string> suits = "\u{2665}\u{2666}\u{2667}\u{2664}"
+ScalarDecl: final <string> values = "A23456789TJQK"
+
+BeginComment:
+Converts a card number to the name of a card. The suit is chosen by
+the number divided by 13 (0 hearts, 1 diamonds, 2 clubs, 3 spades) and the
+value by the number modulo 13 (ace, 2 to 9, 10, jack, queen, king).
+
+Arguments:
+  i - the card number, from 0 to 51
+Returns: a string with the value followed by the suit symbol, for
+example "10♥" (the precondition requires i to be in the range 0 to 51)
+Throws: an exception if the precondition fails (i is not in 0..51)
+EndComment
+BeginFunction: <string> convertInt2Card(<int> i)
+	Precondition: i >= 0 && i < 52
+	ScalarDecl: final <int> suit = i // 13
+	ScalarDecl: final <int> value = i % 13
+	ScalarDecl: final <string> suitStr = substr(suits, suit, suit + 1)
+	ScalarDecl: <string> valueStr = substr(values, value, value + 1)
+	BeginIf: valueStr eq "T"
+		Assign: valueStr = "10"
+	EndIf
+	Return: valueStr &&& suitStr
+EndFunction
+
+BeginMain:
+	ListDecl: [<int>] deck
+	BeginFor: auto i in IRANGE(0, 51)
+		Statement: push(deck, i)
+	EndFor
+	
+	Statement: shuffle(&deck)
+	
+	BeginFor: auto i in IRANGE(0, 51)
+		PrintLine: convertInt2Card(deck[i])
+	EndFor
+EndMain
+EndProgram

@@ -1,0 +1,63 @@
+BeginComment:
+NFL Passer Rating Calculator
+
+This program prompts for a quarterback's season or game statistics and
+computes the NFL passer rating.
+
+The rating combines four statistics, each measured per pass attempt:
+  a = (completions / attempts - 0.3) * 5
+  b = (passing yards / attempts - 3) * 0.25
+  c = touchdown passes / attempts * 20
+  d = 2.375 - interceptions / attempts * 25
+The rating is (a + b + c + d) / 6 * 100. The official formula also limits
+each of a, b, c and d to the range 0 to 2.375, but this program does not, so
+unusual input can produce ratings outside the official range of 0 to 158.3.
+Input is not checked for sense (for example, attempts of 0 divides by zero).
+The example demonstrates prompting for input, converting strings to integers,
+exceptions for bad input, and formatted output.
+
+Usage: FootballPasserRating1
+Input: Five whole numbers entered at prompts: attempts, completions,
+  touchdown passes, interceptions and passing yards.
+Output: The passer rating with one decimal place. If a value is not a
+  whole number, "Bad input!" and a description of the problem is printed.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: FootballPasserRating1
+
+BeginMain:
+	BeginTry:
+		ScalarDecl: <string> inputStr
+		ScalarDecl:	<int> attempts
+		Assign:		inputStr = prompt("Number of attempts: ")
+		CanThrow:	attempts = stoi(inputStr)
+		ScalarDecl:	<int> completions
+		Assign:		inputStr = prompt("Number of completions: ")
+		CanThrow:	completions = stoi(inputStr)
+		ScalarDecl:	<int> touchdownPasses
+		Assign:		inputStr = prompt("Number of touchdown passes: ")
+		CanThrow:	touchdownPasses = stoi(inputStr)
+		ScalarDecl:	<int> interceptions
+		Assign:		inputStr = prompt("Number of interceptions: ")
+		CanThrow:	interceptions = stoi(inputStr)
+		ScalarDecl:	<int> passingYards
+		Assign:		inputStr = prompt("Number of passing yards: ")
+		CanThrow:	passingYards = stoi(inputStr)
+
+		ScalarDecl: final <double> a = (completions / attempts - 0.3) * 5.
+		ScalarDecl: final <double> b = (passingYards / attempts - 3.) * 0.25
+		ScalarDecl: final <double> c = touchdownPasses / attempts * 20.
+		ScalarDecl: final <double> d = 2.375 - (interceptions / attempts * 25.)
+		ScalarDecl: final <double> rating = (a + b + c + d) / 6. * 100.
+		PrintLine: format("Passer rating: {0:.1f}", rating)
+	Catch:	<number_format_exception> ex
+		PrintLine: "Bad input! " &&& exception_msg(ex)
+	Catch: ...
+		PrintLine: "Don't know what went wrong!"
+	EndTry
+EndMain
+EndProgram

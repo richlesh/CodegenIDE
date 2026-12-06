@@ -1,0 +1,171 @@
+BeginComment:
+Binary Search Demonstration
+
+This program generates a list of pseudo-random integers, sorts it, and then
+searches for each value with a binary search, timing each of the three
+steps.
+
+The numbers come from a linear congruential generator (the multiplier
+1664525 and increment 1013904223 modulo 2^32). The list is sorted with a
+recursive quicksort that uses the Hoare partition scheme with the middle
+element as pivot. The binary search repeatedly compares the target with the
+middle of the remaining range and discards half of it, so it needs about
+log2(n) comparisons. The program asserts that every value is found.
+It demonstrates searching, sorting, recursion, inout list parameters,
+a global variable, assertions and timing.
+
+Usage: BinarySearch <sample_size>
+  sample_size - number of random integers to generate, an integer greater
+                than 0 (default 10 if it cannot be converted)
+Output: For each of three steps (generating, sorting, searching) a message
+and the elapsed time in milliseconds.
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseCmdArgs
+
+BeginProgram: BinarySearch
+
+BeginComment:
+Searches a sorted list for a value using binary search.
+
+Arguments:
+  list - the list to search, which must be sorted in ascending order
+  value - the value to look for
+Returns: the index of a position holding the value (if the value occurs
+more than once it is not necessarily the first), or -1 if it is not in the list
+EndComment
+BeginFunction: <int> binarySearch([<int>] list, <int> value)
+    ScalarDecl: <int> left = 0
+    ScalarDecl: <int> right = listsize(list) - 1
+    BeginWhile: left <= right
+		ScalarDecl: final <int> m = (left + right) // 2
+		BeginIf: list[m] < value
+			Assign: left = m + 1
+        ElseIf: list[m] > value
+            Assign: right = m - 1
+        Else
+            Return: m
+        EndIf
+    EndWhile
+    Return: -1
+EndFunction
+
+BeginComment:
+Partitions part of a list for quicksort using the Hoare scheme. Takes the
+element in the middle of the range as the pivot, then moves inward from
+both ends swapping out-of-place elements until the two scans meet. Rearranges
+the list in place.
+
+Arguments:
+  list - the list to partition (modified)
+  low - index of the first element of the range
+  high - index of the last element of the range
+Returns: the index p that splits the range, so that every element in
+low..p is less than or equal to every element in p + 1..high
+EndComment
+BeginFunction: <int> partition(inout [<int>] list, <int> low, <int> high)
+    ScalarDecl: final <int> pivot = list[(high + low) // 2]
+    ScalarDecl: <int> i = low - 1
+    ScalarDecl: <int> j = high + 1
+    BeginWhile: true
+        BeginDoWhile:
+            Assign: i += 1
+        EndDoWhile: list[i] < pivot
+        BeginDoWhile:
+            Assign: j -= 1
+        EndDoWhile: list[j] > pivot
+        BeginIf: i >= j
+            Return: j
+        EndIf
+		ScalarDecl: final <int> temp = list[j]
+		Assign: list[j] = list[i]
+		Assign: list[i] = temp
+    EndWhile
+EndFunction
+
+BeginComment:
+Recursively sorts a range of a list into ascending order. Partitions the
+range and then sorts the two parts. Does nothing when the range holds
+fewer than two elements.
+
+Arguments:
+  list - the list to sort (modified)
+  low - index of the first element of the range
+  high - index of the last element of the range
+EndComment
+BeginFunction: void quicksort0(inout [<int>] list, <int> low, <int> high)
+    BeginIf: low < high
+        ScalarDecl: final <int> p = partition(&list, low, high)
+        Statement: quicksort0(&list, low, p)
+        Statement: quicksort0(&list, p + 1, high)
+    EndIf
+EndFunction
+
+BeginComment:
+Sorts an entire list into ascending order with quicksort.
+
+Arguments:
+  list - the list to sort (modified)
+EndComment
+BeginFunction: void quicksort(inout [<int>] list)
+	Statement: quicksort0(&list, 0, listsize(list) - 1)
+EndFunction
+
+ScalarDecl: <long> seed = 3261963
+BeginComment:
+Generates the next pseudo-random number with a linear congruential
+generator. Computes (multiplier * seed + increment) modulo modulus, stores
+the result in the global variable seed (whose initial value is 3261963)
+and returns its lowest 31 bits.
+
+Arguments:
+  multiplier - the multiplier of the generator
+  increment - the increment of the generator
+  modulus - the modulus of the generator
+Returns: a non-negative integer from 0 to 2,147,483,647
+EndComment
+BeginFunction: <int> lcgRand(<long> multiplier, <long> increment, <long> modulus)
+BeginEval: language =~ m/py/
+	Statement: global(seed)
+EndEval
+	Assign: seed = (multiplier * seed + increment) % modulus
+	Return: int(seed & 0x7fffffff)
+EndFunction
+
+BeginMain:
+	BeginIf: program_args_not_equal(1)
+		PrintLine: "Syntax: ", PROGRAM_NAME, " sample_size"
+		Statement: exit(1)
+	EndIf
+	ScalarDecl: <int> sampleSize = stoi_w_default(program_arg(1), 10)
+
+	ListDecl: [<int>] samples
+BeginEval: language =~ m/cpp/
+	Statement: srand()
+EndEval
+	PrintLine: "Generating random integers..."
+	ScalarDecl: <long> start = clock_millis()
+	BeginFor: <int> i_ in XRANGE(0, sampleSize)
+		Statement: push(samples, lcgRand(0x19660D, 0x3C6EF35F, 4294967296))
+	EndFor
+	ScalarDecl: <long> stop = clock_millis()
+	PrintLine: format("Duration: {0:d} ms", stop - start)
+
+	PrintLine: "Sorting integers..."
+	Assign: start = clock_millis()
+	Statement: quicksort(&samples)
+	Assign: stop = clock_millis()
+	PrintLine: format("Duration: {0:d} ms", stop - start)
+
+	PrintLine: "Searching integers..."
+	Assign: start = clock_millis()
+	BeginFor: <int> i in XRANGE(0, sampleSize)
+		ScalarDecl: final <int> pos = binarySearch(samples, samples[i])
+		Assertion: pos != -1
+	EndFor
+	Assign: stop = clock_millis()
+	PrintLine: format("Duration: {0:d} ms", stop - start)
+EndMain
+EndProgram

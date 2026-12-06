@@ -1,0 +1,50 @@
+BeginComment:
+Aligning Floating Point Numbers with sprintf
+
+This program shows how the sprintf conversions %g, %f and %e format
+floating point numbers, using four constants: π, ℯ, Avogadro's number and
+the mass of an electron.
+
+Each value is formatted three ways within each conversion: with the default
+precision, with a precision of 2, and with a precision of 2 in a field 10
+characters wide (shown between vertical bars so the padding is visible).
+The %g conversion picks the shorter of fixed or scientific notation, %f always
+uses fixed notation, and %e always uses scientific notation. The values pi()
+and e() come from the standard library; the other two are constants declared
+with final. The program demonstrates constants, sprintf format specifiers,
+field width and precision, and Unicode characters in strings.
+
+Usage: AligningFloatingPointWithPrintf
+Output: Three groups of four lines (General, Fixed and Scientific), one line
+  per constant, each showing the value in the three formats described above.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: AligningFloatingPointWithPrintf
+
+ScalarDecl: final <double> avogadro = 6.0221412927e23
+ScalarDecl: final <double> electron_mass = 9.1093821545e-31
+	
+BeginMain:
+	PrintLine: "General sprintf"
+	PrintLine: sprintf("π: %g %.2g |%10.2g|", pi(), pi(), pi())
+	PrintLine: sprintf("ℯ: %g %.2g |%10.2g|", e(), e(), e())
+	PrintLine: sprintf("N\u{2090}: %g %.2g |%10.2g|", avogadro, avogadro, avogadro)
+	PrintLine: sprintf("m\u{2091}: %g %.2g |%10.2g|", electron_mass, electron_mass, electron_mass)
+
+	PrintLine: "Fixed sprintf"
+	PrintLine: sprintf("π: %f %.2f |%10.2f|", pi(), pi(), pi())
+	PrintLine: sprintf("ℯ: %f %.2f |%10.2f|", e(), e(), e())
+	PrintLine: sprintf("N\u{2090}: %f %.2f |%10.2f|", avogadro, avogadro, avogadro)
+	PrintLine: sprintf("m\u{2091}: %f %.2f |%10.2f|", electron_mass, electron_mass, electron_mass)
+
+	PrintLine: "Scientific sprintf"
+	PrintLine: sprintf("π: %e %.2e |%10.2e|", pi(), pi(), pi())
+	PrintLine: sprintf("ℯ: %e %.2e |%10.2e|", e(), e(), e())
+	PrintLine: sprintf("N\u{2090}: %e %.2e |%10.2e|", avogadro, avogadro, avogadro)
+	PrintLine: sprintf("m\u{2091}: %e %.2e |%10.2e|", electron_mass, electron_mass, electron_mass)
+EndMain
+EndProgram

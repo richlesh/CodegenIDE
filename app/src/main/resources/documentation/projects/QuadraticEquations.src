@@ -1,0 +1,46 @@
+BeginComment:
+Quadratic Function Evaluator
+
+This program evaluates the quadratic function f(x) = A*x*x + B*x + C for
+x = 0, 1, 2 and 3 and prints each result. It does not solve the equation
+f(x) = 0.
+
+The coefficients A = 3, B = 2 and C = 1 are constants. The variable x starts at 0
+and is increased by 1 (with +=) before each new evaluation, so the program
+prints f(0) = 1, f(1) = 6, f(2) = 17 and f(3) = 34. The example demonstrates
+constants, variables, compound assignment and formatted output (the .6g format
+shows up to 6 significant digits). The repeated statements are a good
+candidate to replace with a loop or a function.
+
+Input: None
+Output: Four lines of the form "f(x) = y".
+
+Copyright © 2016 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: QuadraticEquations
+
+ScalarDecl: final <double> A = 3.
+ScalarDecl: final <double> B = 2.
+ScalarDecl: final <double> C = 1.
+
+BeginMain:
+	ScalarDecl: <double> x = 0.
+	ScalarDecl: <double> y = A * x * x + B * x + C
+	PrintLine: format("f({0:.6g}) = {1:.6g}", x, y)
+	
+	Assign: x += 1
+	Assign: y = A * x * x + B * x + C
+	PrintLine: format("f({0:.6g}) = {1:.6g}", x, y)
+	
+	Assign: x += 1
+	Assign: y = A * x * x + B * x + C
+	PrintLine: format("f({0:.6g}) = {1:.6g}", x, y)
+	
+	Assign: x += 1
+	Assign: y = A * x * x + B * x + C
+	PrintLine: format("f({0:.6g}) = {1:.6g}", x, y)
+EndMain
+EndProgram

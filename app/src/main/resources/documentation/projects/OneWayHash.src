@@ -1,0 +1,322 @@
+BeginComment:
+MD5 Message Digest
+
+Computes the MD5 cryptographic hash (message digest) of a file and prints
+it as 32 hexadecimal digits. A hash function turns data of any length into
+a short fixed-size fingerprint, and it is practically impossible to work
+backwards from the fingerprint to the data. MD5 is no longer considered
+secure against deliberate attack but is still used to detect accidental
+changes to files.
+
+The algorithm processes the file in 64-byte blocks. It keeps a state of four
+32-bit words, A, B, C and D, that starts with fixed values. For each block
+it runs 64 rounds. Each round mixes the words with one of four bitwise
+functions (chosen by round number), a 32-bit word taken from the block, a
+constant from the table K, and a left rotation by an amount from the table
+shiftBy. After the last data byte the message is padded with a 1 bit
+(the byte 0x80), then zero bits, and finally the original length in bits as a
+64-bit little-endian number, so that the total is a multiple of 64 bytes.
+The final state words, each written in little-endian byte order, make up the
+digest. Demonstrates bitwise operators, 32-bit arithmetic with masking,
+tables, binary file input, functions and exceptions.
+
+Usage: OneWayHash <filename>
+  filename - path of the file to hash
+Input: The binary contents of the named file.
+Output: The 32 hexadecimal digit MD5 digest on one line. If the file cannot
+  be opened an error message is printed. If the argument count is wrong a
+  syntax message is printed and the program exits with status 1.
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseCmdArgs
+Pragma: UseUtils
+#Pragma: DEBUG
+
+BeginProgram: OneWayHash
+
+Comment: s specifies the per-round shift amounts
+ListDecl: [<int>] shiftBy := 	
+	7, 12, 17, 22,  7, 12, 17, 22,  7, 12, 17, 22,  7, 12, 17, 22,
+	5,  9, 14, 20,  5,  9, 14, 20,  5,  9, 14, 20,  5,  9, 14, 20,
+	4, 11, 16, 23,  4, 11, 16, 23,  4, 11, 16, 23,  4, 11, 16, 23,
+	6, 10, 15, 21,  6, 10, 15, 21,  6, 10, 15, 21,  6, 10, 15, 21
+
+BeginComment: 
+Use binary integer part of the sines of integers (Radians) as constants:
+	for i from 0 to 63 do
+		K[i] := floor(232 × abs (sin(i + 1)))
+	end for
+
+Or just use the following precomputed table:
+EndComment
+ListDecl: [<int>] K := 
+	0xd76aa478, 0xe8c7b756, 0x242070db, 0xc1bdceee,
+	0xf57c0faf, 0x4787c62a, 0xa8304613, 0xfd469501,
+	0x698098d8, 0x8b44f7af, 0xffff5bb1, 0x895cd7be,
+	0x6b901122, 0xfd987193, 0xa679438e, 0x49b40821,
+	0xf61e2562, 0xc040b340, 0x265e5a51, 0xe9b6c7aa,
+	0xd62f105d, 0x02441453, 0xd8a1e681, 0xe7d3fbc8,
+	0x21e1cde6, 0xc33707d6, 0xf4d50d87, 0x455a14ed,
+	0xa9e3e905, 0xfcefa3f8, 0x676f02d9, 0x8d2a4c8a,
+	0xfffa3942, 0x8771f681, 0x6d9d6122, 0xfde5380c,
+	0xa4beea44, 0x4bdecfa9, 0xf6bb4b60, 0xbebfbc70,
+	0x289b7ec6, 0xeaa127fa, 0xd4ef3085, 0x04881d05,
+	0xd9d4d039, 0xe6db99e5, 0x1fa27cf8, 0xc4ac5665,
+	0xf4292244, 0x432aff97, 0xab9423a7, 0xfc93a039,
+	0x655b59c3, 0x8f0ccc92, 0xffeff47d, 0x85845dd1,
+	0x6fa87e4f, 0xfe2ce6e0, 0xa3014314, 0x4e0811a1,
+	0xf7537e82, 0xbd3af235, 0x2ad7d2bb, 0xeb86d391
+
+BeginComment:
+Converts an integer to hexadecimal text of a fixed width, padded with
+leading zeros on the left.
+
+Arguments:
+  i - the integer to convert
+  count - the number of hexadecimal digits to return (at most 8)
+Returns: the last count hexadecimal digits of i, zero padded
+EndComment
+BeginFunction: static <string> toHexadecimal(<int> i, <int> count)
+	ScalarDecl: const <string> paddedHex = "00000000" &&& tohex(i)
+	Return: String(suffix(paddedHex, count))
+EndFunction
+
+BeginComment:
+Converts an integer to hexadecimal text with the bytes in little-endian
+order (least significant byte first), as MD5 requires for its output. For
+example, with count 8, 0x12345678 becomes "78563412".
+
+Arguments:
+  i - the integer to convert
+  count - the number of hexadecimal digits, which must be even (at most 8)
+Returns: count hexadecimal digits of i with its bytes reversed
+EndComment
+BeginFunction: static <string> toHexadecimalLE(<int> i, <int> count)
+	ScalarDecl: <string> paddedHex = "00000000" &&& tohex(i)
+	Assign: paddedHex = String(suffix(paddedHex, count))
+	Precondition: count % 2 == 0
+	ScalarDecl: <string> result = ""
+	BeginFor: <int> j in XRANGE(0, count // 2)
+		ScalarDecl: const <int> p = count - (j + 1) * 2
+		Assign: result &&&= substrByLen(paddedHex, p, 2)
+	EndFor
+	Return: result
+EndFunction
+
+BeginComment:
+Converts a block of bytes to hexadecimal text, two digits per byte. It is
+used only for debugging output.
+
+Arguments:
+  block - the bytes to convert
+Returns: the hexadecimal digits of the bytes, in order
+EndComment
+BeginFunction: static <string> printMessageBlock([<getbyte_t>] block)
+	ScalarDecl: <string> result = ""
+	BeginForEach: auto i in block
+		Assign: result &&&= toHexadecimal(Int(i), 2)
+	EndForEach
+	Return: result
+EndFunction
+
+BeginComment:
+Rotates a 32-bit value left by a number of bit positions. Bits shifted out
+of the left end re-enter on the right.
+
+Arguments:
+  x - the 32-bit value to rotate
+  i - the number of bit positions to rotate (1 to 31)
+Returns: x rotated left by i bits
+EndComment
+BeginFunction: static <int> leftRotate(<int> x, <int> i)
+    Return: Int(Int32(x << i)) | (x >>> (32 - i))
+EndFunction
+
+BeginComment:
+Processes one 64-byte block of the message, updating the MD5 state. It
+runs the 64 rounds of the algorithm on copies A, B, C and D of the four state
+words, then adds the results to the state. The 64 bytes are read as sixteen
+32-bit words in little-endian order.
+
+Arguments:
+  md5State - the four 32-bit state words (modified: updated with the result
+    of this block)
+  messageBlock - the 64 bytes of the block, which must have exactly 64 elements
+EndComment
+BeginFunction: static void computeMD5Stage(inout [<int>] md5State, [<getbyte_t>] messageBlock)
+	Debug: true : printMessageBlock(messageBlock)
+	Precondition: listsize(messageBlock) == 64
+	ScalarDecl: <int> A = md5State[0]
+	ScalarDecl: <int> B = md5State[1]
+	ScalarDecl: <int> C = md5State[2]
+	ScalarDecl: <int> D = md5State[3]
+	
+	BeginFor: <int> i in XRANGE(0, 64)
+		ScalarDecl: <int> F = 0, g = 0
+		BeginIf: i < 16
+			Assign: F = (B & C) | (~B & D)
+			Assign: g = i
+		ElseIf: i < 32
+			Assign: F = (B & D) | (C & ~D)
+			Assign: g = (5 * i + 1) % 16
+		ElseIf: i < 48
+			Assign: F = B ^ C ^ D
+			Assign: g = (3 * i + 5) % 16
+		Else
+			Assign: F = C ^ (B | ~D)
+			Assign: g = (7 * i) % 16
+		EndIf
+
+		Comment: Words are in little-endian
+		Assign: g *= 4
+		ScalarDecl: <int> messageWord = 0
+		BeginFor: <int> j in XRANGE(0, 4)
+			Assign: messageWord |= (Int(messageBlock[j + g]) & 0xFF) << (8 * j)
+		EndFor
+
+		Debug: true : "m" &&& i &&& ": " &&& toHexadecimal(messageWord, 8)
+		Assign: F = mask32(F + A + K[i] + messageWord)
+		Debug: true : "F" &&& i &&& ": " &&& toHexadecimal(F, 8)
+		Assign: A = D
+		Assign: D = C
+		Assign: C = B
+		Assign: B = mask32(B + leftRotate(F, shiftBy[i]))
+		Debug: true : "A" &&& i &&& ": " &&& toHexadecimal(A, 8)
+		Debug: true : "B" &&& i &&& ": " &&& toHexadecimal(B, 8)
+		Debug: true : "C" &&& i &&& ": " &&& toHexadecimal(C, 8)
+		Debug: true : "D" &&& i &&& ": " &&& toHexadecimal(D, 8)
+	EndFor
+
+	Assign: md5State[0] += A
+	Assign: md5State[1] += B
+	Assign: md5State[2] += C
+	Assign: md5State[3] += D
+EndFunction
+
+BeginComment:
+Computes the MD5 digest of a file. It reads the file one byte at a time and
+runs computeMD5Stage on each complete 64-byte block. At the end of the file
+it adds the padding (a 0x80 byte, zero bytes, and the 64-bit message length
+in bits in little-endian order) and processes the one or two final blocks.
+The file is closed afterwards.
+
+Arguments:
+  filespec - path of the file to hash
+Returns: the four 32-bit words of the final MD5 state, which together form
+  the digest
+Throws: io_exception when the file cannot be opened (or closed)
+EndComment
+BeginFunction: async static [<int>] computeMD5(<string> filespec) throws <io_exception>
+BeginEval: language =~ m/cpp|java|js|py|swift/
+	ScalarDecl: Const <ifilehandleBinary>? ifh = openBinaryFileRead(filespec)
+BeginEval: language =~ m/cpp|js|swift/
+	BeginIf: isBad(ifh)
+		Throw: <io_exception> : "Problem opening input file!"
+	EndIf
+EndEval
+ElseIfEval: language =~ m/pl/
+	ScalarDecl: <ifilehandle>? ifh
+	ScalarDecl: <bool> isGood = openBinaryFileRead(ifh, filespec)
+	BeginIf: !isGood
+		Throw: <io_exception> : "Problem opening input file!"
+	EndIf
+EndEval
+	Statement: binmode(ifh)
+	ScalarDecl: <getbyte_t>? c
+	ScalarDecl: <long> count = 0
+	ListDecl: [<int>] md5State := 0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476
+	ListDecl: [<getbyte_t>] messageBlock
+###############################################################################
+# Python and Swift don't have assignment operators usually
+# used in this type of input loop so we have to assign separately.
+###############################################################################
+BeginEval: language =~ m/py|swift/
+	BeginFor: getbyte(c, ifh!); c != EOF; getbyte(c, ifh!)
+		Statement: push(messageBlock, c!)
+		Assign: count += 1
+		BeginIf: count % 64 == 0
+			Statement: computeMD5Stage(&md5State, messageBlock)
+			Statement: clearList(messageBlock)
+		EndIf
+	EndFor
+ElseEval
+	BeginWhile: getbyte(c, ifh)
+		Comment: Bytes are in little-endian
+		Statement: push(messageBlock, c)
+		Assign: count += 1
+		BeginIf: count % 64 == 0
+			Statement: computeMD5Stage(&md5State, messageBlock)
+			Statement: clearList(messageBlock)
+		EndIf
+	EndWhile
+EndEval
+BeginComment:
+Padding. MD5 treats the input as a string of bits whose first bit is the
+most significant bit of the first byte. The message is extended by:
+1. appending a single 1 bit (the byte 0x80),
+2. appending 0 bits until the length in bits is 448 modulo 512
+   (that is, 56 bytes into a 64-byte block), and
+3. appending the original length in bits as a 64-bit little-endian number.
+The code below does this a byte at a time.
+EndComment
+	ScalarDecl: const <long> dataLength = Long(count) * 8
+	ScalarDecl: const <int> dataLengthLow = int(dataLength % 4,294,967,296)
+	ScalarDecl: const <int> dataLengthHigh = int(dataLength // 4,294,967,296)
+	ScalarDecl: <getbyte_t> paddByte = 0x80
+	BeginIf: int(count % 64) >= 56
+#PrintLine: "shortpad", count % 64
+		BeginFor: <int> i_ in XRANGE(int(count % 64), 64)
+			Statement: push(messageBlock, paddByte)
+			Assign: paddByte = 0
+			Assign: count += 1
+		EndFor
+		Statement: computeMD5Stage(&md5State, messageBlock)
+		Statement: clearList(messageBlock)
+	EndIf
+#PrintLine: "pad", count % 64
+	BeginFor: <int> i_ in XRANGE(int(count % 64), 64)
+		BeginIf: count % 64 >= 56
+		    Comment: Put it in little endian
+			BeginIf: count % 64 < 60
+				Assign: paddByte |= UInt8((dataLengthLow >> ((count % 64 - 56) * 8)) & 0xff)
+			Else
+				Assign: paddByte |= UInt8((dataLengthHigh >> ((count % 64 - 60) * 8)) & 0xff)
+			EndIf
+		EndIf
+		Statement: push(messageBlock, paddByte)
+		Assign: paddByte = 0
+		Assign: count += 1
+	EndFor
+	Statement: computeMD5Stage(&md5State, messageBlock)
+	CanThrow: close(ifh!)
+	Return: md5State
+EndFunction
+
+BeginMain:
+BeginEval: language =~ m/cpp/
+	Statement: @@@assert(sizeof(int) == 4)@@@
+EndEval
+	BeginIf: program_args_not_equal(1)
+		PrintLine: "Syntax: ", PROGRAM_NAME, " {filename}"
+		Statement: exit(1)
+	EndIf
+	ScalarDecl: <string> filespec = program_arg(1)
+	BeginTry:
+		ListDecl: [<int>] result
+		CanThrow: result = await computeMD5(filespec)
+		BeginForEach: <int> i in result
+			Print: toHexadecimalLE(i, 8)
+		EndForEach
+		PrintLine:
+	Catch: <io_exception> ex
+		PrintLine: "Error: ", exception_msg(ex)
+	EndTry
+	
+#	BeginFor: <int> i in IRANGE(0,32)
+#		ScalarDecl: <int> x = leftRotate(0x1234ABCD, i)
+#		PrintLine: tohex(x)
+#	EndFor
+EndMain
+EndProgram

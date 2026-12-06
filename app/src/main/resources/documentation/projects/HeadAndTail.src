@@ -1,0 +1,79 @@
+BeginComment:
+Head and Tail of Standard Input
+
+This program copies the first few and the last few lines of standard input
+to standard output, like the Unix head and tail commands combined. It is
+useful for looking at the start and end of a long file.
+
+The first N lines are printed as they are read. At the same time every line
+is stored in a circular buffer of N entries, where line number k goes into
+position k modulo N, so the buffer always holds the most recent N lines.
+When input ends: if there were no more than N lines, nothing more is
+printed; if there were between N + 1 and 2N lines, the lines after the first
+N are printed from the buffer; and if there were more than 2N lines, a line
+containing "..." is printed followed by the last N lines in their original
+order. The example demonstrates a circular buffer, the modulo operator,
+command line arguments and reading input until end of file. N must be
+positive; a value of 0 would cause a division by zero.
+
+Usage: HeadAndTail [N]
+  N - number of lines to show at the beginning and at the end (default 10;
+    also used if N is not a number)
+Input: Lines of text on standard input.
+Output: The selected lines, with "..." between the head and the tail when
+  lines were omitted.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+Pragma: UseCmdArgs
+
+BeginProgram: HeadAndTail
+
+BeginMain:
+	ScalarDecl: <int> maxLines = 10
+	BeginIf: program_args_equal(1)
+		Assign: maxLines = stoi_w_default(program_arg(1), 10)
+	EndIf
+
+	ListDecl: [<string>?] buffer[maxLines]
+	ScalarDecl: <string>? line
+	ScalarDecl: <int> count = 0
+###############################################################################
+# Python and Swift don't have assignment operators usually
+# used in this type of input loop so we have to assign separately.
+###############################################################################
+BeginEval: language =~ m/py|swift/
+	BeginFor: getline(line); line != EOF; getline(line)
+		Assign: buffer[count % maxLines] = line!
+		BeginIf: count < maxLines
+			PrintLine: line!
+		EndIf
+		Assign: count += 1
+	EndFor
+ElseEval
+	BeginWhile: getline(line)
+BeginEval: language eq "pl"
+		Statement: chomp(line)
+EndEval
+		Assign: buffer[count % maxLines] = line
+		BeginIf: count < maxLines
+			PrintLine: line
+		EndIf
+		Assign: count += 1
+	EndWhile
+EndEval
+	BeginIf: count > maxLines && count <= 2 * maxLines
+		ScalarDecl: final <int> remaining = count - maxLines
+		BeginFor: auto i in XRANGE(0, remaining)
+			PrintLine: buffer[i]!
+		EndFor
+	ElseIf: count > 2 * maxLines
+		PrintLine: "..."
+		BeginFor: auto i in XRANGE(0, maxLines)
+			PrintLine: buffer[(count + i) % maxLines]!
+		EndFor
+	EndIf
+EndMain
+EndProgram

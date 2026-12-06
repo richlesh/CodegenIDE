@@ -1,0 +1,93 @@
+BeginComment:
+Renard Numbers (Preferred Numbers)
+
+This program prints a Renard series, a set of preferred numbers from 1 to
+1000 that are spaced evenly on a logarithmic scale. Renard numbers are used
+to choose standard sizes for manufactured goods.
+
+The series R5, R10, R20 or R40 divides each factor of ten into 5, 10, 20 or
+40 steps. The step factor is the series-th root of 10, so the numbers are
+1, f, f squared, f cubed and so on up to just below 10. Each computed number
+except the first is rounded to the requested number of significant digits
+with roundSigDig. The numbers from 1 up to (but not including) 10 are then multiplied by
+1, 10 and 100 to cover the range 1 to 1000, and 1000 is added at the end. The program accepts
+any series from 5 to 40 (values outside are limited to that range) and a
+precision of 0 to 4. The results can differ in the last digit from the
+official tables, which were adjusted by hand. The example demonstrates
+command line arguments, limiting values, lists, loops with a step that
+multiplies, and exponents and logarithms.
+
+Usage: RenardNumbers2 <series> <precision>
+  series - number of steps per factor of ten, normally 5, 10, 20 or 40
+  precision - number of significant digits to keep, 0 to 4 (2 is typical)
+Output: A label line such as "R5: " and then one line with the series
+  numbers separated by commas, ending with 1000.
+
+Copyright © 2017 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: RenardNumbers2
+
+BeginComment:
+Rounds a positive number to a given number of significant digits.
+
+The number is scaled by a power of ten so that the wanted digits are to the
+left of the decimal point, rounded to the nearest integer by adding 0.5 and
+taking the floor, and scaled back.
+
+Arguments:
+  value - the number to round; must be greater than 0 (log10 is taken of it)
+  sigdigits - the number of significant digits to keep
+Returns: value rounded to sigdigits significant digits.
+EndComment
+BeginFunction: <double> roundSigDig(<double> value, <int> sigdigits)
+	ScalarDecl: final <int> p = sigdigits - int(floor(log10(value))) - 1
+	Return: floor(value * pow(10., Double(p)) + 0.5) / pow(10., Double(p))
+EndFunction
+
+BeginMain:
+	BeginIf: program_args_not_equal(2)
+		PrintLine: "Syntax: ", PROGRAM_NAME, " 5|10|20|40 precision"
+		Statement: exit(1)
+	EndIf
+	ScalarDecl: <int> series = stoi_w_default(program_arg(1), 5)
+	ScalarDecl: <int> precision = stoi_w_default(program_arg(2), 2)
+	BeginIf: series < 5
+		Assign: series = 5
+	EndIf
+	BeginIf: series > 40
+		Assign: series = 40
+	EndIf
+	BeginIf: precision < 0
+		Assign: precision = 0
+	EndIf
+	BeginIf: precision > 4
+		Assign: precision = 4
+	EndIf
+
+	ListDecl: [<double>] renardNumbers
+	
+	ScalarDecl: <double> factor = pow(10.0, 1.0 / series)
+	ScalarDecl: <double> renardNumber = 1.0
+	Statement: push(renardNumbers, renardNumber)
+	BeginFor: auto i_ in XRANGE(1, series)
+		Assign: renardNumber *= factor
+		Statement: push(renardNumbers, roundSigDig(renardNumber, precision))
+	EndFor
+
+	PrintLine: "R", series, ": "
+	ScalarDecl: <bool> first = true
+	BeginFor: <int> rangeStart = 1; rangeStart <= 100; rangeStart *= 10
+		BeginFor: <int> i in XRANGE(0, series)
+			BeginIf: (!first)
+				Print: ", "
+			EndIf
+			Print: sprintf("%g", renardNumbers[i] * Double(rangeStart))
+			Assign: first = false
+		EndFor
+	EndFor
+	PrintLine: ", 1000"
+EndMain
+EndProgram

@@ -1,0 +1,31 @@
+BeginComment:
+Floating Point Overflow
+
+Demonstrates what happens when a floating point calculation exceeds the
+largest value a double can hold.
+
+A double starts at 1e308, which is close to the largest representable
+value (about 1.8e308). It is doubled twice. The first doubling exceeds
+the maximum and the result becomes infinity, and doubling infinity
+leaves it unchanged. No error or exception occurs. This is the usual
+IEEE 754 behavior, though the text printed for infinity differs by
+language.
+
+Output: Three lines showing the value before and after each doubling.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: FloatingPointOverflow
+
+BeginMain:
+	ScalarDecl: <double> largeFloat = 1e308
+	PrintLine: "Large float: ", largeFloat
+	Assign: largeFloat *= 2.
+	PrintLine: "Larger float: ", largeFloat
+	Assign: largeFloat *= 2.
+	PrintLine: "Largest float: ", largeFloat
+EndMain
+EndProgram

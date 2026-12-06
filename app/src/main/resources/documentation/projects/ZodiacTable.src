@@ -1,0 +1,33 @@
+BeginComment:
+Zodiac Table
+
+Prints a table of the twelve signs of the zodiac with the astrological symbol and the Latin, English and Greek names.
+
+Each row is one PrintLine whose columns are separated by tab characters. The symbols are written as Unicode escapes (U+2648 through U+2653) and the Greek names are Unicode text. The program demonstrates Unicode output, escape sequences for tabs and code points, and aligned columns.
+
+Usage: ZodiacTable
+Output: A header row and twelve rows, for example Aries, Ram, and its Greek name.
+
+Copyright © 2017 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: ZodiacTable
+
+BeginMain:
+	PrintLine: "Symbol\tLatin\t\tEnglish\t\tGreek"
+	PrintLine: "\u{2648}\tAries\t\tRam\t\tΚριός"
+	PrintLine: "\u{2649}\tTaurus\t\tBull\t\tΤαῦρος"
+	PrintLine: "\u{264A}\tGemini\t\tTwins\t\tΔίδυμοι"
+	PrintLine: "\u{264B}\tCancer\t\tCrab\t\tΚαρκίνος"
+	PrintLine: "\u{264C}\tLeo\t\tLion\t\tΛέων"
+	PrintLine: "\u{264D}\tVirgo\t\tMaiden\t\tΠαρθένος"
+	PrintLine: "\u{264E}\tLibra\t\tScales\t\tΖυγός"
+	PrintLine: "\u{264F}\tScorpio\t\tScorpion\tΣκορπιός"
+	PrintLine: "\u{2650}\tSagittarius\tCentaur\t\tΤοξότης"
+	PrintLine: "\u{2651}\tCapricorn\tSea-Goat\tΑἰγόκερως"
+	PrintLine: "\u{2652}\tAquarius\tWater-Bearer\tὙδροχόος"
+	PrintLine: "\u{2653}\tPisces\t\tFish\t\tἸχθύες"
+EndMain
+EndProgram

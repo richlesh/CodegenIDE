@@ -1,0 +1,63 @@
+BeginComment:
+Bingo Lyrics
+
+This program prints the lyrics to the children's song "Bingo".
+
+The song has six verses. In each verse the letters of the dog's name
+BINGO are sung three times, and one more letter is replaced by a
+clap (the hands-clapping symbol) in each successive verse. The program
+uses a loop over verses, an inner loop over the letters of the name, and a
+constant string for the name and the clap symbol. It shows the use of
+Unicode text and printing with Print (no new line) and PrintLine.
+
+Usage: BingoLyrics
+Output: Six verses, each with the opening lines, three lines of letters
+joined by hyphens with the first num letters replaced by claps, and
+the closing line.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: BingoLyrics
+
+ScalarDecl: const <string> NAME = "BINGO"
+ScalarDecl: const <string> HANDS_CLAPPING = "\u{1F44F}"
+
+BeginComment:
+Prints one verse of the song. The verse says that a farmer had a dog
+named BINGO, then prints the letters of the name three times, separated
+by hyphens, where the first num letters are replaced by clapping hands.
+It ends with the name line again and a blank line.
+
+Arguments:
+  num - how many letters (from the left) to replace with claps, from 0 up to the
+        length of the name minus 1
+EndComment
+BeginFunction: void printVerse(<int> num)
+	PrintLine: "There was a farmer who had a dog,"
+	PrintLine: "and ", NAME, " was his name-o."
+	BeginFor: <int> j_ in XRANGE(0, 3, 1)
+		BeginFor: <int> i in XRANGE(0, strlen(NAME), 1)
+			BeginIf: i > 0
+				Print: "-"
+			EndIf
+			BeginIf: i <= num - 1
+				Print: HANDS_CLAPPING
+			Else:
+				Print: char_at(NAME, i)
+			EndIf
+		EndFor
+		PrintLine:
+	EndFor
+	PrintLine: "and ", NAME, " was his name-o."
+	PrintLine:
+EndFunction
+
+BeginMain:
+	BeginFor: <int> i in IRANGE(0, strlen(NAME), 1)
+		Statement: printVerse(i)
+	EndFor
+EndMain
+EndProgram

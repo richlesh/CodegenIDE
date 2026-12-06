@@ -1,0 +1,38 @@
+BeginComment:
+Absolute Value Demonstration
+
+This program shows how to compute the absolute value of a number without
+calling a library function.
+
+It uses the conditional (ternary) operator: the expression
+(x < 0 ? -x : x) yields -x when x is negative and x otherwise. The
+program applies it to an integer variable holding 5, -3 and 0, and then
+to a floating-point variable holding 3.14, -1.2 and 0.0. It demonstrates
+variables, assignment, the conditional operator and formatted output
+with format().
+
+Usage: AbsoluteValue
+Output: Six lines of the form |x| = result, three for integers and three
+for floating-point values.
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+BeginProgram: AbsoluteValue
+
+BeginMain:
+    ScalarDecl: <int> x = 5
+    PrintLine: format("|{0:d}| = {1:d}", x, (x < 0 ? -x : x))
+    Assign: x = -3
+    PrintLine: format("|{0:d}| = {1:d}", x, (x < 0 ? -x : x))
+    Assign: x = 0
+    PrintLine: format("|{0:d}| = {1:d}", x, (x < 0 ? -x : x))
+
+    ScalarDecl: <double> y = 3.14
+    PrintLine: format("|{0:f}| = {1:f}", y, (y < 0.0 ? -y : y))
+    Assign: y = -1.2
+    PrintLine: format("|{0:f}| = {1:f}", y, (y < 0.0 ? -y : y))
+    Assign: y = 0.0
+    PrintLine: format("|{0:f}| = {1:f}", y, (y < 0.0 ? -y : y))
+EndMain
+EndProgram

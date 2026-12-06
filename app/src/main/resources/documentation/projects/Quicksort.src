@@ -1,0 +1,115 @@
+BeginComment:
+Quicksort
+
+Sorts a randomly generated list of integers into ascending order using the
+Quicksort algorithm.
+
+Quicksort is a divide-and-conquer algorithm. It picks a pivot value (here the
+middle element) and partitions the list so that the values on the left are
+not greater than the pivot and the values on the right are not less. It then
+sorts the left part and the right part by calling itself recursively. A part
+with fewer than two elements is already sorted. The partition function uses
+Hoare's scheme: an index i scans up from the left and an index j scans down
+from the right, each stopping at a value on the wrong side of the pivot, and
+those two values are swapped until the indexes meet. The list is sorted in
+place, which is why it is passed as an inout parameter. The example
+demonstrates recursion, lists, inout parameters, do-while loops and random
+numbers.
+
+Usage: Quicksort <list_size> <max_int>
+  list_size - how many random numbers to generate (not an integer means 10)
+  max_int   - the numbers are random integers from 0 up to but not including
+              max_int (not an integer means 100)
+Output: The line "Random List" and the unsorted list, then "Sorted List" and
+the sorted list. If the number of arguments is not two, a "Syntax:" line is
+printed and the program exits with status 1. The numbers differ on each run.
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+BeginProgram: Quicksort
+
+BeginComment:
+Partitions part of a list around a pivot, using Hoare's scheme.
+
+The pivot is the value in the middle of the range. After the call every value
+in positions low through the returned index is less than or equal to the
+pivot, and every value after that index is greater than or equal to it.
+
+Arguments:
+  list - the list to partition; elements are swapped in place (inout)
+  low  - index of the first element of the range
+  high - index of the last element of the range
+Returns: the index that splits the range into the two parts to sort next
+EndComment
+BeginFunction: <int> partition(inout [<int>] list, <int> low, <int> high)
+    ScalarDecl: final <int> pivot = list[(high + low) // 2]
+    ScalarDecl: <int> i = low - 1
+    ScalarDecl: <int> j = high + 1
+    BeginWhile: true
+        BeginDoWhile:
+            Assign: i += 1
+        EndDoWhile: list[i] < pivot
+        BeginDoWhile:
+            Assign: j -= 1
+        EndDoWhile: list[j] > pivot
+        BeginIf: i >= j
+            Return: j
+        EndIf
+		ScalarDecl: final <int> temp = list[j]
+		Assign: list[j] = list[i]
+		Assign: list[i] = temp
+    EndWhile
+EndFunction
+
+BeginComment:
+Recursively sorts the part of a list from index low through index high.
+
+Arguments:
+  list - the list to sort; modified in place (inout)
+  low  - index of the first element of the range
+  high - index of the last element of the range; nothing is done when low is
+         not less than high
+EndComment
+BeginFunction: void quicksort0(inout [<int>] list, <int> low, <int> high)
+    BeginIf: low < high
+        ScalarDecl: final <int> p = partition(&list, low, high)
+        Statement: quicksort0(&list, low, p)
+        Statement: quicksort0(&list, p + 1, high)
+    EndIf
+EndFunction
+
+BeginComment:
+Sorts a whole list into ascending order.
+
+Arguments:
+  list - the list of integers to sort; modified in place (inout)
+EndComment
+BeginFunction: void quicksort(inout [<int>] list)
+	Statement: quicksort0(&list, 0, listsize(list) - 1)
+EndFunction
+
+BeginMain:
+	BeginIf: program_args_not_equal(2)
+		PrintLine: "Syntax: ", PROGRAM_NAME, " list_size max_int"
+		Statement: exit(1)
+	EndIf
+	ScalarDecl: final <int> listSize = stoi_w_default(program_arg(1), 10)
+	ScalarDecl: final <int> maxInt = stoi_w_default(program_arg(2), 100)
+
+	ListDecl: [<int>] listToSort
+BeginEval: language =~ m/cpp/
+	Statement: srand()
+EndEval
+	PrintLine: "Random List"
+	BeginFor: <int> i_ in XRANGE(0, listSize)
+		Statement: push(listToSort, irandom(maxInt))
+	EndFor
+	PrintLine: listToString(listToSort)
+
+	Statement: quicksort(&listToSort)
+
+	PrintLine: "Sorted List"
+	PrintLine: listToString(listToSort)
+EndMain
+EndProgram

@@ -1,0 +1,19 @@
+BeginComment:
+Hello Program
+
+Prints a fixed greeting. The name in the greeting is written directly in the program (Rich); the program does not ask for or read a name.
+
+Usage: HelloToYou
+Output: The line "Hello, Rich!".
+
+Copyright © 2016 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: HelloToYou
+
+BeginMain:
+	PrintLine: "Hello, Rich!"
+EndMain
+EndProgram

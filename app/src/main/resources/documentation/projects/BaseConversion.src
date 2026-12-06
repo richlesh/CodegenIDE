@@ -1,0 +1,80 @@
+BeginComment:
+Number Base Conversion Table
+
+Prints the integers from 0 up to a maximum value written in a chosen base (2 through 16), each followed by the base as a subscript.
+
+Conversion uses repeated division. The remainder of the number divided by the base is the lowest digit, taken from a table of the characters 0-9 and A-F. The digit is placed in front of the result, the number is divided by the base (integer division) and the process repeats until the number is 0. The base is shown as a subscript by taking its decimal digits the same way and adding each one to the Unicode code point U+2080 (subscript zero). The program demonstrates functions, preconditions, while loops, integer division and remainder, string concatenation, a constant table of strings, and command line arguments.
+
+Usage: BaseConversion <max> <base>
+  max  - largest integer to print; the table is printed for 0 through max, inclusive (default 64 if not a number)
+  base - number base, 2 to 16 (default 16 if not a number)
+Output: One line per integer, such as "255 = FF₁₆" (the base is written as subscript digits). If the number of arguments is wrong a syntax message is printed and the program exits with status 1.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+Pragma: UseUtils
+
+BeginProgram: BaseConversion
+
+ListDecl: static final [<string>] symbols := "0","1","2","3","4","5","6","7","8","9","A","B","C","D","E","F"
+
+BeginComment:
+Converts an integer to its text representation in the given base using repeated division. Zero gives "0". A negative number gives an empty string because the loop only runs for positive values.
+
+Arguments:
+  i - the integer to convert
+  base - the number base, 2 to 16
+Returns: the digits of i in the given base, using 0-9 and A-F
+Throws: a precondition failure ("Illegal Base") if base is not in the range 2 to 16.
+EndComment
+BeginFunction: <string> convertToBase(<int> i, <int> base)
+	ScalarDecl: <string> result = ""
+	Precondition: base > 1 && base <= 16 : "Illegal Base"
+	BeginIf: i == 0
+		Return: "0"
+	EndIf
+	ScalarDecl: <int> x = i
+	BeginWhile: x > 0
+		ScalarDecl: const <int> digit = x % base
+		Assign: result = symbols[digit] &&& result
+		Assign: x = x // base
+	EndWhile
+	Return: result
+EndFunction
+
+ScalarDecl: final <codepoint_t> subscript0 = 0x2080
+
+BeginComment:
+Builds the base as a string of Unicode subscript digits (for example 16 becomes the subscript form of 16). Each decimal digit of the base is added to the code point U+2080 and the resulting characters are put in order.
+
+Arguments:
+  base - the number base, 2 to 16
+Returns: a string of subscript digit characters
+Throws: a precondition failure ("Illegal Base") if base is not in the range 2 to 16.
+EndComment
+BeginFunction: <string> composeSubscript(<int> base)
+	ScalarDecl: <string> result = ""
+	ScalarDecl: <int> x = base
+	Precondition: base > 1 && base <= 16 : "Illegal Base"
+	BeginWhile: x > 0
+		Assign: result = chr(subscript0 + (x % 10)) &&& result
+		Assign: x = x // 10
+	EndWhile
+	Return: result
+EndFunction
+
+BeginMain:
+	BeginIf: program_args_not_equal(2)
+		PrintLine: format("Syntax: {0:s} max base", PROGRAM_NAME)
+		Statement: exit(1)
+	EndIf
+	ScalarDecl: const <int> max = stoi_w_default(program_arg(1), 64)
+	ScalarDecl: const <int> base = stoi_w_default(program_arg(2), 16)
+	
+	BeginFor: <int> i in IRANGE(0, max, 1)
+		PrintLine: format("{0:d} = {2:s}{1:s}", i, composeSubscript(base), convertToBase(i, base))
+	EndFor
+EndMain
+EndProgram

@@ -1,0 +1,339 @@
+BeginComment:
+ChaCha20 Stream Cipher
+
+This program encrypts or decrypts a file using a variation of the ChaCha20
+stream cipher. Because the cipher produces a keystream that is combined
+with the data by exclusive-or, running the program again on the output
+with the same password restores the original file.
+
+The cipher works on a block of sixteen 32-bit words. The block holds four
+constant words (the text "expand 32-byte k"), eight key words taken from
+the password, a two-word block counter and a two-word nonce. The block is
+mixed by 20 rounds (10 pairs) of the quarter round operation, which uses
+addition, exclusive-or and rotation, and the original block is added back to
+produce 64 bytes of keystream. Each input byte is XORed with a keystream
+byte; after every 64 bytes the counter is increased and a new block is
+produced. The words are built from bytes and the keystream is written with the least
+significant byte first (little-endian), and the block function follows
+RFC 8439 (the original ChaCha layout with a 64-bit counter and 64-bit nonce).
+The password is repeated to fill the 32-byte key and the nonce is
+the first 8 characters of the password followed by "1234567"; this way of
+getting a key and nonce from a password is weak and specific to this program.
+The program demonstrates bit manipulation, arrays, binary file I/O and
+exceptions. It is for study only. It does not use a random nonce or a
+proper key derivation function, so it must not be used to protect real data.
+
+Usage: ChaCha20Cipher <fromFilespec> <toFilespec> <password>
+  fromFilespec - path of the input file (read as bytes)
+  toFilespec - path of the output file (created or overwritten)
+  password - non-empty text used to derive the key and the nonce
+Input: The bytes of the input file.
+Output: The processed bytes written to the output file. An error message
+is printed if a file cannot be opened. Prints a syntax message and exits
+with status 1 if the argument count is not three. Prints an error message and
+exits with status 1 if the password is empty.
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseCmdArgs
+Pragma: UseUnicode
+Pragma: UseUtils
+#Pragma: DEBUG
+
+BeginProgram: ChaCha20Cipher
+
+BeginComment:
+Prints a block of sixteen words as hexadecimal bytes for debugging.
+Each word is shown as four bytes, least significant byte first, with a
+space after each word and a new line after every four words.
+
+Arguments:
+  keyblock - the list of 16 words to print
+EndComment
+BeginFunction: void printKeyBlock([<int>] keyblock)
+	BeginFor: <int> i in XRANGE(0, 16)
+		ScalarDecl: <int> x = keyblock[i]
+		BeginFor: <int> j_ in XRANGE(0, 4)
+			ScalarDecl: final <string> s = tohex(x & 0xff)
+			ScalarDecl: final <int> pos = strlen(s) - 2
+			Print: substrByLen(s, pos, 2)
+			Assign: x >>= 8
+		EndFor
+		Print: " "
+		BeginIf: i % 4 == 3
+			PrintLine:
+		EndIf
+	EndFor
+	PrintLine:
+EndFunction
+
+BeginComment:
+Packs the first four characters of a string into one integer in
+little-endian order. The first character goes into the least significant byte
+of the result and the fourth character into the most significant byte.
+
+Arguments:
+  s - a string of at least four characters
+Returns: the 32-bit integer built from the code points of the first
+four characters
+EndComment
+BeginFunction: <int> char2LE(<string> s)
+	ScalarDecl: <int> x = 0
+	BeginFor: <int> i in XRANGE(3, -1, -1)
+		Assign: x <<= 8
+		Assign: x |= codepoint_at(s, i)
+	EndFor
+	Return: x
+EndFunction
+
+BeginComment:
+Converts the 16 words of a block into 64 bytes of keystream. Each
+word is written to four consecutive positions of the byte list, with the
+least significant byte of the word first (little-endian). When DEBUG is defined the block
+is printed first.
+
+Arguments:
+  keyblock - the list of 16 words to convert
+  keybytes - the list of 64 bytes that receives the result (modified)
+EndComment
+BeginFunction: void keyblock2Bytes([<int>] keyblock, inout [<byte>] keybytes)
+	BeginEval: DEBUG
+		Statement: printKeyBlock(keyblock)
+	EndEval
+	BeginFor: <int> i in XRANGE(0, 16)
+		ScalarDecl: <int> x = keyblock[i]
+		BeginFor: <int> j in XRANGE(0, 4)
+			Assign: keybytes[i * 4 + j] = byte(x & 0xff)
+			Assign: x >>= 8
+		EndFor
+	EndFor
+EndFunction
+
+BeginComment:
+Rotates a 32-bit integer left by a number of bits. The bits shifted out on the
+left are moved back in on the right.
+
+Arguments:
+  a - the 32-bit value to rotate
+  shift - number of bits to rotate, from 1 to 31
+Returns: the rotated 32-bit value
+EndComment
+BeginFunction: <int> ROTL(<int> a, <int> shift)
+	Return: mask32((a << shift) | (a >>> (32 - shift)))
+EndFunction
+
+BeginComment:
+Performs the ChaCha quarter round on four words of the state. Reads the
+words at the four positions, mixes them with additions, exclusive-or
+operations and left rotations, and stores them back. The rotations are by 16 and 8 bits
+for d and by 12 and 7 bits for b, as in RFC 8439.
+
+Arguments:
+  state - the list of 16 words (modified)
+  ai - index of the first word
+  bi - index of the second word
+  ci - index of the third word
+  di - index of the fourth word
+EndComment
+BeginFunction: void quarterRound(inout [<int>] state, <int> ai, <int> bi, <int> ci, <int> di) 
+	ScalarDecl: <int> a = state[ai]
+	ScalarDecl: <int> b = state[bi]
+	ScalarDecl: <int> c = state[ci]
+	ScalarDecl: <int> d = state[di]
+	
+	Assign: a += b
+	Assign: d ^= a
+	Assign: d = ROTL(d, 16)
+	Assign: c += d
+	Assign: b ^= c
+	Assign: b = ROTL(b, 12)
+	Assign: a += b
+	Assign: d ^= a
+	Assign: d = ROTL(d, 8)
+	Assign: c += d
+	Assign: b ^= c
+	Assign: b = ROTL(b, 7)
+	
+	Assign: state[ai] = a
+	Assign: state[bi] = b
+	Assign: state[ci] = c
+	Assign: state[di] = d
+EndFunction
+
+BeginComment:
+Computes one 64-byte block of keystream as sixteen words. Copies the
+input block, applies 20 rounds (10 repetitions of an odd round on the
+columns followed by an even round on the diagonals), and then adds the
+original input words to the result.
+
+Arguments:
+  inBlock - the 16-word input block (not modified)
+  out - the list of 16 words that receives the result (modified)
+EndComment
+BeginFunction: void chacha20Block([<int>] inBlock, inout [<int>] out)
+	BeginFor: <int> i in XRANGE(0, 16)
+		Assign: out[i] = inBlock[i]
+	EndFor
+	Comment: 10 loops × 2 rounds/loop = 20 rounds
+	BeginFor: <int> i_ in XRANGE(0, 20, 2)
+		Comment: Odd round
+		Statement: quarterRound(&out, 0, 4, 8, 12)
+		Statement: quarterRound(&out, 1, 5, 9, 13)
+		Statement: quarterRound(&out, 2, 6, 10, 14)
+		Statement: quarterRound(&out, 3, 7, 11, 15)
+		Comment: Even round
+		Statement: quarterRound(&out, 0, 5, 10, 15)
+		Statement: quarterRound(&out, 1, 6, 11, 12)
+		Statement: quarterRound(&out, 2, 7, 8, 13)
+		Statement: quarterRound(&out, 3, 4, 9, 14)
+	EndFor
+	BeginFor: <int> i in XRANGE(0, 16)
+		Assign: out[i] = out[i] + inBlock[i]
+	EndFor
+EndFunction
+
+BeginComment:
+Sets up the initial 16-word block. Words 0 to 3 hold the constant
+"expand 32-byte k". Words 4 to 11 hold the key, made by repeating the
+password to at least 32 characters and taking the first 32. Words 12 and
+13 (the block counter) are set to 0. Words 14 and 15 hold the nonce,
+the first 8 characters of the password followed by "1234567".
+
+Arguments:
+  keyblock - the list of 16 words to initialize (modified)
+  password - the password (it must not be empty)
+  nonce - the string from which words 14 and 15 are built, at least 8 characters
+EndComment
+BeginFunction: void initBlock(inout [<int>] keyblock, <string> password, <string> nonce)
+	Assign: keyblock[0] = char2LE("expa")
+	Assign: keyblock[1] = char2LE("nd 3")
+	Assign: keyblock[2] = char2LE("2-by")
+	Assign: keyblock[3] = char2LE("te k")
+	ScalarDecl: final <string> key = repeatString(password, 32 // strlen(password) + 1)
+	BeginFor: <int> i in XRANGE(0, 8)
+		ScalarDecl: final <int> pos = i * 4
+		Assign: keyblock[i + 4] = char2LE(substrByLen(key, pos, 4))
+	EndFor
+	Assign: keyblock[12] = 0
+	Assign: keyblock[13] = 0
+	Assign: keyblock[14] = char2LE(substrByLen(nonce, 0, 4))
+	Assign: keyblock[15] = char2LE(substrByLen(nonce, 4, 4))
+	BeginEval: DEBUG
+		Statement: printKeyBlock(keyblock)
+	EndEval
+EndFunction
+
+BeginComment:
+Encrypts or decrypts a file. Opens the input and output files in binary mode,
+builds the keystream blocks from the password, and writes each input byte
+XORed with the matching keystream byte to the output file. After every
+64 bytes it increments the block counter (word 12, carrying into word 13)
+and generates the next keystream block. Closes both files at the end.
+
+Arguments:
+  fromFilespec - path of the file to read
+  toFilespec - path of the file to write
+  password - the password used to derive the key and nonce
+Throws: io_exception when the output or input file cannot be opened
+(and when a file cannot be closed)
+EndComment
+BeginFunction: async void processFile(<string> fromFilespec, <string> toFilespec, <string> password) throws <io_exception>
+BeginEval: language =~ m/cpp|java|js|py|swift/
+	Statement: createFile(toFilespec)
+	ScalarDecl: Const <ofilehandleBinary>? ofh = openBinaryFileWrite(toFilespec)
+BeginEval: language =~ m/cpp|js|swift/
+	BeginIf: isBad(ofh)
+		Throw: <io_exception> : "Problem opening output file!"
+	EndIf
+EndEval
+ElseIfEval: language =~ m/pl/
+	ScalarDecl: <ofilehandle>? ofh
+	ScalarDecl: <bool> isGood = openBinaryFileWrite(ofh, toFilespec)
+	BeginIf: !isGood
+		Throw: <io_exception> : "Problem opening output file!"
+	EndIf
+EndEval
+	Statement: binmode(ofh)
+
+BeginEval: language =~ m/cpp|java|js|py|swift/
+	ScalarDecl: Const <ifilehandleBinary>? ifh = openBinaryFileRead(fromFilespec)
+BeginEval: language =~ m/cpp|js|swift/
+	BeginIf: isBad(ifh)
+		Throw: <io_exception> : "Problem opening input file!"
+	EndIf
+EndEval
+ElseIfEval: language =~ m/pl/
+	ScalarDecl: <ifilehandle>? ifh
+	Assign: isGood = openBinaryFileRead(ifh, fromFilespec)
+	BeginIf: !isGood
+		Throw: <io_exception> : "Problem opening input file!"
+	EndIf
+EndEval
+	Statement: binmode(ifh)
+	
+	ListDecl: [<int>] keyblockInitial[16]
+	ListDecl: [<int>] keyblock[16]
+	ListDecl: [<byte>] keybytes[64]
+	Statement: initBlock(&keyblockInitial, password, password &&& "1234567")
+	Statement: chacha20Block(keyblockInitial, &keyblock)
+	Statement: keyblock2Bytes(keyblock, &keybytes)
+	ScalarDecl: <int> count = 0
+	ScalarDecl: <getbyte_t>? c
+###############################################################################
+# Python and Swift don't have assignment operators usually
+# used in this type of input loop so we have to assign separately.
+###############################################################################
+BeginEval: language =~ m/py|swift/
+	BeginFor: getbyte(c, ifh!); c != EOF; getbyte(c, ifh!)
+		Statement: putbyte(c! ^ keybytes[count % 64], ofh!)
+		Assign: count += 1
+		BeginIf: count % 64 == 0
+			Comment: Increment the block count in 12 & 13
+			Assign: keyblockInitial[12] = mask32(keyblockInitial[12] + 1)
+			BeginIf: keyblockInitial[12] == 0
+				Assign: keyblockInitial[13] = mask32(keyblockInitial[13] + 1)
+			EndIf
+			Statement: chacha20Block(keyblockInitial, &keyblock)
+			Statement: keyblock2Bytes(keyblock, &keybytes)
+		EndIf
+	EndFor
+ElseEval
+	BeginWhile: getbyte(c, ifh)
+		Statement: putbyte(c ^ keybytes[count % 64], ofh)
+		Assign: count += 1
+		BeginIf: count % 64 == 0
+			Comment: Increment the block count in 12 & 13
+			Assign: keyblockInitial[12] = mask32(keyblockInitial[12] + 1)
+			BeginIf: keyblockInitial[12] == 0
+				Assign: keyblockInitial[13] = mask32(keyblockInitial[13] + 1)
+			EndIf
+			Statement: chacha20Block(keyblockInitial, &keyblock)
+			Statement: keyblock2Bytes(keyblock, &keybytes)
+		EndIf
+	EndWhile
+EndEval
+	CanThrow: close(ofh!)
+	CanThrow: close(ifh!)
+EndFunction
+
+BeginMain:
+	BeginIf: program_args_not_equal(3)
+		PrintLine: "Syntax: ", PROGRAM_NAME, " {fromFilespec} {toFilespec} {password}"
+		Statement: exit(1)
+	EndIf
+	ScalarDecl: <string> fromFilespec = program_arg(1)
+	ScalarDecl: <string> toFilespec = program_arg(2)
+	ScalarDecl: <string> password = program_arg(3)
+	BeginIf: strlen(password) == 0
+		PrintLine: "Error: the password must not be empty."
+		Statement: exit(1)
+	EndIf
+	
+	BeginTry:
+		CanThrow: await processFile(fromFilespec, toFilespec, password)
+	Catch: <io_exception> ex
+		PrintLine: "Error: ", exception_msg(ex)
+	EndTry
+EndMain
+EndProgram

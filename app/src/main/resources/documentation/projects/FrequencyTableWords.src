@@ -1,0 +1,80 @@
+BeginComment:
+Word Frequency Table
+
+This program reads text from standard input and prints a table showing how
+many times each word occurs and what fraction of all words it represents.
+
+Each input line is split into words at any run of non-word characters (a
+word is made of letters, digits and underscores). Every word is converted to
+lower case, so "The" and "the" count as the same word, and empty pieces left
+by leading punctuation are skipped. A map from each word to its count is
+updated as the text is read, and a running total of all words is kept. After
+the input ends the words are printed in sorted order, with each count and
+the relative frequency count / total. The example demonstrates maps, lists,
+string splitting with a regular expression, loops that read until end of
+input, and formatted output.
+
+Usage: FrequencyTableWords
+Input: Lines of text on standard input, read until end of file.
+Output: A header line "Word", "Count", "Freq" separated by tabs, then one
+  tab-separated line per distinct word in sorted order with the word, its
+  count and its frequency with six decimal places.
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUnicode
+
+BeginProgram: FrequencyTableWords
+
+BeginMain:
+	ScalarDecl: <int> totalCount = 0
+	MapDecl: {<string>|<int>} countTable
+	ScalarDecl: <string>? line
+###############################################################################
+# Python and Swift don't have assignment operators usually
+# used in this type of input loop so we have to assign separately.
+###############################################################################
+BeginEval: language =~ m/py|swift/
+	BeginFor: getline(line); line != EOF; getline(line)
+		ListDecl: final [<string>] words = split(m/\W+/, line!)
+		BeginForEach: auto word in words
+			ScalarDecl: final <string> lc = tolower(word)
+			BeginIf: strlen(lc) > 0
+				BeginIf: !mapContains(countTable, lc)
+					Assign: countTable{lc} = 1
+				Else
+					Assign: countTable{lc} += 1
+				EndIf
+				Assign: totalCount += 1
+			EndIf
+		EndForEach
+	EndFor
+ElseEval
+	BeginWhile: getline(line)
+BeginEval: language eq "pl"
+		Statement: chomp(line)
+EndEval
+		ListDecl: final [<string>] words = split(line!, qr/\W+/)
+		BeginForEach: auto word in words
+			ScalarDecl: final <string> lc = tolower(word)
+			BeginIf: strlen(lc) > 0
+				BeginIf: !mapContains(countTable, lc)
+					Assign: countTable{lc} = 1
+				Else
+					Assign: countTable{lc} += 1
+				EndIf
+				Assign: totalCount += 1
+			EndIf
+		EndForEach
+	EndWhile
+EndEval
+
+	PrintLine: "Word\tCount\tFreq"
+	ListDecl: final [<string>] sortedKeys = sortedKeys(countTable)
+	BeginForEach: auto x in sortedKeys
+		ScalarDecl: final <double> freq = countTable{x} / totalCount
+		PrintLine: format("{0:s}\t{1:d}\t{2:.6f}", x, countTable{x}, freq)
+	EndForEach
+EndMain
+EndProgram

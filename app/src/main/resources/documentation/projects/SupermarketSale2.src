@@ -1,0 +1,25 @@
+BeginComment:
+Supermarket Soda Sale (Free Bottles)
+
+Prints the cost of 1 to 12 bottles of soda when bottles cost $1.29 each and every third bottle is free.
+
+For each count of bottles, the total is the count times the price. The number of free bottles is the count divided by 3 with the fraction dropped (floor), and the price of those bottles is subtracted. The program demonstrates constants, for loops, floor and formatted output.
+
+Usage: SupermarketSale2
+Output: Twelve lines such as "3 bottle(s) is $2.58".
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+BeginProgram: SupermarketSale2
+
+ScalarDecl: final <double> pricePerBottle = 1.29
+ScalarDecl: final <int> freeBottle = 3
+BeginMain:
+	BeginFor: <int> i in IRANGE(1, 12)
+		ScalarDecl: <double> price = Double(i) * pricePerBottle
+		Assign: price -= floor(i / freeBottle) * pricePerBottle
+		PrintLine: format("{0:d} bottle(s) is ${1:.2f}", i, price)
+	EndFor
+EndMain
+EndProgram

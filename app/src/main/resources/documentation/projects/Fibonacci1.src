@@ -1,0 +1,47 @@
+BeginComment:
+Fibonacci Numbers by Recursion
+
+Prints the first 20 Fibonacci numbers, each computed by a recursive
+function.
+
+Each Fibonacci number is the sum of the two before it. The function
+fibonacci calls itself for n - 1 and n - 2 and adds the results; for n
+less than 2 it stops and returns 1 (the base case). With this
+definition fibonacci(0) and fibonacci(1) are both 1, so the values
+printed are 1, 2, 3, 5, 8, ... The recursion recomputes the same values
+many times, so it becomes very slow for large n. Demonstrates recursion,
+base cases, for loops and formatted output.
+
+Output: A title line, then 20 lines of the form "n: value" for n from 1
+  to 20.
+
+Copyright © 2021 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUtils
+
+BeginProgram: Fibonacci1
+
+BeginComment:
+Computes a Fibonacci number recursively. Returns 1 when n is less than 2,
+otherwise the sum of fibonacci(n - 1) and fibonacci(n - 2).
+
+Arguments:
+  n - the position in the sequence (0 or more)
+Returns: the Fibonacci number for position n (fibonacci(0) and
+  fibonacci(1) are both 1)
+EndComment
+BeginFunction: <long> fibonacci(<int> n)
+	BeginIf: n < 2
+		Return: 1
+	EndIf
+	Return: fibonacci(n - 1) + fibonacci(n - 2)
+EndFunction
+
+BeginMain:
+	PrintLine: "Fibonacci Sequence"
+	BeginFor: auto n in IRANGE(1, 20)
+	PrintLine: format("{0:d}: {1:d}", n, fibonacci(n))
+	EndFor
+EndMain
+EndProgram

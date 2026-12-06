@@ -1,0 +1,61 @@
+BeginComment:
+Fast Exponentiation
+
+This program demonstrates the fast exponentiation algorithm (also called
+exponentiation by squaring) for raising a number to a non-negative integer power.
+
+Instead of multiplying the base p times, the algorithm looks at the bits of
+the power from the lowest to the highest. A running factor starts as the
+base and is squared at every step. Whenever the current bit of the
+power is 1, the factor is multiplied into the result. This needs about
+log2(p) multiplications. The function checks its input with a
+precondition and checks its answer with a postcondition (a negative
+base with an odd power must give a negative result, otherwise the result must not
+be negative). The main program prints a table of the bases -0.1 to
+0.9 in steps of 0.1 raised to powers 0 through 16.
+
+Usage: FastExponentiation
+Output: One line per base and power of the form base^power = result, with
+the result shown to 16 decimal places.
+
+Copyright © 2020 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUtils
+
+BeginProgram: FastExponentiation
+
+BeginComment:
+Raises a number to a non-negative integer power by repeated squaring.
+
+Arguments:
+  base - the number to raise
+  power - the exponent, which must be 0 or greater
+Returns: base raised to power (1 when power is 0)
+Throws: an exception if the precondition fails (power is negative) or the
+postcondition fails (the sign of the result is wrong)
+EndComment
+BeginFunction: <double> fastExponentiation(<double> base, <int> power)
+	Precondition: power >= 0 : "Power must be non-negative"
+	ScalarDecl: <double> result = 1
+	ScalarDecl: <double> factor = base
+	ScalarDecl: <int> p = power
+	BeginWhile: p > 0
+		BeginIf: ((p & 1) == 1) 
+			Assign: result *= factor
+		EndIf
+		Assign: factor *= factor
+		Assign: p >>= 1
+	EndWhile
+	Postcondition: ((power & 1) == 1) && (base < 0) ? result < 0 : result >= 0 : "Result is wrong sign"
+	Return: result
+EndFunction
+
+BeginMain:
+	BeginFor: <double> base in FRANGE(-0.1, 0.9, 0.1)
+		BeginFor: <int> p in IRANGE(0, 16)
+			PrintLine: format("{0:.1f}^{1:d} = {2:.16f}", base, p, fastExponentiation(base, p))
+		EndFor
+	EndFor
+EndMain
+EndProgram
