@@ -3,7 +3,7 @@ Federal Income Tax Calculator
 
 Computes United States federal income tax using progressive tax brackets for
 a single filer, a married couple filing jointly, or a head of household.
-The bracket limits are the 2020 tax year amounts.
+The bracket limits are the 2026 tax year amounts.
 
 Income is taxed in layers. Each bracket has an upper limit and a rate (10%,
 12%, 22%, 24%, 32%, 35% and 37%). The part of the income inside a bracket is
@@ -32,9 +32,9 @@ Pragma: UseCmdArgs
 BeginProgram: IncomeTax3
 
 ListDecl: [<double>] taxRates := 0.10, 0.12, 0.22, 0.24, 0.32, 0.35, 0.37
-ListDecl: [<double>] singleBracketMax := 9875, 40125, 85525, 163300, 207350, 518400
-ListDecl: [<double>] marriedBracketMax := 19750, 80250, 171050, 326600, 414700, 622050
-ListDecl: [<double>] householdBracketMax := 14100, 53700, 85500, 163300, 207350, 518400
+ListDecl: [<double>] singleBracketMax := 12400, 50400, 105700, 201775, 256225, 640600
+ListDecl: [<double>] marriedBracketMax := 24800, 100800, 211400, 403550, 512450, 768700
+ListDecl: [<double>] householdBracketMax := 17700, 67450, 105700, 201750, 256200, 640600
 	
 BeginMain:
 	ScalarDecl: <double> income = 0.

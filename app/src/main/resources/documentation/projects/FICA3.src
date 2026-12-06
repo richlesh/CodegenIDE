@@ -6,7 +6,7 @@ withheld from the employee and the part the employer pays, plus the federal
 unemployment (FUTA) tax.
 
 Annual earnings are wages plus tips. Social Security tax is 6.2% of earnings
-up to a limit of $127,200. Medicare tax for the employee is 1.45% of earnings
+up to a limit of $184,500. Medicare tax for the employee is 1.45% of earnings
 up to $200,000 plus 2.35% on the part above that; the employer's Medicare
 share is 1.45% of all earnings. The employer pays the same Social Security
 tax as the employee. FUTA tax is 6% of the first $7,000 of earnings. Net
@@ -33,7 +33,7 @@ Pragma: UseUtils
 BeginProgram: FICA3
 
 ScalarDecl: const <double> SS_TAX_RATE = 0.062
-ScalarDecl: const <double> SS_LIMIT = 127200.0
+ScalarDecl: const <double> SS_LIMIT = 184500.0
 ScalarDecl: const <double> MEDICARE_TAX_RATE1 = 0.0145
 ScalarDecl: const <double> MEDICARE_TAX_RATE2 = 0.0235
 ScalarDecl: const <double> MEDICARE_BREAKPOINT = 200000.0

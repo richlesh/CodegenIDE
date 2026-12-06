@@ -67,6 +67,7 @@ projects/FastExponentiation.src
 projects/FerengiCurrencyConversion.src
 projects/Fibonacci1.src
 projects/Fibonacci2.src
+projects/Fibonacci3.src
 projects/FloatingPointError.src
 projects/FloatingPointOverflow.src
 projects/FloatingPointUnderflow.src

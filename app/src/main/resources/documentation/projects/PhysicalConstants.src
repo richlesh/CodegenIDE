@@ -26,7 +26,7 @@ BeginProgram: PhysicalConstants
 
 ScalarDecl: const <double> C_M_PER_SEC = 299792458
 ScalarDecl: const <double> PLANCK_J_SEC = 6.62607015E-34
-ScalarDecl: const <double> NEWTONS_GRAVITATION_M3_PER_KG_PER_SEC = 6.6743015E-11
+ScalarDecl: const <double> NEWTONS_GRAVITATION_M3_PER_KG_PER_SEC = 6.67430E-11
 ScalarDecl: const <double> ELEMENTARY_CHARGE_COULOMBS = 1.602176634E-19
 ScalarDecl: const <double> AVOGADRO_PER_MOL = 6.02214076E23
 ScalarDecl: const <double> BOLTZMANN_J_PER_DEGREE_K = 1.380649E-23

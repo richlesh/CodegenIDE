@@ -11,24 +11,22 @@ stops when a palindrome is found, after 1000 steps, or when the next
 addition would overflow a 64-bit signed integer. Numbers that never
 seem to reach a palindrome, such as 196, are possible Lychrel numbers.
 
-Usage: Palindrome <number>
+Usage: Palindrome2 <number>
   number - the non-negative integer to start from
 Output: The numbers tried and their reversals, then the palindrome and
-the number of steps, or a message describing why the search stopped.
+the number of steps, or a single message describing why the search stopped:
+"Integer overflow!" or "Too many steps; possible Lychrel number".
 Exit status: 0 if a palindrome is found; 1 for bad arguments,
 overflow, or too many steps.
 
 Copyright © 2026 Richard Lesh.  All rights reserved.
 EndComment
 
-BeginProgram: Palindrome
+BeginProgram: Palindrome2
 
 Pragma: UseUnicode
 Pragma: UseCmdArgs
 Pragma: UseUtils
-
-# Global variable to track iteration count
-ScalarDecl: <int> gSteps = 0
 
 BeginComment:
 The largest value of a 64-bit signed integer.
@@ -55,7 +53,7 @@ BeginFunction: <int64> reverse_digits(<int64> n)
     
     BeginWhile: temp > 0
         Assign: digit = temp % ten
-        Assign: quotient = temp // ten
+        Assign: quotient = Int64(temp // ten)
         Assign: rev = rev * ten + digit
         Assign: temp = quotient
     EndWhile
@@ -67,80 +65,66 @@ EndFunction
 BeginComment:
 Performs the reverse-and-add process. It adds the number to its
 digit reversal until the result is a palindrome. Each step prints
-n and its reversal. It gives up after 1000 steps or if the next
-addition would overflow. The number of additions is stored in gSteps.
+n and its reversal. When a palindrome is found it prints the palindrome
+and the number of additions. It gives up after 1000 steps or if the next
+addition would overflow, and then prints one message: "Integer overflow!"
+for an overflow or "Too many steps; possible Lychrel number" for the step
+limit.
 
 Arguments:
   number - the non-negative starting value
-Returns: The resulting palindrome, or -1 on overflow or too many steps.
+Returns: true if a palindrome was found, false on overflow or too many steps.
 EndComment
-BeginFunction: <int64> reverse_and_add(<int64> number)
+BeginFunction: <bool> reverse_and_add(<int64> number)
     ScalarDecl: <int64> n = number
     ScalarDecl: <int64> rev
     ScalarDecl: <int64> steps = 0
     ScalarDecl: <int64> maxSteps = 1000
-    ScalarDecl: <int64> quotient
-    ScalarDecl: <int64> digit
-    
-    Assign: gSteps = steps
-    
+
     BeginWhile: steps < maxSteps
         Assign: rev = reverse_digits(n)
-        
+
         BeginIf: n == rev
-            Assign: gSteps = steps
-            Return: n
+            PrintLine: format("Palindrome: {0:d} in {1:d} steps", n, steps)
+            Return: true
         EndIf
-        
-        PrintLine: format("n: {}  rev: {}", n, rev)
-        
+
+        PrintLine: format("n: {0:d}  rev: {1:d}", n, rev)
+
         # Check for overflow before addition
-        BeginIf: (n > 0 && n > MAX_INT - rev) || rev < 0 
+        BeginIf: (n > 0 && n > MAX_INT - rev) || rev < 0
             PrintLine: "Integer overflow!"
-            Assign: gSteps = steps
-            Return: -1
+            Return: false
         EndIf
-        
+
         Assign: n = n + rev
         Assign: steps = steps + 1
-        Assign: gSteps = steps
     EndWhile
-    
+
     PrintLine: "Too many steps; possible Lychrel number"
-    Assign: gSteps = steps
-    Return: -1
+    Return: false
 EndFunction
 
 BeginMain:
-    ScalarDecl: <int64> result
-    ScalarDecl: <int> steps
-    
     # Check command-line argument count
     BeginIf: program_args_not_equal(1)
-        PrintLine: "Usage: Palindrome <number>"
-        Return: 1
+        PrintLine: "Usage: ", PROGRAM_NAME, " <number>"
+        Statement: exit(1)
     EndIf
-    
+
     # Get and parse the command-line argument
     ScalarDecl: <string> arg = program_arg(1)
-    ScalarDecl: <int64> number = stoi_w_default(arg, -1)
-    
+    ScalarDecl: <int64> number = stol_w_default(arg, -1)
+
     # Validate the number is non-negative
     BeginIf: number < 0
         PrintLine: "Number must be non-negative"
-        Return: 1
+        Statement: exit(1)
     EndIf
-    
-    # Call reverse_and_add function
-    Assign: result = reverse_and_add(number)
-    Assign: steps = gSteps
-    
-    BeginIf: result == -1
-        PrintLine: "Too many steps; possible Lychrel number"
-        Return: 1
-    Else:
-        PrintLine: format("Palindrome: {} in {} steps", result, steps)
-        Return: 0
+
+    # reverse_and_add prints the result or the reason for failing
+    BeginIf: !reverse_and_add(number)
+        Statement: exit(1)
     EndIf
 EndMain
 

@@ -1,0 +1,57 @@
+BeginComment:
+Fibonacci Numbers by Direct Computation
+
+Prints Fibonacci numbers for n = 1 through 69, each computed directly
+from the closed-form (Binet) formula without recursion or loops.
+
+The usual formula is F(n) = round(((1 + sqrt(5)) / 2)^n / sqrt(5)), where
+round gives the nearest integer and F(0) = 0, F(1) = 1. Fibonacci1 and
+Fibonacci2 start the sequence differently, with fibonacci(0) = 1 and
+fibonacci(1) = 1, so their fibonacci(n) is the usual F(n + 1). To print
+the same table as those programs, this version uses the exponent n + 1.
+Computed with 64-bit doubles, the formula is exact only while the
+result is correct to the last digit. Comparing with exact integer
+arithmetic, the first wrong value is the usual F(71), so the largest
+accurate usual index is 70, which is n = 69 here. A precondition rejects
+larger values of n.
+
+Demonstrates a closed-form formula, floating point rounding limits,
+preconditions and the math functions pow, sqrt and round.
+
+Usage: Fibonacci3
+Output: The line "Fibonacci Sequence" followed by lines such as "5: 8",
+  one for each n from 1 to 69.
+
+Copyright © 2023 Richard Lesh.  All rights reserved.
+EndComment
+
+Pragma: UseUtils
+
+BeginProgram: Fibonacci3
+
+BeginComment:
+Returns the nth Fibonacci number computed directly with the closed-form
+formula, where fibonacci(0) and fibonacci(1) are both 1 as in Fibonacci1
+and Fibonacci2. The result is round(phi^(n + 1) / sqrt(5)) where phi is
+(1 + sqrt(5)) / 2.
+
+Arguments:
+  n - which number in the sequence to compute, 0 to 69
+Returns: the nth Fibonacci number as a 64-bit integer
+Throws: a precondition failure if n is less than 0 or greater than 69,
+  because larger values are not computed exactly by a double.
+EndComment
+BeginFunction: <long> fibonacci(<int> n)
+	Precondition: n >= 0 && n <= 69
+	ScalarDecl: final <double> sqrt5 = sqrt(5.0)
+	ScalarDecl: final <double> phi = (1.0 + sqrt5) / 2.0
+	Return: Long(round(pow(phi, Double(n + 1)) / sqrt5))
+EndFunction
+
+BeginMain:
+	PrintLine: "Fibonacci Sequence"
+	BeginFor: auto n in IRANGE(1, 69)
+	PrintLine: format("{0:d}: {1:d}", n, fibonacci(n))
+	EndFor
+EndMain
+EndProgram

@@ -15,7 +15,7 @@ input because they cannot assign a value inside a loop condition.
 Usage: MedianFilter < numbers.txt
 Input: Lines of text, each ideally holding one floating-point number.
 Output: A message "Can't parse input: " and the line for each bad line,
-then the median in general format (6 significant digits). Nothing is
+then the median with up to 16 significant digits. Nothing is
 printed for the median if there were no valid numbers.
 
 Copyright © 2021 Richard Lesh.  All rights reserved.
@@ -68,7 +68,7 @@ EndEval
 			ScalarDecl: <int> middle = count // 2
 			Assign: median = (values[middle] + values[middle - 1]) / 2.0
 		EndIf
-		PrintLine: format("{0:g}", median)
+		PrintLine: format("{0:.16g}", median)
 	EndIf
 EndMain
 EndProgram

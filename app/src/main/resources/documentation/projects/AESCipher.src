@@ -24,11 +24,13 @@ Usage: AESCipher <fromFilespec> <toFilespec> <E|D> <password>
   fromFilespec - path of the input file
   toFilespec   - path of the output file (created or overwritten)
   E|D          - E to encrypt, D to decrypt
-  password     - password used to derive the key
+  password     - password used to derive the key (must not be empty)
 Input: The binary contents of fromFilespec.
 Output: The encrypted or decrypted data is written to toFilespec. Progress
 messages ("Encrypting...", the file names, "Done") and any error messages are
-printed to standard output.
+printed to standard output. An empty password prints an error and exits with
+status 1. Decrypting with the wrong password or a damaged file is detected by
+its bad padding and prints "Error: Bad padding: wrong password or damaged file".
 
 Copyright © 2024 Richard Lesh.  All rights reserved.
 EndComment
@@ -469,17 +471,20 @@ Decrypts a file produced by encrypt_file_F. The key is derived from the password
 and expanded, and the first 16 bytes of the input are read as the IV. Each
 following 16-byte block is decrypted and XORed with the previous ciphertext
 block. The last decrypted block is held back until the end so that its PKCS7
-padding can be removed; all other blocks are written as they are produced. A
-wrong password or damaged file is not detected: it produces garbage output (the
-padding is only range-checked, not verified). Progress messages and the input
-file size are printed.
+padding can be removed; all other blocks are written as they are produced. The
+padding of the final block is checked: the input must hold whole 16-byte blocks
+and every pad byte must equal the pad length. Bad padding, which almost always
+means a wrong password or a damaged file, raises an io_exception after the files
+are closed (the output file then holds the blocks decrypted so far). Progress
+messages and the input file size are printed.
 
 Arguments:
   input_file_V - path of the encrypted file to read
   output_file_V - path of the file to create or overwrite
   password_V - password used to derive the key
 Throws: io_exception when the input file cannot be opened, the output file
-cannot be opened, or a file cannot be closed.
+cannot be opened, a file cannot be closed, or the padding is bad (wrong
+password or damaged file).
 EndComment
 BeginFunction: async void decrypt_file_F(<string> input_file_V, <string> output_file_V, <string> password_V) throws <io_exception>
     PrintLine: "Decrypting..."
@@ -558,16 +563,33 @@ EndEval
         EndFor
     EndWhile
 
-    Comment: Strip PKCS7 padding from the final decrypted block before writing it out.
-    ScalarDecl: <int> pad_len_v = int(buffer_get(pending_v, 15))
-    ScalarDecl: <int> write_len_v = 16 - pad_len_v
-    BeginIf: (write_len_v > 0) && (pad_len_v >= 1) && (pad_len_v <= 16)
-        Statement: fwrite(pending_v, USize(write_len_v), ofh)
+    Comment: Check the PKCS7 padding of the final block: the input must hold whole blocks, the
+    Comment: last byte gives the pad length (1 to 16) and every pad byte must hold that value.
+    Comment: Bad padding means a wrong password or a damaged file.
+    ScalarDecl: <bool> padding_ok_v = have_pending_v && (remaining_v == 0)
+    ScalarDecl: <int> pad_len_v = 0
+    BeginIf: padding_ok_v
+        Assign: pad_len_v = int(buffer_get(pending_v, 15))
+        Assign: padding_ok_v = (pad_len_v >= 1) && (pad_len_v <= 16)
+    EndIf
+    BeginIf: padding_ok_v
+        BeginFor: <int> i_v in XRANGE(16 - pad_len_v, 16)
+            BeginIf: int(buffer_get(pending_v, USize(i_v))) != pad_len_v
+                Assign: padding_ok_v = false
+            EndIf
+        EndFor
+    EndIf
+    Comment: Write the final block without its padding.
+    BeginIf: padding_ok_v && (pad_len_v < 16)
+        Statement: fwrite(pending_v, USize(16 - pad_len_v), ofh)
     EndIf
 
-    PrintLine: "Done"
     CanThrow: close(ofh!)
     CanThrow: close(ifh!)
+    BeginIf: !padding_ok_v
+        Throw: <io_exception> : "Bad padding: wrong password or damaged file"
+    EndIf
+    PrintLine: "Done"
 EndFunction
 
 BeginMain:
@@ -579,6 +601,10 @@ BeginMain:
     ScalarDecl: <string> to_filespec_v = ref(program_arg(2))
     ScalarDecl: <string> mode_v = ref(program_arg(3))
     ScalarDecl: <string> password_v = ref(program_arg(4))
+    BeginIf: strlen(password_v) == 0
+        PrintLine: "Error: the password must not be empty."
+        Statement: exit(1)
+    EndIf
     
     BeginTry:
         BeginIf: mode_v eq "E"

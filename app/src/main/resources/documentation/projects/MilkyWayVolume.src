@@ -7,7 +7,8 @@ The galaxy is modeled as a central spherical bulge plus a flat disk around
 it. The bulge is a sphere of radius 10,000 light-years, with volume
 4/3 * pi * r^3. The disk is a flat ring (a cylinder with the bulge
 removed) that extends from the bulge radius out to 52,850 light-years and
-is 1,000 light-years thick, with volume pi * (R - r)^2 * thickness. The two
+is 1,000 light-years thick, with volume pi * (R^2 - r^2) * thickness, where R
+is the disk radius and r is the bulge radius. The two
 volumes are added. Demonstrates constants, math functions and scientific
 notation output.
 
@@ -26,7 +27,7 @@ ScalarDecl: final <double> DISK_RADIUS = 52850
 ScalarDecl: final <double> DISK_THICKNESS = 1000
 
 BeginMain:
-	ScalarDecl: final <double> diskVolume = pi() * pow(DISK_RADIUS - BULGE_RADIUS, 2.) * DISK_THICKNESS
+	ScalarDecl: final <double> diskVolume = pi() * (pow(DISK_RADIUS, 2.0) - pow(BULGE_RADIUS, 2.0)) * DISK_THICKNESS
 	ScalarDecl: final <double> sphereVolume = 4.0 / 3.0 * pi() * pow(BULGE_RADIUS, 3.0)
 	ScalarDecl: final <double> milkyWayVolume = diskVolume + sphereVolume
 	PrintLine: format("The Milky Way volume \u{2248} {0:.3e} light-year\u{b3}", milkyWayVolume)

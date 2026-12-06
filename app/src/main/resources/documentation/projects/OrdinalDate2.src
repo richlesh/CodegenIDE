@@ -17,7 +17,7 @@ Usage: OrdinalDate2 <month> <day> <year>
   day - day of the month, 1 to 31 (not checked against the month length)
   year - the year, 0 or more
 Output: One line such as "3/1/2024 = 61 Ordinal Date". If the argument count
-  is not 3 two syntax messages are printed and the program exits with status 1.
+  is not 3 a syntax message is printed and the program exits with status 1.
 
 Copyright © 2020 Richard Lesh.  All rights reserved.
 EndComment
@@ -72,7 +72,6 @@ BeginMain:
 		Assign: day = stoi_w_default(program_arg(2), 0)
 		Assign: year = stoi_w_default(program_arg(3), 0)
 	Else:
-		PrintLine: format("Syntax: {0:s} month day year", PROGRAM_NAME)
 		PrintLine: "Syntax: ", PROGRAM_NAME, " {month} {day} {year}"
 		Statement: exit(1)
 	EndIf

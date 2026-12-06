@@ -19,7 +19,7 @@ EndComment
 
 Pragma: UseUnicode
 
-BeginProgram: Emojii
+BeginProgram: Emoji
 
 BeginEval: language =~ m/java|js/
 BeginComment:

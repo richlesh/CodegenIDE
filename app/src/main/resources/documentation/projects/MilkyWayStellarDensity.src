@@ -5,10 +5,10 @@ Estimates how many stars there are per cubic light-year in the Milky Way and
 the average distance between neighboring stars.
 
 The galaxy is modeled as a central spherical bulge with a radius of 10,000
-light-years plus a flat disk 1,000 light-years thick. The disk is a cylinder
-with a radius of 52,850 minus 10,000 light-years (the disk radius beyond the
-bulge). The bulge volume is 4/3 * pi * r^3 and the disk volume is
-pi * r^2 * thickness. Stellar density is the number of stars divided by the
+light-years plus a flat disk 1,000 light-years thick. The disk has an outer
+radius R of 52,850 light-years and a hole of the bulge radius r in the middle.
+The bulge volume is 4/3 * pi * r^3 and the disk volume is
+pi * (R^2 - r^2) * thickness. Stellar density is the number of stars divided by the
 total volume. If stars are spread evenly, each star has about 1 / density
 cubic light-years to itself, so the average distance between stars is
 the cube root of 1 / density. The example demonstrates constants,
@@ -41,7 +41,7 @@ BeginMain:
 	EndIf
 	ScalarDecl: <long> numStars = stol_w_default(program_arg(1), 250000000000)
 
-	ScalarDecl: final <double> diskVolume = pi() * pow(DISK_RADIUS - BULGE_RADIUS, 2.) * DISK_THICKNESS
+	ScalarDecl: final <double> diskVolume = pi() * (pow(DISK_RADIUS, 2.0) - pow(BULGE_RADIUS, 2.0)) * DISK_THICKNESS
 	ScalarDecl: final <double> sphereVolume = 4.0 / 3.0 * pi() * pow(BULGE_RADIUS, 3.0)
 	ScalarDecl: final <double> milkyWayVolume = diskVolume + sphereVolume
 	ScalarDecl: final <double> stellarDensity = double(numStars) / milkyWayVolume
