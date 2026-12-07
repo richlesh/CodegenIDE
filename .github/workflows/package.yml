@@ -138,8 +138,8 @@ jobs:
           mkdir -p staging
           cp app/target/CodegenIDE-*.jar staging/
           # Include the lib/ jars needed at runtime
-          cp lib/Codegen-1.2.0.jar staging/
-          cp lib/Utils.jar staging/
+          cp lib/Codegen-*.jar staging/
+          cp lib/Utils-*.jar staging/
           cp lib/antlr-4.13.0-complete.jar staging/
           # Determine the actual jar filename for jpackage
           JARFILE=$(ls staging/CodegenIDE-*.jar | head -1 | xargs basename)
@@ -433,8 +433,8 @@ jobs:
           cp app/target/CodegenIDE-*.jar "$DIST_DIR/"
 
           # Copy runtime library jars
-          cp lib/Codegen-1.2.0.jar "$DIST_DIR/lib/"
-          cp lib/Utils.jar "$DIST_DIR/lib/"
+          cp lib/Codegen-*.jar "$DIST_DIR/lib/"
+          cp lib/Utils-*.jar "$DIST_DIR/lib/"
           cp lib/antlr-4.13.0-complete.jar "$DIST_DIR/lib/"
 
           # Create launch script for Unix/macOS

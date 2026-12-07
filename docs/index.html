@@ -132,7 +132,7 @@
 <li>Swift (<code>.swift</code>)</li>
 </ul>
 <p>Select <strong>Generate All</strong> to generate all seven languages at once.</p>
-<p>The IDE automatically saves your file before generating. Any required utility library files (e.g., <code>Utils.hpp</code>, <code>Utils.jar</code>) are copied into the <code>gen/</code> directory automatically.</p>
+<p>The IDE automatically saves your file before generating. Any required utility library files (e.g., <code>Utils.hpp</code>, <code>Utils-&lt;version&gt;.jar</code>) are copied into the <code>gen/</code> directory automatically.</p>
 <h3 id="preview-panel">Preview Panel</h3>
 <p>The right side of the editor shows a read-only preview of the generated code for a selected language. Use the language dropdown at the top of the preview panel to switch between languages.</p>
 <p>The preview panel features:</p>
@@ -163,7 +163,7 @@
 <tr>
 <td>Java</td>
 <td>javac + java</td>
-<td>Assertions enabled (-ea), Utils.jar on classpath</td>
+<td>Assertions enabled (-ea), Utils-&lt;version&gt;.jar on classpath</td>
 </tr>
 <tr>
 <td>JavaScript</td>
@@ -551,7 +551,7 @@
     ├── hello.rs
     ├── hello.swift
     ├── Utils.hpp      ← Utility libraries (copied automatically)
-    ├── Utils.jar
+    ├── Utils-&lt;version&gt;.jar
     └── ...
 </code></pre>
 <hr />

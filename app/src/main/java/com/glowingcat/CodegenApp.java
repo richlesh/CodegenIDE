@@ -17,8 +17,37 @@ import com.glowingcat.aichat.AIChatPreferences;
 import com.glowingcat.aichat.AIChatPreferencesDialog;
 
 public class CodegenApp {
-    /** File name of the Codegen compiler jar in lib/ (or next to the app jar when packaged). */
-    static final String CODEGEN_JAR_NAME = "Codegen-1.2.0.jar";
+    /**
+     * Finds a versioned jar (e.g. Codegen-1.2.1.jar) in the given directory.
+     * Returns the highest version if several are present, or null if none exist.
+     */
+    static java.io.File findVersionedJar(java.io.File dir, String prefix) {
+        java.io.File[] jars = dir.listFiles((d, n) -> n.startsWith(prefix + "-") && n.endsWith(".jar"));
+        if (jars == null || jars.length == 0) return null;
+        java.io.File best = jars[0];
+        for (java.io.File f : jars) {
+            if (compareVersions(jarVersion(f.getName(), prefix), jarVersion(best.getName(), prefix)) > 0) best = f;
+        }
+        return best;
+    }
+
+    private static String jarVersion(String name, String prefix) {
+        return name.substring(prefix.length() + 1, name.length() - 4);
+    }
+
+    private static int compareVersions(String a, String b) {
+        String[] pa = a.split("[.\\-]");
+        String[] pb = b.split("[.\\-]");
+        for (int i = 0; i < Math.max(pa.length, pb.length); i++) {
+            String sa = i < pa.length ? pa[i] : "0";
+            String sb = i < pb.length ? pb[i] : "0";
+            int c;
+            if (sa.matches("\\d+") && sb.matches("\\d+")) c = Long.compare(Long.parseLong(sa), Long.parseLong(sb));
+            else c = sa.compareTo(sb);
+            if (c != 0) return c;
+        }
+        return 0;
+    }
 
     private static final boolean IS_MAC = System.getProperty("os.name").toLowerCase().contains("mac");
     private static final boolean IS_WINDOWS = System.getProperty("os.name").toLowerCase().contains("win");
@@ -49,8 +78,7 @@ public class CodegenApp {
                 java.io.File libDir = new java.io.File(baseDir, "lib");
                 if (libDir.isDirectory()) return libDir.getAbsolutePath() + "/*";
                 // jpackage layout: all jars are siblings in the same directory (app/)
-                java.io.File codegenJar = new java.io.File(baseDir, CODEGEN_JAR_NAME);
-                if (codegenJar.exists()) return baseDir.getAbsolutePath() + "/*";
+                if (findVersionedJar(baseDir, "Codegen") != null) return baseDir.getAbsolutePath() + "/*";
             }
         } catch (Exception ignored) {}
         // Try app.home system property (set by jpackage launchers)
@@ -342,8 +370,14 @@ public class CodegenApp {
         JMenuItem copyItem = new JMenuItem("Copy");
         copyItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_C, Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx()));
         copyItem.addActionListener(e -> {
-            if (codeEditor.getSelectedText() != null) codeEditor.copy();
-            else {
+            Component owner = KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner();
+            if (owner instanceof javax.swing.text.JTextComponent tc && !(aiChatPanel != null && aiChatPanel.isChatFocusOwner())) {
+                tc.copy(); // editor, preview or args field: whichever has focus
+            } else if (aiChatPanel != null && aiChatPanel.isChatFocusOwner()) {
+                aiChatPanel.copySelection();
+            } else if (owner == null || owner != console) {
+                if (codeEditor.getSelectedText() != null) codeEditor.copy();
+            } else {
                 String sel = console.getSelectedText();
                 if (sel != null && !sel.isEmpty()) {
                     Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new java.awt.datatransfer.StringSelection(sel), null);
@@ -643,7 +677,7 @@ public class CodegenApp {
         consoleToolBar.setFloatable(false);
         consoleToolBar.add(new JLabel("Args: "));
         argsField = new JTextField(20);
-        argsField.setMaximumSize(new Dimension(300, 24));
+        argsField.setMaximumSize(new Dimension(Integer.MAX_VALUE, argsField.getPreferredSize().height));
         consoleToolBar.add(argsField);
         Font toolbarFont = new Font(settings.fontName, Font.PLAIN, settings.fontSize);
         for (Component c : consoleToolBar.getComponents()) c.setFont(toolbarFont);
@@ -1006,9 +1040,9 @@ public class CodegenApp {
             try {
                 String cp = CODEGEN_CLASSPATH;
                 String libDir = cp.endsWith("/*") ? cp.substring(0, cp.length() - 2) : cp;
-                Path codegenJar = Path.of(libDir, CODEGEN_JAR_NAME);
-                if (Files.exists(codegenJar)) {
-                    needsRegen = Files.getLastModifiedTime(codegenJar).compareTo(
+                java.io.File codegenJar = findVersionedJar(new java.io.File(libDir), "Codegen");
+                if (codegenJar != null) {
+                    needsRegen = Files.getLastModifiedTime(codegenJar.toPath()).compareTo(
                         Files.getLastModifiedTime(langSource)) > 0;
                 }
             } catch (IOException ignored) { needsRegen = true; }
@@ -1100,12 +1134,10 @@ public class CodegenApp {
                 }
             }
             case "java" -> {
-                // Copy Utils.jar (overwrite if it already exists)
-                Path utilsJarDest = dir.resolve("Utils.jar");
-                try (InputStream jarIn = getClass().getResourceAsStream("/utils/Utils.jar")) {
-                    if (jarIn != null) {
-                        Files.copy(jarIn, utilsJarDest, StandardCopyOption.REPLACE_EXISTING);
-                    }
+                // Copy the versioned Utils jar from lib/ (overwrite if it already exists)
+                java.io.File utilsSrc = findVersionedJar(new java.io.File(getLibDir()), "Utils");
+                if (utilsSrc != null) {
+                    Files.copy(utilsSrc.toPath(), dir.resolve(utilsSrc.getName()), StandardCopyOption.REPLACE_EXISTING);
                 }
 
                 SwingUtilities.invokeLater(() -> appendConsole("> Compiling Java...\n"));
@@ -1349,11 +1381,14 @@ public class CodegenApp {
 
     private String getUtilsJarPath() {
         // Extract the lib directory from CODEGEN_CLASSPATH (strip the /*)
-        String cp = CODEGEN_CLASSPATH;
-        if (cp.endsWith("/*")) cp = cp.substring(0, cp.length() - 2);
-        java.io.File utils = new java.io.File(cp, "Utils.jar");
-        if (utils.exists()) return utils.getAbsolutePath();
+        java.io.File utils = findVersionedJar(new java.io.File(getLibDir()), "Utils");
+        if (utils != null) return utils.getAbsolutePath();
         return "Utils.jar";
+    }
+
+    private String getLibDir() {
+        String cp = CODEGEN_CLASSPATH;
+        return cp.endsWith("/*") ? cp.substring(0, cp.length() - 2) : cp;
     }
 
     private String getSwiftUtilsPath() {

@@ -109,7 +109,7 @@ Use the **Generate** menu to generate code for a specific language:
 
 Select **Generate All** to generate all seven languages at once.
 
-The IDE automatically saves your file before generating. Any required utility library files (e.g., `Utils.hpp`, `Utils.jar`) are copied into the `gen/` directory automatically.
+The IDE automatically saves your file before generating. Any required utility library files (e.g., `Utils.hpp`, `Utils-<version>.jar`) are copied into the `gen/` directory automatically.
 
 ### Preview Panel
 
@@ -132,7 +132,7 @@ Use the **Run** menu to compile and execute your program in any supported langua
 | Language | Compiler/Runtime | Notes |
 |----------|-----------------|-------|
 | C++ | g++ (C++20) | Links fmt library |
-| Java | javac + java | Assertions enabled (-ea), Utils.jar on classpath |
+| Java | javac + java | Assertions enabled (-ea), Utils-<version>.jar on classpath |
 | JavaScript | Node.js | |
 | Perl | perl | PERL5LIB=. set for module resolution |
 | Python | python3 | |
@@ -364,7 +364,7 @@ myproject/
     ├── hello.rs
     ├── hello.swift
     ├── Utils.hpp      ← Utility libraries (copied automatically)
-    ├── Utils.jar
+    ├── Utils-<version>.jar
     └── ...
 ```
 
